@@ -15,7 +15,6 @@ export function Lobby({ room, onStart, leave, online = {}, act }) {
         <span className="chip">{room.mode === "chill" ? "😎 Chill" : room.mode === "premium" ? "💎 Premium" : "🔥 Harr"}</span>
       </div>
       <p className="muted mb">Joueurs connectés ({room.players.length}/15)</p>
-      <p className="dim mb-sm">✏️ Touche ta photo pour la changer.</p>
       <div className="players-grid">
         {room.players.map((p) => (
           <div className="pcard" key={p.id}>

@@ -53,7 +53,6 @@ export function Splash({ start = 0 }) {
         <div className="splash-fill" style={{ width: `${pct}%` }} />
         <span className="splash-ico" style={{ left: `${pct}%` }}>{XMAS ? "❄️" : "🍺"}</span>
       </div>
-      <p className="splash-txt">{XMAS ? "On décore le sapin…" : "On remplit les verres…"}</p>
     </div>
   );
 }

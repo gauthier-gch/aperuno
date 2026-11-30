@@ -124,18 +124,15 @@
     </div>
     <div class="bt">apéruno</div>
     <div class="bg"><div id="boot-fill"></div><span class="bi" id="boot-ico">🍺</span></div>
-    <p class="bx" id="boot-txt">On remplit les verres…</p>
   </div>
   <script>
     (function () {
       try {
         var q = new URLSearchParams(location.search).get("theme");
-        var FORCE = true; // TEMPORAIRE : thème de Noël forcé (cf. XMAS_FORCE dans seasons.js)
-        var x = q === "xmas" || (q !== "none" && (FORCE || new Date().getMonth() === 11));
+        var x = q === "xmas" || (q !== "none" && (function (d) { return d.getMonth() === 11 || (d.getMonth() === 10 && d.getDate() === 30); })(new Date()));
         if (x) {
           document.getElementById("boot-splash").className = "xmas";
           document.getElementById("boot-ico").textContent = "❄️";
-          document.getElementById("boot-txt").textContent = "On décore le sapin…";
         }
       } catch (e) {}
     })();

@@ -88,19 +88,42 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
   function fly(from, to, known) {
     cancelAnimationFrame(raf.current);
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
-    const dur = Math.min(1500, 850 + dist * 900);
-    const turns = 2 + Math.floor(Math.random() * 2);
+    // Vol avec 2 rebonds (~45 % du temps), puis le dé continue de rouler au
+    // sol en ralentissant et ne s'arrête qu'une fois, sur sa face finale.
+    const dur = Math.min(2300, 1400 + dist * 1000);
+    const turns = 3 + Math.floor(Math.random() * 2);
     const spin = { x: 360 * turns + 90 * Math.floor(Math.random() * 4), y: 360 * (turns - 1) + 90 * Math.floor(Math.random() * 4), z: 140 + Math.random() * 160 };
-    const end = known ? { x: FACE_ROT[known][0], y: FACE_ROT[known][1], z: (Math.random() * 40) - 20 } : null;
+    let end = known ? { x: FACE_ROT[known][0], y: FACE_ROT[known][1], z: (Math.random() * 40) - 20 } : null;
     const start = stRef.current.rot;
+    let retarget = null; // valeur reçue en plein vol : on vise la bonne face sans à-coup
     const t0 = performance.now();
     const step = (now) => {
       const t = Math.min(1, (now - t0) / dur);
       const k = easeOut(t);
-      const hop = 0.45 * Math.abs(Math.sin(Math.PI * 2.5 * t)) * (1 - t);
-      const rot = end
-        ? { x: end.x - spin.x * (1 - k), y: end.y - spin.y * (1 - k), z: end.z - spin.z * (1 - k) }
-        : { x: start.x + spin.x * k, y: start.y + spin.y * k, z: start.z + spin.z * k };
+      const u = t / 0.45;
+      const hop = u < 1 ? 0.45 * Math.abs(Math.sin(Math.PI * 2 * u)) * (1 - u * 0.6) : 0;
+      let rot;
+      if (retarget) {
+        const f = retarget.k1 >= 1 ? 1 : (k - retarget.k1) / (1 - retarget.k1);
+        const r1 = retarget.r1;
+        rot = { x: r1.x + (end.x - r1.x) * f, y: r1.y + (end.y - r1.y) * f, z: r1.z + (end.z - r1.z) * f };
+      } else if (end) {
+        rot = { x: end.x - spin.x * (1 - k), y: end.y - spin.y * (1 - k), z: end.z - spin.z * (1 - k) };
+      } else {
+        rot = { x: start.x + spin.x * k, y: start.y + spin.y * k, z: start.z + spin.z * k };
+        const v = valueRef.current;
+        if (v && t < 0.6) {
+          // Le dé finit de tourner (au moins ce qu'il lui restait) et
+          // s'arrête pile sur la face tirée : pas de second saut à l'arrivée.
+          const fwd = (r, a, T) => r + a + norm(T - (r + a));
+          end = {
+            x: fwd(rot.x, spin.x * (1 - k), FACE_ROT[v][0]),
+            y: fwd(rot.y, spin.y * (1 - k), FACE_ROT[v][1]),
+            z: rot.z + spin.z * (1 - k),
+          };
+          retarget = { k1: k, r1: rot };
+        }
+      }
       const cur = { phase: "fly", x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, rot, s: 1 + hop };
       if (t < 1) { set(cur); raf.current = requestAnimationFrame(step); return; }
       if (end) { set({ ...cur, phase: "done", s: 1 }); return; }
@@ -130,16 +153,15 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
   function settle(cur, v) {
     const from = cur.rot;
     const to = {
-      x: from.x + ((norm(FACE_ROT[v][0] - from.x) + 360) % 360) + 360,
-      y: from.y + ((norm(FACE_ROT[v][1] - from.y) + 360) % 360),
-      z: from.z + ((norm(12 - from.z) + 180) % 360) - 180,
+      x: from.x + norm(FACE_ROT[v][0] - from.x),
+      y: from.y + norm(FACE_ROT[v][1] - from.y),
+      z: from.z,
     };
     const t0 = performance.now();
     const step = (now) => {
       const t = Math.min(1, (now - t0) / 480);
       const k = easeOut(t);
-      const hop = 0.18 * Math.sin(Math.PI * t);
-      set({ ...cur, phase: t < 1 ? "settle" : "done", rot: { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k }, s: 1 + hop });
+      set({ ...cur, phase: t < 1 ? "settle" : "done", rot: { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k }, s: 1 });
       if (t < 1) raf.current = requestAnimationFrame(step);
     };
     raf.current = requestAnimationFrame(step);
