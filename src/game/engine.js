@@ -7,7 +7,7 @@
    ========================================================================= */
 
 import {
-  GAMES, game, PETITBAC_LETTERS, PETITBAC_DURATION, TEN_MIN, MIME_WORDS,
+  GAMES, game, PETITBAC_LETTERS, PETITBAC_DURATION, TEN_MIN,
   ROULETTE, sipsFor, actionDrink, IMPOSTER_PAIRS, imposterSetup, CARD_SUITS,
   CONNEXION_CATS, CATEGORIE_CATS, VOTE_QUESTIONS, sanitizePremium, INTERRO_QUESTIONS,
 } from "./constants.js";
@@ -250,7 +250,6 @@ function initMinigame(s, gameId) {
     case "inapp_vote": return { ...base, phase: "intro", word: pickFrom(VOTE_QUESTIONS), votes: {} };
     case "inapp_letter":
       return { ...base, phase: "intro", letter: randLetter(), answers: {} };
-    case "inapp_mime": return { ...base, word: pickFrom(MIME_WORDS) };
     case "inapp_categorie": return { ...base, word: pickFrom(CATEGORIE_CATS) };
     case "inapp_pear": return { ...base, phase: "cut", targetAngle: Math.floor(Math.random() * 180), cuts: {} };
     case "inapp_city": {
@@ -302,8 +301,8 @@ function pickFrom(list, avoid) {
   return w;
 }
 /* Mini-jeux où le lanceur choisit un texte (suggestion ou le sien) avant de lancer. */
-const PROMPT_POOLS = { inapp_mime: MIME_WORDS, inapp_categorie: CATEGORIE_CATS, inapp_vote: VOTE_QUESTIONS };
-const PROMPT_START_PHASE = { inapp_mime: "play", inapp_categorie: "play", inapp_vote: "vote" };
+const PROMPT_POOLS = { inapp_categorie: CATEGORIE_CATS, inapp_vote: VOTE_QUESTIONS };
+const PROMPT_START_PHASE = { inapp_categorie: "play", inapp_vote: "vote" };
 
 /* Undercover : le lanceur coche d'abord les joueurs PRÉSENTS (phase
    « select ») ; les rôles ne sont tirés qu'entre eux (un absent ne bloque
@@ -460,8 +459,23 @@ export function applyMove(s0, move, myId) {
         s.status = "finished"; s.winnerId = myId; s.minigame = null;
         return s;
       }
+      // Carte d'un mini-jeu retiré du jeu (ex. Mime) restée dans une partie en
+      // cours : simple défausse, le tour passe.
+      if (!game(card.gameId)) {
+        s.announce = note(`${mine.name} se débarrasse de « ${card.label} » (mini-jeu retiré) 🗑️`);
+        endTurn(s);
+        return s;
+      }
       s.minigame = initMinigame(s, card.gameId);
       s.announce = note(`${mine.name} lance « ${card.label} » 🎲`);
+      return s;
+    }
+    /* ---------- photo modifiée depuis la salle d'attente ---------- */
+    case "setPhoto": {
+      const ph = move.photo;
+      if (ph != null && (typeof ph !== "string" || !ph.startsWith("data:image/") || ph.length > 200000))
+        throw new Error("Photo invalide.");
+      mine.photo = ph || null;
       return s;
     }
     /* ---------- tri de ma main (à tout moment, ne change rien au jeu) ---------- */
@@ -517,12 +531,21 @@ export function applyMove(s0, move, myId) {
       if (!s.minigame || s.minigame.kind !== "inapp_dice" || s.minigame.phase !== "roll")
         throw new Error("Pas de dé à lancer.");
       const roll = 1 + Math.floor(Math.random() * 6);
-      if (me === launcher) { if (s.minigame.d1) throw new Error("Déjà lancé."); s.minigame.d1 = roll; }
-      else if (me === s.minigame.oppIdx) { if (s.minigame.d2) throw new Error("Déjà lancé."); s.minigame.d2 = roll; }
+      // Point d'atterrissage du dé (0..1, vu depuis le côté du lanceur du dé),
+      // calculé par son téléphone d'après le geste : les autres le voient
+      // atterrir au même endroit.
+      const l = move.land || {};
+      const land = typeof l.x === "number" && typeof l.y === "number"
+        ? { x: Math.max(0, Math.min(1, l.x)), y: Math.max(0, Math.min(1, l.y)) } : null;
+      if (!s.minigame.d1 && !s.minigame.d2) s.minigame.first = me === launcher ? 1 : 2; // 2e dé : se pose à côté du 1er
+      if (me === launcher) { if (s.minigame.d1) throw new Error("Déjà lancé."); s.minigame.d1 = roll; s.minigame.l1 = land; }
+      else if (me === s.minigame.oppIdx) { if (s.minigame.d2) throw new Error("Déjà lancé."); s.minigame.d2 = roll; s.minigame.l2 = land; }
       else throw new Error("Tu n'es pas dans ce duel.");
       if (s.minigame.d1 && s.minigame.d2) {
         if (s.minigame.d1 === s.minigame.d2) {
-          s.minigame.d1 = null; s.minigame.d2 = null; // égalité → on relance
+          // égalité → on relance (on garde le dernier lancer pour l'afficher)
+          s.minigame.lastTie = { d: s.minigame.d1, l1: s.minigame.l1 || null, l2: s.minigame.l2 || null, first: s.minigame.first || null };
+          s.minigame.d1 = null; s.minigame.d2 = null; s.minigame.l1 = null; s.minigame.l2 = null; s.minigame.first = null;
           s.minigame.tie = (s.minigame.tie || 0) + 1;
         } else {
           s.minigame.phase = "result";
@@ -580,22 +603,7 @@ export function applyMove(s0, move, myId) {
       endTurn(s);
       return s;
     }
-    /* ---------- Mime : meilleur mime (distribue 3) + pire mime (boit) ---------- */
-    case "mgMimeVerdict": {
-      mgGuard(s, isLauncher);
-      mgKind(s, "inapp_mime", "play");
-      const b = idx(s, move.bestId);
-      const w = idx(s, move.worstId);
-      if (b < 0 || w < 0) throw new Error("Joueur invalide.");
-      if (b === w) throw new Error("Le meilleur et le pire mime doivent être différents.");
-      const n = sipsFor(mode, s.premium);
-      addDrink(s, move.worstId, n);
-      s.announce = note(`🎭 ${s.players[b].name} distribue 3 gorgées · ${s.players[w].name} boit ${n} gorgée${n > 1 ? "s" : ""} 🍻`, true);
-      endTurn(s);
-      return s;
-    }
-    /* ---------- mime / catégorie / vote : le lanceur choisit le texte ---------- */
-    case "mgMimeReroll":
+    /* ---------- catégorie / vote : le lanceur choisit le texte ---------- */
     case "mgPromptReroll": {
       mgGuard(s, isLauncher);
       const pool = PROMPT_POOLS[s.minigame.kind];
@@ -604,7 +612,6 @@ export function applyMove(s0, move, myId) {
       s.minigame.word = pickFrom(pool, s.minigame.word);
       return s;
     }
-    case "mgMimeStart":
     case "mgPromptStart": {
       mgGuard(s, isLauncher);
       const kind = s.minigame.kind;
@@ -614,8 +621,7 @@ export function applyMove(s0, move, myId) {
       s.minigame.word = w;
       s.minigame.phase = PROMPT_START_PHASE[kind]; // le texte devient visible par tous
       s.announce = note(
-        kind === "inapp_mime" ? "Mime lancé : à vous de jouer ! 🎭"
-          : kind === "inapp_categorie" ? `Catégorie : ${w} 🗂️`
+        kind === "inapp_categorie" ? `Catégorie : ${w} 🗂️`
           : `Vote secret : ${w} 🗳️`);
       return s;
     }

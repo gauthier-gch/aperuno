@@ -45,3 +45,15 @@ export function isSeasonOn(id, date = new Date()) {
 export function isSeasonActive(id, date = new Date()) {
   return SEASONAL_TEST_ALL ? !!SEASONS[id] : isSeasonOn(id, date);
 }
+
+/* Habillage de Noël (logo avec bonnet, jauge flocon, déco de l'accueil) :
+   tout le mois de décembre. Aperçu possible hors saison avec ?theme=xmas
+   (et ?theme=none pour le couper). */
+export function isXmasTheme(date = new Date()) {
+  try {
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if (q === "xmas") return true;
+    if (q === "none") return false;
+  } catch (e) { /* pas de window (build) */ }
+  return date.getMonth() === 11;
+}

@@ -8,7 +8,6 @@ import { VoteGame } from "./Vote.jsx";
 import { PetitBacGame } from "./PetitBac.jsx";
 import { TimerGame } from "./Timer.jsx";
 import { RegardGame } from "./Regard.jsx";
-import { MimeGame } from "./Mime.jsx";
 import { PearGame } from "./Pear.jsx";
 import { CityGame } from "./City.jsx";
 import { RouletteGame } from "./Roulette.jsx";
@@ -57,7 +56,6 @@ export function Minigame({ room, act, busy, leave }) {
     case "inapp_letter": body = <PetitBacGame {...shared} />; break;
     case "inapp_timer": body = <TimerGame {...shared} />; break;
     case "regard": body = <RegardGame {...shared} />; break;
-    case "inapp_mime": body = <MimeGame {...shared} />; break;
     case "inapp_pear": body = <PearGame {...shared} />; break;
     case "inapp_city": body = <CityGame {...shared} />; break;
     case "inapp_roulette": body = <RouletteGame {...shared} />; break;

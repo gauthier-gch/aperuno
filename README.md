@@ -87,14 +87,15 @@ table :
 
 In-app (jouables directement dans l'appli) :
 
-- 🎲 **Dé pseudo-3D** — chacun lance le sien.
+- 🎲 **Défi de dé** — table « face à face » : chacun attrape son dé 3D du doigt
+  et le lance d'un glissement ; les deux dés roulent et atterrissent sur la même
+  table, au même endroit sur tous les téléphones.
 - 🗳️ **Vote secret** — on peut voter pour soi.
 - 🔤 **Petit bac** — lettre modifiable, chrono synchronisé, catégorie Célébrité,
   réponses en tableau.
-- 🎭 **Mime** — tout le monde mime ; le lanceur désigne le **meilleur mime**
-  (distribue 3 gorgées) et le **pire mime** (boit).
 - 🍐 **Coupe la poire** — direction cible à reproduire au doigt.
-- 🗺️ **Place la ville** — carte de France + 50 villes, zoom (pincer / ＋) + classement.
+- 🗺️ **Place la ville** — carte de France (fleuves et rivières) + 50 villes,
+  zoom (pincer / ＋) pendant le placement et sur les résultats + classement.
 - 🕵️ **Undercover** — avec un Mister White qui peut deviner le mot. Le lanceur
   coche d'abord les joueurs présents (3 minimum : à 3, pas de Mister White) ; chacun révèle son mot via un
   bouton. Élimination par vote secret (égalité : on tranche à l'oral, le
@@ -161,14 +162,14 @@ src/
   net/
     useRoom.js                 → abonnement temps réel + présence + actions (transactions)
   game/
-    constants.js               → cartes, métadonnées mini-jeux, mots de mime, textes légaux
+    constants.js               → cartes, métadonnées mini-jeux, textes légaux
     deck.js                    → construction/mélange du paquet + génération du code de salon
     engine.js                  → reducer pur applyMove (toutes les règles + aléatoire)
     cities.js                  → 50 villes + 50 stations balnéaires + projection + tracé de la France
     seasons.js                 → périodes des mini-jeux éphémères (+ drapeau de test)
     seasonal.js                → données / règles pures des mini-jeux éphémères
   components/                  → Home, Rules, Forms, Account (profil, connexion), Lobby, GameTable, Win, common
-  minigames/                   → Dice, Vote, PetitBac, Timer, Regard, Mime, Pear, City,
+  minigames/                   → Dice, Vote, PetitBac, Timer, Regard, Pear, City,
                                  Roulette, Patate, Piraterie, Imposteur, Duel, Dix,
                                  Connexion, Pear… + dispatcher (index.jsx)
 apps-script/                   → script Google Apps Script du Sheet de suivi (Salons + Parties)

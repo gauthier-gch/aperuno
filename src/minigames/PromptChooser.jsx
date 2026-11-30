@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-/* Étape « intro » commune au mime, à la catégorie et au vote secret : le
+/* Étape « intro » commune à la catégorie et au vote secret : le
    lanceur voit une suggestion, peut en demander une autre ou écrire la sienne,
    puis lance le jeu (le texte devient alors visible par tous). */
 export function PromptChooser({ mg, isLauncher, launcher, act, busy, what, placeholder, startLabel }) {

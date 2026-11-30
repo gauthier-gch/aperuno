@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import { ErrorBoundary } from "./ErrorBoundary.jsx";
 import { PullToRefresh } from "./components/PullToRefresh.jsx";
+import { Splash } from "./components/Splash.jsx";
 import "./styles.css";
 
 /* À chaque mise à jour majeure (changement de règles / format d'état), on
@@ -17,6 +18,14 @@ try {
   }
 } catch (e) { /* localStorage indisponible : on ignore */ }
 
+/* L'écran de chargement HTML (index.html) laisse place au même écran en
+   React : on reprend là où sa jauge en était. */
+let splashStart = 0;
+try {
+  const f = document.getElementById("boot-fill");
+  if (f && f.parentElement) splashStart = Math.min(85, (100 * f.getBoundingClientRect().width) / f.parentElement.getBoundingClientRect().width) || 0;
+} catch (e) { /* ignore */ }
+
 createRoot(document.getElementById("root")).render(
-  <ErrorBoundary><App /><PullToRefresh /></ErrorBoundary>
+  <ErrorBoundary><App /><PullToRefresh /><Splash start={splashStart} /></ErrorBoundary>
 );

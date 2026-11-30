@@ -97,6 +97,48 @@
 </head>
 <body>
 <div id="root">
+  <!-- Écran de chargement (repris à l'identique par React, cf. Splash.jsx).
+       Se retire tout seul au bout de 9 s si le JavaScript ne charge pas, pour
+       laisser lire le contenu de secours ci-dessous. -->
+  <style>
+    #boot-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#f3ecff;background:radial-gradient(700px 420px at 50% 30%,rgba(177,91,255,.28),transparent 65%),#0a0718;animation:bootout .4s 9s forwards}
+    #boot-splash .bl{position:relative;width:112px;height:112px;animation:bootshake 1.1s ease-in-out infinite}
+    #boot-splash .bl img{width:112px;height:112px;border-radius:28px;display:block;box-shadow:0 12px 30px rgba(177,91,255,.4)}
+    #boot-splash .hat{display:none;position:absolute;width:68%;left:-16%;top:-30%;transform:rotate(-22deg)}
+    #boot-splash .bt{font-family:Georgia,serif;font-size:34px;color:#f4e3b0}
+    #boot-splash .bg{position:relative;width:min(70vw,260px);height:14px;border-radius:10px;background:rgba(255,255,255,.1);margin-top:8px}
+    #boot-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:10px;background:linear-gradient(90deg,#f4a52d,#f4c95d 60%,#fff3c4);animation:bootfill 6s cubic-bezier(.1,.7,.3,1) forwards}
+    #boot-splash .bi{position:absolute;top:50%;left:0;transform:translate(-50%,-55%);font-size:28px;animation:bootico 6s cubic-bezier(.1,.7,.3,1) forwards}
+    #boot-splash .bx{font-size:13px;opacity:.7;margin:4px 0 0}
+    #boot-splash.xmas .hat{display:block}
+    #boot-splash.xmas #boot-fill{background:linear-gradient(90deg,#8fd3ff,#d8f1ff 70%,#fff)}
+    @keyframes bootfill{to{width:85%}}
+    @keyframes bootico{to{left:85%}}
+    @keyframes bootout{to{opacity:0;visibility:hidden}}
+    @keyframes bootshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-3deg)}30%{transform:rotate(3deg)}45%{transform:rotate(-2deg)}60%{transform:rotate(2deg)}75%{transform:rotate(-1deg)}}
+  </style>
+  <div id="boot-splash" aria-hidden="true">
+    <div class="bl">
+      <img src="./logo_aperuno.png" alt="" width="112" height="112" />
+      <svg class="hat" viewBox="0 0 100 80"><path d="M16 58 Q22 10 62 10 Q90 13 95 46 Q84 30 73 31 Q78 45 80 58 Z" fill="#e3262f"/><rect x="8" y="52" width="80" height="18" rx="9" fill="#fff"/><circle cx="94" cy="48" r="9" fill="#fff"/></svg>
+    </div>
+    <div class="bt">apéruno</div>
+    <div class="bg"><div id="boot-fill"></div><span class="bi" id="boot-ico">🍺</span></div>
+    <p class="bx" id="boot-txt">On remplit les verres…</p>
+  </div>
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search).get("theme");
+        var x = q === "xmas" || (q !== "none" && new Date().getMonth() === 11);
+        if (x) {
+          document.getElementById("boot-splash").className = "xmas";
+          document.getElementById("boot-ico").textContent = "❄️";
+          document.getElementById("boot-txt").textContent = "On décore le sapin…";
+        }
+      } catch (e) {}
+    })();
+  </script>
   <!-- Contenu de secours + SEO : ce bloc est présent dans le HTML brut, donc
        lisible par Google, Bing et les IA (qui n'exécutent pas toujours le JS).
        Il sert AUSSI d'écran de repli si le JavaScript ne se charge pas.
@@ -141,7 +183,6 @@
         <a href="/mini-jeux/mot-interdit/" style="color:#f4c95d">Mot interdit</a>,
         <a href="/mini-jeux/le-regard/" style="color:#f4c95d">Le regard</a>,
         <a href="/mini-jeux/vote-secret/" style="color:#f4c95d">Vote secret</a>,
-        <a href="/mini-jeux/mime/" style="color:#f4c95d">Mime</a>,
         <a href="/mini-jeux/jeu-du-doigt/" style="color:#f4c95d">Jeu du doigt</a>,
         <a href="/mini-jeux/coupe-la-poire/" style="color:#f4c95d">Coupe la poire</a>,
         <a href="/mini-jeux/place-la-ville/" style="color:#f4c95d">Place la ville</a>,
