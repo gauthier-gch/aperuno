@@ -1,8 +1,9 @@
 import React, { useState } from "react";
 import { MYID } from "../me.js";
 import { Ava } from "./common.jsx";
+import { PhotoPicker } from "./Account.jsx";
 
-export function Lobby({ room, onStart, leave, online = {} }) {
+export function Lobby({ room, onStart, leave, online = {}, act }) {
   const isHost = room.hostId === MYID;
   const [picking, setPicking] = useState(false);
   return (
@@ -14,10 +15,13 @@ export function Lobby({ room, onStart, leave, online = {} }) {
         <span className="chip">{room.mode === "chill" ? "😎 Chill" : room.mode === "premium" ? "💎 Premium" : "🔥 Harr"}</span>
       </div>
       <p className="muted mb">Joueurs connectés ({room.players.length}/15)</p>
+      <p className="dim mb-sm">✏️ Touche ta photo pour la changer.</p>
       <div className="players-grid">
         {room.players.map((p) => (
           <div className="pcard" key={p.id}>
-            <Ava p={p} size={46} online={online[p.id] !== false} />
+            {p.id === MYID && act
+              ? <PhotoPicker photo={p.photo || null} name={p.name} size={46} onChange={(photo) => act({ type: "setPhoto", photo })} />
+              : <Ava p={p} size={46} online={online[p.id] !== false} />}
             <span className="nm">{p.name}{p.id === room.hostId ? " 👑" : ""}</span>
           </div>
         ))}

@@ -141,7 +141,7 @@ export function sanitizePremium(p) {
 }
 
 /* kind : inapp_dice | inapp_vote | inapp_timer | inapp_letter | regard |
-          inapp_mime | inapp_pear | inapp_city | inapp_roulette |
+          inapp_pear | inapp_city | inapp_roulette |
           inapp_connexion | inapp_patate | inapp_piraterie | inapp_categorie |
           inapp_newyear | inapp_cupidon | inapp_fleur | inapp_eggs | inapp_sun |
           inapp_interro | inapp_train | inapp_santa | inapp_bf | inapp_advent |
@@ -173,8 +173,6 @@ export const GAMES = [
     rule: "Tout le monde fixe la table.\nLe lanceur fait le décompte **à voix haute** *(3, 2, 1… top !)*. Au **top**, chacun lève les yeux vers quelqu'un.\n\nSi deux personnes **se regardent** : elles boivent une gorgée." },
   { id: "vote", name: "Vote secret", chill: 4, harr: 2, kind: "inapp_vote",
     rule: "Le lanceur choisit une question *(une suggestion de l'app ou la sienne)*.\nChacun vote **en secret**.\n\nLe (ou les) plus voté perd et boit." },
-  { id: "mime", name: "Mime", chill: 2, harr: 2, kind: "inapp_mime",
-    rule: "Le lanceur choisit un mot ou une situation. **Tout le monde mime** en même temps.\n\nLe lanceur désigne :\n- le **meilleur mime**, qui **distribue 3 gorgées** ;\n- le **pire mime**, qui boit." },
   { id: "doigt", name: "Jeu du doigt", chill: 2, harr: 2, kind: "facilitator",
     rule: "Chaque joueur pose **un doigt sur le verre**.\n- Le lanceur compte *1, 2, 3* puis annonce combien de doigts resteront.\n- Les autres retirent ou non leur doigt.\n- Si le lanceur devine juste, il retire **définitivement** son doigt.\n\nLe dernier à pouvoir retirer son doigt perd et boit.\n__Attention__ : si tu célèbres ta réussite en retirant ton doigt, tu dois le remettre en jeu !" },
   { id: "poire", name: "Coupe la poire", chill: 2, harr: 2, kind: "inapp_pear",
@@ -285,26 +283,6 @@ export const CARD_INFO = {
   echange: "**Carte échange de main.** À ton tour : choisis un adversaire, vous **échangez intégralement** vos mains.\n\n*Parfait pour te débarrasser d'une grosse main !*",
   echangecarte: "**Ancienne carte échange de carte**, retirée du jeu.\n\nTu peux t'en débarrasser avec « Défausser une carte ».",
 };
-
-/* Mots / situations proposés pour le mime (mélange décalé + piquant). */
-export const MIME_WORDS = [
-  "Un pingouin qui a trop bu", "Un chat qui fait tomber un verre exprès", "Rater une marche en public",
-  "Un vigile de boîte de nuit", "Un influenceur qui déballe un colis", "Un T-Rex qui fait son lit",
-  "Faire semblant d'être au téléphone pour éviter quelqu'un", "Un chien qui voit un aspirateur",
-  "Ta mère qui découvre TikTok", "Un pigeon qui drague", "Danser un slow avec un balai",
-  "Un serveur qui fait tomber un plateau au ralenti", "Retenir un pet pendant un rendez-vous",
-  "Un mannequin qui défile en tongs mouillées", "Une poule qui pond un œuf trop gros",
-  "Un ninja dans une boutique de porcelaine", "Rentrer de soirée sans réveiller les parents",
-  "Un DJ qui n'a pas branché ses platines", "Se réveiller à côté d'un inconnu",
-  "Un gorille au karaoké", "Marcher sur un Lego pieds nus", "Se faire larguer par SMS",
-  "Une star du porno qui fait ses courses", "Un strip-teaseur maladroit", "Un twerk de mamie",
-  "Le premier rendez-vous Tinder qui tourne mal", "Le lendemain de cuite au réveil",
-  "Un barman qui fait un cocktail flambé et rate", "Draguer quelqu'un en boîte avec la musique trop forte",
-  "Un mec qui fait semblant de savoir danser", "Un poisson rouge qui a oublié ce qu'il faisait",
-  "Une méduse en colère", "Un zombie qui cherche ses clés", "Un catcheur qui pleure devant un film",
-  "Se faire surprendre en train de se gratter les fesses", "Un flamant rose qui fait du yoga",
-  "Payer l'addition et réaliser que ta carte est refusée", "Un astronaute qui a envie de pisser",
-];
 
 /* « Catégorie » : catégories proposées au lanceur (décalées + piquantes). */
 export const CATEGORIE_CATS = [

@@ -13,6 +13,7 @@ import { GameTable } from "./components/GameTable.jsx";
 import { Win } from "./components/Win.jsx";
 import { Profile, ProfileChip } from "./components/Account.jsx";
 import { useGameLog } from "./account.js";
+import { splashReady } from "./components/Splash.jsx";
 
 /* Coups DÉTERMINISTES (résultat identique en local et côté serveur) → on peut
    les afficher en optimiste. On EXCLUT tout ce qui tire de l'aléatoire (lancer
@@ -20,7 +21,7 @@ import { useGameLog } from "./account.js";
    serveur pour être cohérent entre les téléphones. */
 const OPTIMISTIC_MOVES = new Set([
   "drawTurn", "drawDiscard", "action", "actionDiable", "reactDrink", "reactForce",
-  "echange", "discardCard", "skipCurrent", "removePlayer", "winnerSec", "sortHand", "reorderHand",
+  "echange", "discardCard", "skipCurrent", "removePlayer", "winnerSec", "sortHand", "reorderHand", "setPhoto",
 ]);
 
 export default function App() {
@@ -73,6 +74,11 @@ export default function App() {
   };
 
   useEffect(() => { ensureAuth().then(() => setAuthed(true)).catch((e) => setAuthErr(e.message)); }, []);
+  // Écran de chargement : retiré dès que le premier écran utile est prêt
+  // (accueil tout de suite ; salon mémorisé : une fois connecté et chargé).
+  useEffect(() => {
+    if (!code || authErr || (authed && serverRoom != null)) splashReady();
+  }, [code, authErr, authed, serverRoom]);
   useEffect(() => {
     if (code) localStorage.setItem("aperuno_code", code);
     else localStorage.removeItem("aperuno_code");
@@ -170,7 +176,7 @@ export default function App() {
     return (
       <Shell timers={room.timers}>
         {room.status !== "playing" && <ProfileChip onClick={openProfile} />}
-        {room.status === "lobby" && <Lobby room={room} onStart={beginGame} leave={leave} online={online} />}
+        {room.status === "lobby" && <Lobby room={room} onStart={beginGame} leave={leave} online={online} act={act} />}
         {room.status === "playing" && <GameTable room={room} act={act} flash={flash} leave={leave} busy={busy} online={online} onProfile={openProfile} />}
         {room.status === "finished" && <Win room={room} onReplay={(i) => startGame(code, i)} leave={leave} act={act} busy={busy} />}
         {announce && <div className="announce-banner pop" onClick={() => setAnnounce(null)}>{announce}</div>}

@@ -27,6 +27,38 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .apr-logo-img { width:96px; height:96px; border-radius:24px; display:block; margin:0 auto 4px; box-shadow:0 12px 30px rgba(177,91,255,.4); }
 .apr-deco { position:absolute; font-size:22px; opacity:.5; }
 
+/* ---- logo (+ bonnet de Noël en décembre) ---- */
+.logo-wrap { position:relative; width:96px; height:96px; margin:0 auto 4px; }
+.logo-wrap .apr-logo-img { margin:0; }
+.santa-hat { position:absolute; width:32%; left:63%; top:-3%; transform:rotate(22deg); pointer-events:none; filter:drop-shadow(0 0 2px rgba(255,211,107,.9)) drop-shadow(0 0 6px rgba(255,120,80,.45)); }
+.santa-hat svg { display:block; width:100%; height:auto; }
+
+/* ---- écran de chargement ---- */
+.splash { position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+  font-family:'Montserrat',sans-serif; color:#f3ecff;
+  background:radial-gradient(700px 420px at 50% 30%, rgba(177,91,255,.28), transparent 65%), #0a0718; transition:opacity .4s ease; }
+.splash.out { opacity:0; pointer-events:none; }
+.splash-logo { margin:0; animation:splashshake 1.1s ease-in-out infinite; }
+.splash-logo .apr-logo-img { border-radius:28px; }
+@keyframes splashshake {
+  0%,100%{ transform:rotate(0) translate(0,0); } 15%{ transform:rotate(-3deg) translate(-1px,0); } 30%{ transform:rotate(3deg) translate(1px,-1px); }
+  45%{ transform:rotate(-2deg) translate(0,1px); } 60%{ transform:rotate(2deg) translate(1px,0); } 75%{ transform:rotate(-1deg); } }
+.splash-title { font-family:'Marcellus',serif; font-size:34px; background:linear-gradient(180deg,#fff,#f4c95d); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.splash-gauge { position:relative; width:min(70vw,260px); height:14px; border-radius:10px; background:rgba(255,255,255,.1); box-shadow:inset 0 1px 3px rgba(0,0,0,.5); margin-top:8px; }
+.splash-fill { position:absolute; left:0; top:0; bottom:0; border-radius:10px; background:linear-gradient(90deg,#f4a52d,#f4c95d 60%,#fff3c4); box-shadow:0 0 14px rgba(244,201,93,.55); }
+.splash-ico { position:absolute; top:50%; transform:translate(-50%,-55%); font-size:28px; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.splash.xmas .splash-fill { background:linear-gradient(90deg,#8fd3ff,#d8f1ff 70%,#fff); box-shadow:0 0 14px rgba(143,211,255,.6); }
+.splash.xmas .splash-ico { animation:flakespin 2.4s linear infinite; }
+@keyframes flakespin { to { transform:translate(-50%,-55%) rotate(360deg); } }
+.splash-txt { font-size:13px; opacity:.7; margin:4px 0 0; }
+@media (prefers-reduced-motion: reduce) { .splash-logo, .splash.xmas .splash-ico { animation:none; } }
+
+/* ---- Noël (décembre) : neige + déco de l'accueil ---- */
+.snow { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.snow span { position:absolute; top:-30px; color:#fff; opacity:.3; animation:snowfall linear infinite; text-shadow:0 0 4px rgba(255,255,255,.4); }
+@keyframes snowfall { 0%{ transform:translate(0,-30px) rotate(0); } 50%{ transform:translate(18px,50vh) rotate(180deg); } 100%{ transform:translate(-6px,105vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .snow { display:none; } }
+
 .btn { appearance:none; border:none; cursor:pointer; font-family:'Montserrat'; font-weight:700; border-radius:18px; padding:18px 16px; font-size:17px; width:100%; color:#fff; display:flex; align-items:center; justify-content:center; gap:12px; transition:transform .12s ease, filter .12s; }
 .btn:active { transform:scale(.97); }
 .btn .ico { font-size:22px; width:34px; text-align:center; }
@@ -197,6 +229,31 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
   100%{transform:rotateX(0) rotateZ(360deg) scale(1);}
 }
 
+/* ---- défi de dé : table face à face ---- */
+.dice-table { --dh:27px; position:relative; width:100%; max-width:360px; height:min(62vh,420px); margin:6px auto 14px; border-radius:22px; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 50%, #1f7a4d 0%, #135c39 60%, #0b3f27 100%);
+  box-shadow:inset 0 0 0 6px #6b3e1f, inset 0 0 0 9px #8a5530, inset 0 0 40px rgba(0,0,0,.55), 0 14px 30px rgba(0,0,0,.45);
+  touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.dt-line { position:absolute; left:18px; right:18px; top:50%; border-top:2px dashed rgba(255,255,255,.22); }
+.dt-name { position:absolute; left:50%; transform:translateX(-50%); font-size:12px; font-weight:800; letter-spacing:.5px; color:rgba(255,255,255,.8); background:rgba(0,0,0,.28); padding:3px 10px; border-radius:20px; white-space:nowrap; max-width:80%; overflow:hidden; text-overflow:ellipsis; }
+.dt-name.top { top:14px; }
+.dt-name.bottom { bottom:14px; }
+.td { position:absolute; width:calc(var(--dh) * 2); height:calc(var(--dh) * 2); perspective:420px; touch-action:none; z-index:2; }
+.td.grab { cursor:grab; animation:tdglow 1.2s ease-in-out infinite alternate; border-radius:12px; }
+.td.idle { opacity:.55; }
+@keyframes tdglow { from{ filter:drop-shadow(0 0 0 rgba(244,201,93,0)); } to{ filter:drop-shadow(0 0 14px rgba(244,201,93,.85)); } }
+.dcube { position:absolute; inset:0; transform-style:preserve-3d; }
+.dface { position:absolute; inset:0; border-radius:10px; padding:7px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);
+  background:linear-gradient(150deg,#ffffff,#ddd3ff); box-shadow:inset 0 -4px 8px rgba(80,60,140,.25), inset 0 4px 8px rgba(255,255,255,.8); backface-visibility:hidden; }
+.dface .cell { display:flex; align-items:center; justify-content:center; }
+.dface .pip { width:10px; height:10px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #5a4e93, #15102c); }
+.td-shadow { position:absolute; width:58px; height:58px; border-radius:50%; background:radial-gradient(circle, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 70%); pointer-events:none; z-index:1; }
+.td-hint { position:absolute; transform:translate(-50%,-50%); font-size:12px; font-weight:700; color:#fff; background:rgba(0,0,0,.45); padding:5px 10px; border-radius:12px; white-space:nowrap; pointer-events:none; animation:tdhint 1s ease-in-out infinite alternate; }
+@keyframes tdhint { from{ transform:translate(-50%,-50%); } to{ transform:translate(-50%,calc(-50% - 6px)); } }
+.td-wait { position:absolute; left:50%; transform:translateX(-50%); font-size:12px; color:rgba(255,255,255,.75); pointer-events:none; white-space:nowrap; }
+.td-wait.top { top:30%; }
+.td-wait.bottom { bottom:30%; }
+
 /* ---- roulette ---- */
 .wheel-wrap { position:relative; width:260px; height:260px; margin:10px auto 18px; }
 .wheel { width:100%; height:100%; border-radius:50%; transition:transform 4.2s cubic-bezier(.12,.7,.2,1); box-shadow:0 14px 40px rgba(0,0,0,.5); }
@@ -223,9 +280,9 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 /* ---- carte France ---- */
 .map-stage { position:relative; width:100%; max-width:340px; margin:8px auto 14px; touch-action:none; }
 .map-stage svg { width:100%; height:auto; display:block; }
-.marker { position:absolute; transform:translate(-50%,-100%); font-size:20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); pointer-events:none; }
+.marker { position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%; font-size:20px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); pointer-events:none; }
 /* zone de prise du pin (placement) : on peut le glisser sans faire défiler la page */
-.pin-hit { position:absolute; width:56px; height:56px; transform:translate(-50%,-70%); border-radius:50%; touch-action:none; }
+.pin-hit { position:absolute; width:56px; height:56px; transform:translate(-50%,-70%); transform-origin:50% 70%; border-radius:50%; touch-action:none; }
 .marker small { position:absolute; left:50%; top:100%; transform:translateX(-50%); white-space:nowrap; font-size:9px; background:rgba(0,0,0,.6); padding:1px 5px; border-radius:6px; }
 
 .pb-table { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
@@ -294,6 +351,9 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 
 /* ---- zoom carte de France (résultats) ---- */
 .map-viewport { position:relative; width:100%; max-width:340px; height:300px; overflow:hidden; border-radius:16px; background:rgba(0,0,0,.2); touch-action:pan-y; margin:8px auto 12px; }
+.map-viewport.map-square { height:auto; aspect-ratio:1/1; }
+/* Téléphone : zoom au pincement uniquement (boutons gardés pour la souris). */
+@media (hover:none) and (pointer:coarse) { .map-viewport.map-square .map-zoom-ctrl { display:none; } }
 .map-zoom { position:absolute; inset:0; transform-origin:center center; }
 .map-viewport .map-stage { width:100%; max-width:none; margin:0; touch-action:auto; }
 .map-zoom-ctrl { position:absolute; right:8px; bottom:8px; display:flex; flex-direction:column; gap:5px; z-index:2; }
