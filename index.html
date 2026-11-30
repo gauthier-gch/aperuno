@@ -129,7 +129,7 @@
     (function () {
       try {
         var q = new URLSearchParams(location.search).get("theme");
-        var x = q === "xmas" || (q !== "none" && new Date().getMonth() === 11);
+        var x = q === "xmas" || (q !== "none" && (function (d) { return d.getMonth() === 11 || (d.getMonth() === 10 && d.getDate() === 30); })(new Date()));
         if (x) {
           document.getElementById("boot-splash").className = "xmas";
           document.getElementById("boot-ico").textContent = "❄️";

@@ -19,8 +19,8 @@ export const SEASONS = {
   school: { id: "school", name: "Back to school", emoji: "🎒", from: [9, 1], to: [9, 20] },
   spooky: { id: "spooky", name: "Spooky", emoji: "🎃", from: [10, 10], to: [11, 14] },
   blackfriday: { id: "blackfriday", name: "Black Friday", emoji: "🛍️", from: [11, 15], to: [11, 30] },
-  advent: { id: "advent", name: "Calendrier de l'avent", emoji: "🎄", from: [12, 1], to: [12, 24] },
-  xmas: { id: "xmas", name: "Noël", emoji: "🎅", from: [12, 1], to: [12, 31] },
+  advent: { id: "advent", name: "Calendrier de l'avent", emoji: "🎄", from: [11, 30], to: [12, 24] },
+  xmas: { id: "xmas", name: "Noël", emoji: "🎅", from: [11, 30], to: [12, 31] },
 };
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
@@ -47,7 +47,7 @@ export function isSeasonActive(id, date = new Date()) {
 }
 
 /* Habillage de Noël (logo avec bonnet, jauge flocon, déco de l'accueil) :
-   tout le mois de décembre. Aperçu possible hors saison avec ?theme=xmas
+   du 30 novembre au 31 décembre. Aperçu possible hors saison avec ?theme=xmas
    (et ?theme=none pour le couper). */
 export function isXmasTheme(date = new Date()) {
   try {
@@ -55,5 +55,5 @@ export function isXmasTheme(date = new Date()) {
     if (q === "xmas") return true;
     if (q === "none") return false;
   } catch (e) { /* pas de window (build) */ }
-  return date.getMonth() === 11;
+  return date.getMonth() === 11 || (date.getMonth() === 10 && date.getDate() === 30);
 }
