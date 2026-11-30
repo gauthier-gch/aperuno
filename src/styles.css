@@ -50,7 +50,6 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .splash.xmas .splash-fill { background:linear-gradient(90deg,#8fd3ff,#d8f1ff 70%,#fff); box-shadow:0 0 14px rgba(143,211,255,.6); }
 .splash.xmas .splash-ico { animation:flakespin 2.4s linear infinite; }
 @keyframes flakespin { to { transform:translate(-50%,-55%) rotate(360deg); } }
-.splash-txt { font-size:13px; opacity:.7; margin:4px 0 0; }
 @media (prefers-reduced-motion: reduce) { .splash-logo, .splash.xmas .splash-ico { animation:none; } }
 
 /* ---- Noël (décembre) : neige + déco de l'accueil ---- */
@@ -460,6 +459,7 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .profile-chip.inline { position:static; min-width:32px; min-height:32px; }
 .profile-ic { font-size:18px; line-height:1; }
 .photo-btn { position:relative; appearance:none; border:none; background:none; padding:0; cursor:pointer; border-radius:50%; }
+.pcard .photo-edit { width:16px; height:16px; font-size:8px; right:-2px; bottom:-2px; }
 .photo-edit { position:absolute; right:-4px; bottom:-4px; width:22px; height:22px; border-radius:50%; background:var(--gold); font-size:11px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,.4); }
 .btn-google { background:#fff; color:#1f1f1f; }
 .acct-box { padding:14px; margin-bottom:12px; }
