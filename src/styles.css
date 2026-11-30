@@ -30,7 +30,7 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 /* ---- logo (+ bonnet de Noël en décembre) ---- */
 .logo-wrap { position:relative; width:96px; height:96px; margin:0 auto 4px; }
 .logo-wrap .apr-logo-img { margin:0; }
-.santa-hat { position:absolute; width:32%; left:59%; top:-6%; transform:rotate(18deg); pointer-events:none; filter:drop-shadow(0 0 2px rgba(255,211,107,.9)) drop-shadow(0 0 6px rgba(255,120,80,.45)); }
+.santa-hat { position:absolute; width:32%; left:63%; top:-3%; transform:rotate(22deg); pointer-events:none; filter:drop-shadow(0 0 2px rgba(255,211,107,.9)) drop-shadow(0 0 6px rgba(255,120,80,.45)); }
 .santa-hat svg { display:block; width:100%; height:auto; }
 
 /* ---- écran de chargement ---- */
