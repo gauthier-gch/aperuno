@@ -88,8 +88,10 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
   function fly(from, to, known) {
     cancelAnimationFrame(raf.current);
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
-    const dur = Math.min(1500, 850 + dist * 900);
-    const turns = 2 + Math.floor(Math.random() * 2);
+    // Vol avec 2 rebonds (~45 % du temps), puis le dé continue de rouler au
+    // sol en ralentissant et ne s'arrête qu'une fois, sur sa face finale.
+    const dur = Math.min(2300, 1400 + dist * 1000);
+    const turns = 3 + Math.floor(Math.random() * 2);
     const spin = { x: 360 * turns + 90 * Math.floor(Math.random() * 4), y: 360 * (turns - 1) + 90 * Math.floor(Math.random() * 4), z: 140 + Math.random() * 160 };
     let end = known ? { x: FACE_ROT[known][0], y: FACE_ROT[known][1], z: (Math.random() * 40) - 20 } : null;
     const start = stRef.current.rot;
@@ -98,7 +100,8 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
     const step = (now) => {
       const t = Math.min(1, (now - t0) / dur);
       const k = easeOut(t);
-      const hop = 0.45 * Math.abs(Math.sin(Math.PI * 2.5 * t)) * (1 - t);
+      const u = t / 0.45;
+      const hop = u < 1 ? 0.45 * Math.abs(Math.sin(Math.PI * 2 * u)) * (1 - u * 0.6) : 0;
       let rot;
       if (retarget) {
         const f = retarget.k1 >= 1 ? 1 : (k - retarget.k1) / (1 - retarget.k1);
@@ -109,7 +112,7 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
       } else {
         rot = { x: start.x + spin.x * k, y: start.y + spin.y * k, z: start.z + spin.z * k };
         const v = valueRef.current;
-        if (v && t < 0.9) {
+        if (v && t < 0.6) {
           // Le dé finit de tourner (au moins ce qu'il lui restait) et
           // s'arrête pile sur la face tirée : pas de second saut à l'arrivée.
           const fwd = (r, a, T) => r + a + norm(T - (r + a));

@@ -129,8 +129,7 @@
     (function () {
       try {
         var q = new URLSearchParams(location.search).get("theme");
-        var FORCE = true; // TEMPORAIRE : thème de Noël forcé (cf. XMAS_FORCE dans seasons.js)
-        var x = q === "xmas" || (q !== "none" && (FORCE || new Date().getMonth() === 11));
+        var x = q === "xmas" || (q !== "none" && new Date().getMonth() === 11);
         if (x) {
           document.getElementById("boot-splash").className = "xmas";
           document.getElementById("boot-ico").textContent = "❄️";

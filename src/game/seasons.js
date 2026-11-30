@@ -49,15 +49,11 @@ export function isSeasonActive(id, date = new Date()) {
 /* Habillage de Noël (logo avec bonnet, jauge flocon, déco de l'accueil) :
    tout le mois de décembre. Aperçu possible hors saison avec ?theme=xmas
    (et ?theme=none pour le couper). */
-/* TEMPORAIRE : thème de Noël forcé avant décembre pour le voir en ligne.
-   À repasser à false (ici ET `FORCE` dans index.html) — en décembre il
-   s'active tout seul. */
-export const XMAS_FORCE = true;
 export function isXmasTheme(date = new Date()) {
   try {
     const q = new URLSearchParams(window.location.search).get("theme");
     if (q === "xmas") return true;
     if (q === "none") return false;
   } catch (e) { /* pas de window (build) */ }
-  return XMAS_FORCE || date.getMonth() === 11;
+  return date.getMonth() === 11;
 }
