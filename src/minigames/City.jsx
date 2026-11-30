@@ -24,7 +24,7 @@ function FranceMap({ z = 1 }) {
 /* Zoom (pincer / ＋ －) + déplacement de la carte, utilisé pendant le
    placement ET sur les résultats. Le déplacement est borné pour que la carte
    ne sorte jamais du cadre ; le pincement zoome autour des doigts. */
-function useMapZoom(viewRef, active) {
+function useMapZoom(viewRef, active, busyRef) {
   const [view, setViewState] = useState({ z: 1, x: 0, y: 0 });
   const ref = useRef(view);
   const mouse = useRef(null);
@@ -61,7 +61,7 @@ function useMapZoom(viewRef, active) {
       if (t.length >= 2) {
         g = { pinch: dist(t), m: mid(t), v: ref.current };
         e.preventDefault();
-      } else if (ref.current.z > 1 && !(e.target.closest && e.target.closest(".pin-hit, .map-zoom-ctrl"))) {
+      } else if (ref.current.z > 1 && !(busyRef && busyRef.current) && !(e.target.closest && e.target.closest(".pin-hit, .map-zoom-ctrl"))) {
         g = onePan(t[0]);
       } else g = null;
     };
@@ -100,7 +100,7 @@ function useMapZoom(viewRef, active) {
   // Souris (ordinateur) : glisser pour déplacer la carte zoomée (hors 📍).
   const mouseHandlers = {
     onPointerDown: (e) => {
-      if (e.pointerType !== "mouse" || (e.target.closest && e.target.closest(".pin-hit, .map-zoom-ctrl"))) return;
+      if (e.pointerType !== "mouse" || (busyRef && busyRef.current) || (e.target.closest && e.target.closest(".pin-hit, .map-zoom-ctrl"))) return;
       mouse.current = { x: e.clientX, y: e.clientY, v: ref.current };
     },
     onPointerMove: (e) => {
@@ -132,17 +132,20 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   const downPt = useRef(null);
   const tapCandidate = useRef(false);
   const pointers = useRef(0);
+  const before = useRef(null);
   const city = placesOf(mg.places)[mg.cityIdx]; // ville ou station balnéaire (Place la plage)
   const submitted = mg.marks && mg.marks[MYID] != null;
-  const { view, mouseHandlers, controls } = useMapZoom(viewRef, true);
+  const { view, mouseHandlers, controls } = useMapZoom(viewRef, true, placing);
   const z = view.z;
   const zoomStyle = { transform: `translate(${view.x}px,${view.y}px) scale(${z})` };
 
-  /* Placement en Pointer Events (unifie souris/tactile) :
-     - un simple tap (sans glisser, un seul doigt) pose / replace le 📍 ;
+  /* Placement en Pointer Events (unifie souris/tactile). On évite ainsi le
+     `click` fantôme émis après un appui long, qui repositionnait le marqueur.
+     - sans pin : le doigt pose le 📍 tout de suite et le fait glisser ;
      - glisser en partant du 📍 (zone .pin-hit) le déplace ;
-     - glisser ailleurs : déplace la carte zoomée, ou fait défiler la page ;
-     - deux doigts : zoom (aucun pin n'est posé). */
+     - glisser ailleurs : défile la page (ou déplace la carte zoomée) ;
+     - un simple tap ailleurs (sans glisser) replace le pin ;
+     - deux doigts = zoom uniquement : le pin revient où il était. */
   function place(e) {
     const r = stageRef.current.getBoundingClientRect();
     setMark({
@@ -153,17 +156,24 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   function pickDown(e) {
     pointers.current += 1;
     if (submitted || mg.phase === "result") return;
-    if (pointers.current > 1) { tapCandidate.current = false; placing.current = false; downPt.current = null; return; }
+    if (pointers.current > 1) {
+      // 2e doigt : c'est un pincement → on annule ce que le 1er doigt a fait au pin
+      if (placing.current || tapCandidate.current) setMark(before.current);
+      tapCandidate.current = false; placing.current = false; downPt.current = null;
+      return;
+    }
+    before.current = mark;
     downPt.current = { x: e.clientX, y: e.clientY };
     const onPin = e.target.closest && e.target.closest(".pin-hit");
-    if (mark && onPin) {
-      placing.current = true;
-      stageRef.current.setPointerCapture?.(e.pointerId);
-    } else tapCandidate.current = true;
+    if (mark && !onPin) { tapCandidate.current = true; return; }
+    placing.current = true;
+    stageRef.current.setPointerCapture?.(e.pointerId);
+    if (!mark) place(e);
   }
   function pickMove(e) {
     if (!downPt.current) return;
-    // Seuil anti-tremblement : seul un vrai glissement déplace le pin.
+    // Seuil anti-tremblement : un appui long immobile ne déplace pas le pin,
+    // seul un vrai glissement volontaire le repositionne.
     const d = Math.hypot(e.clientX - downPt.current.x, e.clientY - downPt.current.y);
     if (tapCandidate.current) { if (d >= 8) tapCandidate.current = false; return; }
     if (!placing.current || d < 6) return;
@@ -211,7 +221,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
               {p.id === mg.loserId ? "❌" : "•"}<small>{p.name}</small></div>;
           })}
         </>)}
-        <p className="dim mb">Pince la carte ou utilise ＋ pour zoomer, puis glisse pour la déplacer.</p>
+        <p className="dim mb">Pince à deux doigts pour zoomer, puis glisse pour déplacer la carte.</p>
         <div className="pb-table" style={{ width: "100%" }}>
           {ranked.map((p, i) => (
             <div className="pb-row space" key={p.id}>
@@ -237,11 +247,11 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
           <div className="marker" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, ...unzoom(z, "translate(-50%,-100%)") }}>📍</div>
         )}
         {mark && !submitted && <div className="pin-hit" style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, ...unzoom(z, "translate(-50%,-70%)") }} />}
-      </>, { onPointerDown: pickDown, onPointerMove: pickMove, onPointerUp: pickUp, onPointerCancel: pickCancel })}
+      </>, { style: { touchAction: mark || submitted ? "pan-y" : "none" }, onPointerDown: pickDown, onPointerMove: pickMove, onPointerUp: pickUp, onPointerCancel: pickCancel })}
       <p className="dim mb">
         {submitted ? "Pince pour zoomer sur la carte."
-          : mark ? "Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince pour zoomer."
-          : "Touche la carte pour poser ton 📍 — pince (ou ＋) pour zoomer."}
+          : mark ? "Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince à deux doigts pour zoomer."
+          : "Pose ton 📍 du doigt — pince à deux doigts pour zoomer."}
       </p>
       {submitted
         ? <p className="muted">✅ Marqueur posé. En attente des autres… ({Object.keys(mg.marks).length}/{room.players.length})</p>

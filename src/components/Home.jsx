@@ -27,21 +27,9 @@ export function Home({ go }) {
     <div className="fade">
       {XMAS && <Snow />}
       <div style={{ position: "relative", marginTop: 24, marginBottom: 30 }}>
-        {XMAS && <div className="xmas-garland" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i} />)}</div>}
-        {XMAS ? (
-          <>
-            <span className="apr-deco" style={{ left: 6, top: 8, opacity: 0.75 }}>🎄</span>
-            <span className="apr-deco" style={{ right: 10, top: 74, opacity: 0.75 }}>🎁</span>
-            <span className="apr-deco" style={{ left: 30, top: 100, opacity: 0.7 }}>⭐</span>
-            <span className="apr-deco" style={{ right: 34, top: 6, opacity: 0.7 }}>🔔</span>
-          </>
-        ) : (
-          <>
-            <span className="apr-deco" style={{ left: 6, top: -6 }}>🍸</span>
-            <span className="apr-deco" style={{ right: 10, top: 64 }}>😈</span>
-            <span className="apr-deco" style={{ left: 30, top: 86 }}>🍻</span>
-          </>
-        )}
+        <span className="apr-deco" style={{ left: 6, top: -6 }}>🍸</span>
+        <span className="apr-deco" style={{ right: 10, top: 64 }}>😈</span>
+        <span className="apr-deco" style={{ left: 30, top: 86 }}>🍻</span>
         <Logo />
         <h1 className="apr-logo">
           <span className="a">apéruno</span>
@@ -51,7 +39,6 @@ export function Home({ go }) {
           Le jeu à boire multijoueur en ligne et gratuit : crée un salon, invite tes potes
           et jouez ensemble depuis vos téléphones.
         </p>
-        {XMAS && <span className="xmas-chip">🎅 Édition de Noël — joyeuses fêtes !</span>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <button className="btn btn-primary" onClick={() => go("create")}><span className="ico">🎴</span> Créer une partie</button>
