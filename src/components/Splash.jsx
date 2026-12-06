@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Logo, XMAS } from "./Logo.jsx";
+import { t } from "../i18n.js";
 
 /* Écran de chargement à l'ouverture : logo qui tremble légèrement + jauge qui
    se remplit (🍺, ou ❄️ en décembre). Il prend le relais de l'écran de
@@ -46,7 +47,7 @@ export function Splash({ start = 0 }) {
 
   if (gone) return null;
   return (
-    <div className={"splash" + (out ? " out" : "") + (XMAS ? " xmas" : "")} aria-label="Chargement d'apéruno" role="progressbar" aria-valuenow={Math.round(pct)}>
+    <div className={"splash" + (out ? " out" : "") + (XMAS ? " xmas" : "")} aria-label={t("Chargement d'apéruno")} role="progressbar" aria-valuenow={Math.round(pct)}>
       <Logo className="splash-logo" size={112} />
       <div className="splash-title">apéruno</div>
       <div className="splash-gauge">

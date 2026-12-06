@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { t, N_ } from "../i18n.js";
 
 /* Schémas animés des règles : une petite « table » de 4 joueurs qui rejoue un
    exemple de partie en boucle. Chaque schéma est une liste d'étapes (frames)
@@ -20,112 +21,112 @@ const ps = (base, over = {}) => SEATS.map((_, i) => ({ ...base, ...(over[i] || {
 
 /* ---------------- Cascade ---------------- */
 const CASCADE = [
-  { ms: 1600, cap: "Top départ : tout le monde lève son verre", p: ps({ glass: 1 }), center: { big: "3, 2, 1…" } },
-  { ms: 2200, cap: "Tout le monde boit en même temps", p: ps({ glass: 0.75, drink: true }), center: { big: "🍺" } },
-  { ms: 2200, cap: "G (lanceur) s'arrête quand bon lui semble", p: ps({ glass: 0.55, drink: true }, { [G_]: { glass: 0.75, drink: false, mark: "✋", hl: true } }), center: { order: true } },
-  { ms: 2200, cap: "G a posé son verre → Ju a le droit de s'arrêter", p: ps({ glass: 0.4, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, drink: false, mark: "✋", hl: true } }), center: { order: true } },
-  { ms: 2400, cap: "Le C ne peut pas s'arrêter : Chloé boit encore !", p: ps({ glass: 0.25, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, mark: "✋", drink: false }, [LEC]: { glass: 0.15, drink: true, mark: "🚫", say: "Je peux ?" } }), center: { order: true } },
-  { ms: 2200, cap: "Le C finit son verre avant que Chloé ne s'arrête…", p: ps({ glass: 0.18, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, mark: "✋", drink: false }, [LEC]: { glass: 0, drink: false, mark: "✅", say: "Fini !" } }), center: { order: true } },
-  { ms: 2800, cap: "…alors Chloé, juste avant Le C, finit son verre cul sec 🥃", p: ps({ drink: false }, { [G_]: { glass: 0.75, dim: true }, [JU]: { glass: 0.55, dim: true }, [CHLOE]: { glass: 0, drink: true, lose: true, mark: "🥃" }, [LEC]: { glass: 0, dim: true } }), center: { big: "Cul sec !" } },
+  { ms: 1600, cap: N_("Top départ : tout le monde lève son verre"), p: ps({ glass: 1 }), center: { big: "3, 2, 1…" } },
+  { ms: 2200, cap: N_("Tout le monde boit en même temps"), p: ps({ glass: 0.75, drink: true }), center: { big: "🍺" } },
+  { ms: 2200, cap: N_("G (lanceur) s'arrête quand bon lui semble"), p: ps({ glass: 0.55, drink: true }, { [G_]: { glass: 0.75, drink: false, mark: "✋", hl: true } }), center: { order: true } },
+  { ms: 2200, cap: N_("G a posé son verre → Ju a le droit de s'arrêter"), p: ps({ glass: 0.4, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, drink: false, mark: "✋", hl: true } }), center: { order: true } },
+  { ms: 2400, cap: N_("Le C ne peut pas s'arrêter : Chloé boit encore !"), p: ps({ glass: 0.25, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, mark: "✋", drink: false }, [LEC]: { glass: 0.15, drink: true, mark: "🚫", say: N_("Je peux ?") } }), center: { order: true } },
+  { ms: 2200, cap: N_("Le C finit son verre avant que Chloé ne s'arrête…"), p: ps({ glass: 0.18, drink: true }, { [G_]: { glass: 0.75, mark: "✋", drink: false }, [JU]: { glass: 0.55, mark: "✋", drink: false }, [LEC]: { glass: 0, drink: false, mark: "✅", say: N_("Fini !") } }), center: { order: true } },
+  { ms: 2800, cap: N_("…alors Chloé, juste avant Le C, finit son verre cul sec 🥃"), p: ps({ drink: false }, { [G_]: { glass: 0.75, dim: true }, [JU]: { glass: 0.55, dim: true }, [CHLOE]: { glass: 0, drink: true, lose: true, mark: "🥃" }, [LEC]: { glass: 0, dim: true } }), center: { big: N_("Cul sec !") } },
 ];
 
 /* ---------------- Connexion ---------------- */
 const CONNEXION = [
-  { ms: 1800, cap: "Une catégorie est tirée", p: ps({}), center: { tag: "Catégorie", big: "Sport" } },
-  { ms: 900, cap: "Tout le monde ensemble…", p: ps({ say: "1…" }), center: { tag: "Catégorie", big: "Sport" } },
-  { ms: 900, cap: "Tout le monde ensemble…", p: ps({ say: "2…" }), center: { tag: "Catégorie", big: "Sport" } },
-  { ms: 900, cap: "Tout le monde ensemble…", p: ps({ say: "3 !" }), center: { tag: "Catégorie", big: "Sport" } },
-  { ms: 2400, cap: "Chacun crie un mot de la catégorie", p: ps({}, { [G_]: { say: "Basket" }, [JU]: { say: "Foot" }, [CHLOE]: { say: "Basket" }, [LEC]: { say: "Danse" } }), center: { tag: "Catégorie", big: "Sport" } },
-  { ms: 3000, cap: "G et Chloé ont dit « Basket » : connectés, les deux boivent !", p: ps({ dim: true }, { [G_]: { say: "Basket", hl: true, lose: true, mark: "🍺", dim: false }, [JU]: { say: "Foot" }, [CHLOE]: { say: "Basket", hl: true, lose: true, mark: "🍺", dim: false }, [LEC]: { say: "Danse" } }), links: [[G_, CHLOE, "both"]], center: { big: "🔗" } },
+  { ms: 1800, cap: N_("Une catégorie est tirée"), p: ps({}), center: { tag: N_("Catégorie"), big: N_("Sport") } },
+  { ms: 900, cap: N_("Tout le monde ensemble…"), p: ps({ say: "1…" }), center: { tag: N_("Catégorie"), big: N_("Sport") } },
+  { ms: 900, cap: N_("Tout le monde ensemble…"), p: ps({ say: "2…" }), center: { tag: N_("Catégorie"), big: N_("Sport") } },
+  { ms: 900, cap: N_("Tout le monde ensemble…"), p: ps({ say: "3 !" }), center: { tag: N_("Catégorie"), big: N_("Sport") } },
+  { ms: 2400, cap: N_("Chacun crie un mot de la catégorie"), p: ps({}, { [G_]: { say: N_("Basket") }, [JU]: { say: N_("Foot") }, [CHLOE]: { say: N_("Basket") }, [LEC]: { say: N_("Danse") } }), center: { tag: N_("Catégorie"), big: N_("Sport") } },
+  { ms: 3000, cap: N_("G et Chloé ont dit « Basket » : connectés, les deux boivent !"), p: ps({ dim: true }, { [G_]: { say: N_("Basket"), hl: true, lose: true, mark: "🍺", dim: false }, [JU]: { say: N_("Foot") }, [CHLOE]: { say: N_("Basket"), hl: true, lose: true, mark: "🍺", dim: false }, [LEC]: { say: N_("Danse") } }), links: [[G_, CHLOE, "both"]], center: { big: "🔗" } },
 ];
 
 /* ---------------- Jeu du doigt ---------------- */
 const ON = { finger: "on" }, OFF = { finger: "off" }, OUT = { finger: "out", dim: true, mark: "🏆" };
 const DOIGT = [
-  { ms: 2000, cap: "Chacun pose un doigt sur le verre", p: ps(ON), center: { glassBig: true } },
-  { ms: 1300, cap: "G compte…", p: ps(ON, { [G_]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
-  { ms: 2400, cap: "G annonce 4… mais Ju a retiré son doigt", p: ps(ON, { [G_]: { ...ON, say: "4 !", hl: true }, [JU]: OFF }), center: { glassBig: true, count: 3 } },
-  { ms: 2000, cap: "Il reste 3 doigts : raté, on remet tout en jeu", p: ps(ON, { [G_]: { ...ON, mark: "❌" } }), center: { glassBig: true } },
-  { ms: 1300, cap: "Au tour de Ju…", p: ps(ON, { [JU]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
-  { ms: 2400, cap: "Ju annonce 2 : Chloé et Le C retirent leur doigt", p: ps(ON, { [JU]: { ...ON, say: "2 !", hl: true }, [CHLOE]: OFF, [LEC]: OFF }), center: { glassBig: true, count: 2 } },
-  { ms: 2200, cap: "Il reste bien 2 doigts : Ju retire définitivement le sien", p: ps(ON, { [JU]: OUT }), center: { glassBig: true } },
-  { ms: 1300, cap: "Plus que 3 joueurs. Au tour de Chloé…", p: ps(ON, { [JU]: OUT, [CHLOE]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
-  { ms: 2200, cap: "Chloé annonce 1 : G et Le C retirent, il en reste bien 1", p: ps(OFF, { [JU]: OUT, [CHLOE]: { ...ON, say: "1 !", hl: true } }), center: { glassBig: true, count: 1 } },
-  { ms: 2000, cap: "Chloé gagne… et célèbre en levant la main !", p: ps(ON, { [JU]: OUT, [CHLOE]: { ...OFF, say: "Yesss 🙌", mark: "🎉" } }), center: { glassBig: true } },
-  { ms: 2800, cap: "Interdit de célébrer : Chloé doit remettre son doigt !", p: ps(ON, { [JU]: OUT, [CHLOE]: { ...ON, lose: true, mark: "😬" } }), center: { glassBig: true } },
+  { ms: 2000, cap: N_("Chacun pose un doigt sur le verre"), p: ps(ON), center: { glassBig: true } },
+  { ms: 1300, cap: N_("G compte…"), p: ps(ON, { [G_]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
+  { ms: 2400, cap: N_("G annonce 4… mais Ju a retiré son doigt"), p: ps(ON, { [G_]: { ...ON, say: "4 !", hl: true }, [JU]: OFF }), center: { glassBig: true, count: 3 } },
+  { ms: 2000, cap: N_("Il reste 3 doigts : raté, on remet tout en jeu"), p: ps(ON, { [G_]: { ...ON, mark: "❌" } }), center: { glassBig: true } },
+  { ms: 1300, cap: N_("Au tour de Ju…"), p: ps(ON, { [JU]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
+  { ms: 2400, cap: N_("Ju annonce 2 : Chloé et Le C retirent leur doigt"), p: ps(ON, { [JU]: { ...ON, say: "2 !", hl: true }, [CHLOE]: OFF, [LEC]: OFF }), center: { glassBig: true, count: 2 } },
+  { ms: 2200, cap: N_("Il reste bien 2 doigts : Ju retire définitivement le sien"), p: ps(ON, { [JU]: OUT }), center: { glassBig: true } },
+  { ms: 1300, cap: N_("Plus que 3 joueurs. Au tour de Chloé…"), p: ps(ON, { [JU]: OUT, [CHLOE]: { ...ON, say: "1, 2, 3…" } }), center: { glassBig: true } },
+  { ms: 2200, cap: N_("Chloé annonce 1 : G et Le C retirent, il en reste bien 1"), p: ps(OFF, { [JU]: OUT, [CHLOE]: { ...ON, say: "1 !", hl: true } }), center: { glassBig: true, count: 1 } },
+  { ms: 2000, cap: N_("Chloé gagne… et célèbre en levant la main !"), p: ps(ON, { [JU]: OUT, [CHLOE]: { ...OFF, say: N_("Yesss 🙌"), mark: "🎉" } }), center: { glassBig: true } },
+  { ms: 2800, cap: N_("Interdit de célébrer : Chloé doit remettre son doigt !"), p: ps(ON, { [JU]: OUT, [CHLOE]: { ...ON, lose: true, mark: "😬" } }), center: { glassBig: true } },
 ];
 
 /* ---------------- L'enchère des secs ---------------- */
 const ENCHERE = [
-  { ms: 2200, cap: "G annonce un temps pour finir son verre", p: ps({ glass: 1 }, { [G_]: { glass: 1, say: "En 40 s !" } }), center: { big: "⏱" } },
-  { ms: 2200, cap: "Ju surenchérit", p: ps({ glass: 1 }, { [JU]: { glass: 1, say: "Moi en 20 s !", hl: true } }), center: { big: "⏱" } },
-  { ms: 2200, cap: "Chloé n'y croit pas…", p: ps({ glass: 1 }, { [JU]: { glass: 1, say: "20 s" }, [CHLOE]: { glass: 1, say: "Menteur !", hl: true } }), center: { big: "🤨" } },
-  { ms: 3200, cap: "Ju doit le prouver : 20 s pour finir son verre", p: ps({ glass: 1 }, { [JU]: { glass: 0, drink: true, hl: true } }), center: { timer: 20 } },
-  { ms: 1800, cap: "Fini à temps ✅", p: ps({ glass: 1 }, { [JU]: { glass: 0, mark: "✅", say: "Et voilà !" } }), center: { big: "18 s" } },
-  { ms: 3000, cap: "Chloé a crié « menteur » à tort : verre fini aussi !", p: ps({ glass: 1, dim: true }, { [JU]: { glass: 0, mark: "✅" }, [CHLOE]: { glass: 0, drink: true, lose: true, mark: "🥃", dim: false } }), center: { big: "Cul sec !" } },
+  { ms: 2200, cap: N_("G annonce un temps pour finir son verre"), p: ps({ glass: 1 }, { [G_]: { glass: 1, say: N_("En 40 s !") } }), center: { big: "⏱" } },
+  { ms: 2200, cap: N_("Ju surenchérit"), p: ps({ glass: 1 }, { [JU]: { glass: 1, say: N_("Moi en 20 s !"), hl: true } }), center: { big: "⏱" } },
+  { ms: 2200, cap: N_("Chloé n'y croit pas…"), p: ps({ glass: 1 }, { [JU]: { glass: 1, say: "20 s" }, [CHLOE]: { glass: 1, say: N_("Menteur !"), hl: true } }), center: { big: "🤨" } },
+  { ms: 3200, cap: N_("Ju doit le prouver : 20 s pour finir son verre"), p: ps({ glass: 1 }, { [JU]: { glass: 0, drink: true, hl: true } }), center: { timer: 20 } },
+  { ms: 1800, cap: N_("Fini à temps ✅"), p: ps({ glass: 1 }, { [JU]: { glass: 0, mark: "✅", say: N_("Et voilà !") } }), center: { big: "18 s" } },
+  { ms: 3000, cap: N_("Chloé a crié « menteur » à tort : verre fini aussi !"), p: ps({ glass: 1, dim: true }, { [JU]: { glass: 0, mark: "✅" }, [CHLOE]: { glass: 0, drink: true, lose: true, mark: "🥃", dim: false } }), center: { big: N_("Cul sec !") } },
 ];
 
 /* ---------------- Le 21 ---------------- */
 const SEQ_21 = [[G_, "1-2-3"], [JU, "4-5"], [CHLOE, "6-7-8"], [LEC, "9"], [G_, "10-11"], [JU, "12-13-14"], [CHLOE, "15"], [LEC, "16-17"], [G_, "18-19-20"]];
 const LE21 = [
   ...SEQ_21.map(([who, s]) => ({
-    ms: 1150, cap: "1, 2 ou 3 nombres, jamais autant que le joueur précédent",
-    p: ps({}, { [who]: { say: s, hl: true } }), center: { big: s.split("-").pop(), tag: "compteur" },
+    ms: 1150, cap: N_("1, 2 ou 3 nombres, jamais autant que le joueur précédent"),
+    p: ps({}, { [who]: { say: s, hl: true } }), center: { big: s.split("-").pop(), tag: N_("compteur") },
   })),
-  { ms: 3000, cap: "Ju tombe sur 21 : perdu, Ju boit !", p: ps({ dim: true }, { [JU]: { say: "21…", lose: true, mark: "🍺", dim: false } }), center: { big: "21", tag: "perdu" } },
+  { ms: 3000, cap: N_("Ju tombe sur 21 : perdu, Ju boit !"), p: ps({ dim: true }, { [JU]: { say: "21…", lose: true, mark: "🍺", dim: false } }), center: { big: "21", tag: N_("perdu") } },
 ];
 
 /* ---------------- Le regard ---------------- */
 const DOWN = { down: true };
 const REGARD = [
-  { ms: 1800, cap: "Tout le monde baisse la tête", p: ps(DOWN), center: { big: "🙇" } },
-  { ms: 800, cap: "Le lanceur compte à voix haute…", p: ps(DOWN, { [G_]: { down: true, say: "3" } }), center: { big: "3" } },
-  { ms: 800, cap: "Le lanceur compte à voix haute…", p: ps(DOWN, { [G_]: { down: true, say: "2" } }), center: { big: "2" } },
-  { ms: 800, cap: "Le lanceur compte à voix haute…", p: ps(DOWN, { [G_]: { down: true, say: "1" } }), center: { big: "1" } },
-  { ms: 2400, cap: "Top ! Chacun lève les yeux vers un joueur", p: ps({ mark: "👀" }), links: [[G_, CHLOE], [JU, G_], [CHLOE, G_], [LEC, JU]], center: { big: "Top !" } },
-  { ms: 3000, cap: "G et Chloé se regardent : les deux boivent !", p: ps({ dim: true }, { [G_]: { hl: true, lose: true, mark: "🍺", dim: false }, [CHLOE]: { hl: true, lose: true, mark: "🍺", dim: false } }), links: [[G_, CHLOE, "both"]], center: { big: "😳" } },
+  { ms: 1800, cap: N_("Tout le monde baisse la tête"), p: ps(DOWN), center: { big: "🙇" } },
+  { ms: 800, cap: N_("Le lanceur compte à voix haute…"), p: ps(DOWN, { [G_]: { down: true, say: "3" } }), center: { big: "3" } },
+  { ms: 800, cap: N_("Le lanceur compte à voix haute…"), p: ps(DOWN, { [G_]: { down: true, say: "2" } }), center: { big: "2" } },
+  { ms: 800, cap: N_("Le lanceur compte à voix haute…"), p: ps(DOWN, { [G_]: { down: true, say: "1" } }), center: { big: "1" } },
+  { ms: 2400, cap: N_("Top ! Chacun lève les yeux vers un joueur"), p: ps({ mark: "👀" }), links: [[G_, CHLOE], [JU, G_], [CHLOE, G_], [LEC, JU]], center: { big: N_("Top !") } },
+  { ms: 3000, cap: N_("G et Chloé se regardent : les deux boivent !"), p: ps({ dim: true }, { [G_]: { hl: true, lose: true, mark: "🍺", dim: false }, [CHLOE]: { hl: true, lose: true, mark: "🍺", dim: false } }), links: [[G_, CHLOE, "both"]], center: { big: "😳" } },
 ];
 
 /* ---------------- Patate chaude ---------------- */
 const PATATE = [
-  { ms: 1400, cap: "La musique monte… G lance le dé", p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, roll: true }, center: { notes: true } },
-  { ms: 1700, cap: "4 : pas de 6, G relance", p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, die: 4 }, center: { notes: true } },
-  { ms: 1200, cap: "G relance…", p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, roll: true }, center: { notes: true } },
-  { ms: 1700, cap: "6 ! G passe le téléphone", p: ps({}, { [G_]: { hl: true, say: "6 !" } }), phone: { at: G_, die: 6 }, center: { notes: true } },
-  { ms: 1400, cap: "Ju récupère le téléphone et lance", p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, roll: true }, center: { notes: true } },
-  { ms: 1300, cap: "2…", p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, die: 2 }, center: { notes: true } },
-  { ms: 3200, cap: "Ça explose ! Ju tient le téléphone : verre cul sec 🥃", p: ps({ dim: true }, { [JU]: { lose: true, mark: "🥃", dim: false } }), phone: { at: JU, boom: true } },
+  { ms: 1400, cap: N_("La musique monte… G lance le dé"), p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, roll: true }, center: { notes: true } },
+  { ms: 1700, cap: N_("4 : pas de 6, G relance"), p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, die: 4 }, center: { notes: true } },
+  { ms: 1200, cap: N_("G relance…"), p: ps({}, { [G_]: { hl: true } }), phone: { at: G_, roll: true }, center: { notes: true } },
+  { ms: 1700, cap: N_("6 ! G passe le téléphone"), p: ps({}, { [G_]: { hl: true, say: "6 !" } }), phone: { at: G_, die: 6 }, center: { notes: true } },
+  { ms: 1400, cap: N_("Ju récupère le téléphone et lance"), p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, roll: true }, center: { notes: true } },
+  { ms: 1300, cap: N_("2…"), p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, die: 2 }, center: { notes: true } },
+  { ms: 3200, cap: N_("Ça explose ! Ju tient le téléphone : verre cul sec 🥃"), p: ps({ dim: true }, { [JU]: { lose: true, mark: "🥃", dim: false } }), phone: { at: JU, boom: true } },
 ];
 
 /* ---------------- Shot russe ---------------- */
 const SHOTS0 = [{ k: "eau" }, { k: "eau" }, { k: "vodka" }, { k: "eau" }];
 const RUSSE = [
-  { ms: 2400, cap: "1 shot de vodka, 3 shots d'eau…", p: ps({}), shots: { reveal: true } },
-  { ms: 2000, cap: "…ils se ressemblent tous. On mélange !", p: ps({}), shots: { shuffle: true } },
-  { ms: 1500, cap: "Chacun prend un shot à tour de rôle (G, le lanceur, en dernier)", p: ps({}, { [JU]: { hl: true } }), shots: { taken: [JU] } },
-  { ms: 1300, cap: "Chacun boit en pokerface 😐", p: ps({}, { [JU]: { mark: "😐" }, [CHLOE]: { hl: true } }), shots: { taken: [JU, CHLOE], drunk: [JU] } },
-  { ms: 1300, cap: "Chacun boit en pokerface 😐", p: ps({}, { [JU]: { mark: "😐" }, [CHLOE]: { mark: "😐" }, [LEC]: { hl: true } }), shots: { taken: [JU, CHLOE, LEC], drunk: [JU, CHLOE] } },
-  { ms: 1500, cap: "Chacun boit en pokerface 😐", p: ps({ mark: "😐" }, { [G_]: { hl: true } }), shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_] } },
-  { ms: 2600, cap: "Votez : qui avait la vodka ?", p: ps({ mark: "🤔" }), links: [[G_, CHLOE], [JU, CHLOE], [CHLOE, LEC], [LEC, CHLOE]], shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_] } },
-  { ms: 3000, cap: "Raté ! C'était Le C : bien joué le pokerface 🥃", p: ps({ dim: true }, { [LEC]: { hl: true, mark: "😏", dim: false } }), shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_], vodkaAt: LEC } },
+  { ms: 2400, cap: N_("1 shot de vodka, 3 shots d'eau…"), p: ps({}), shots: { reveal: true } },
+  { ms: 2000, cap: N_("…ils se ressemblent tous. On mélange !"), p: ps({}), shots: { shuffle: true } },
+  { ms: 1500, cap: N_("Chacun prend un shot à tour de rôle (G, le lanceur, en dernier)"), p: ps({}, { [JU]: { hl: true } }), shots: { taken: [JU] } },
+  { ms: 1300, cap: N_("Chacun boit en pokerface 😐"), p: ps({}, { [JU]: { mark: "😐" }, [CHLOE]: { hl: true } }), shots: { taken: [JU, CHLOE], drunk: [JU] } },
+  { ms: 1300, cap: N_("Chacun boit en pokerface 😐"), p: ps({}, { [JU]: { mark: "😐" }, [CHLOE]: { mark: "😐" }, [LEC]: { hl: true } }), shots: { taken: [JU, CHLOE, LEC], drunk: [JU, CHLOE] } },
+  { ms: 1500, cap: N_("Chacun boit en pokerface 😐"), p: ps({ mark: "😐" }, { [G_]: { hl: true } }), shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_] } },
+  { ms: 2600, cap: N_("Votez : qui avait la vodka ?"), p: ps({ mark: "🤔" }), links: [[G_, CHLOE], [JU, CHLOE], [CHLOE, LEC], [LEC, CHLOE]], shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_] } },
+  { ms: 3000, cap: N_("Raté ! C'était Le C : bien joué le pokerface 🥃"), p: ps({ dim: true }, { [LEC]: { hl: true, mark: "😏", dim: false } }), shots: { taken: [JU, CHLOE, LEC, G_], drunk: [JU, CHLOE, LEC, G_], vodkaAt: LEC } },
 ];
 
 /* ---------------- Comptez-vous ---------------- */
 const OK = { mark: "✅" };
-const CPT = (n) => ({ big: String(n), tag: "compteur" });
+const CPT = (n) => ({ big: String(n), tag: N_("compteur") });
 const COMPTEZ = [
-  { ms: 2400, cap: "À 4 joueurs, on compte de 1 à 4 : un chiffre chacun", p: ps({}), center: { big: "1 → 4", tag: "objectif" } },
-  { ms: 1800, cap: "Personne ne se concerte… qui se lance ?", p: ps({ mark: "🤫" }), center: { big: "🤫" } },
-  { ms: 1600, cap: "Chloé se lance", p: ps({}, { [CHLOE]: { say: "1", hl: true } }), center: CPT(1) },
-  { ms: 1600, cap: "Puis G, sans ordre précis", p: ps({}, { [CHLOE]: OK, [G_]: { say: "2", hl: true } }), center: CPT(2) },
-  { ms: 1400, cap: "Ju et Le C se lancent…", p: ps({}, { [CHLOE]: OK, [G_]: OK, [JU]: { say: "3 !", hl: true }, [LEC]: { say: "3 !", hl: true } }), center: CPT(3) },
-  { ms: 2800, cap: "…en même temps : collision, Ju et Le C boivent une gorgée !", p: ps({ dim: true }, { [JU]: { say: "3 !", lose: true, mark: "🍺", dim: false }, [LEC]: { say: "3 !", lose: true, mark: "🍺", dim: false } }), links: [[JU, LEC, "both"]], center: { big: "💥" } },
-  { ms: 2000, cap: "Retour à zéro : tout le monde recommence à 1", p: ps({}), center: { big: "0", tag: "on recommence" } },
-  { ms: 1500, cap: "Le C prend le 1", p: ps({}, { [LEC]: { say: "1", hl: true } }), center: CPT(1) },
-  { ms: 1500, cap: "Ju enchaîne avec le 2", p: ps({}, { [LEC]: OK, [JU]: { say: "2", hl: true } }), center: CPT(2) },
-  { ms: 1700, cap: "Chloé ose le 3…", p: ps({}, { [LEC]: OK, [JU]: OK, [CHLOE]: { say: "3", hl: true } }), center: CPT(3) },
-  { ms: 1500, cap: "Il ne reste que G : le 4 est pour lui", p: ps({}, { [LEC]: OK, [JU]: OK, [CHLOE]: OK, [G_]: { say: "4 !", hl: true } }), center: CPT(4) },
-  { ms: 2800, cap: "Tout le monde a parlé sans collision… G a dit le dernier chiffre : il boit !", p: ps({ dim: true }, { [G_]: { hl: true, lose: true, mark: "🍺", dim: false } }), center: { big: "4 🍺", tag: "dernier chiffre" } },
+  { ms: 2400, cap: N_("À 4 joueurs, on compte de 1 à 4 : un chiffre chacun"), p: ps({}), center: { big: "1 → 4", tag: N_("objectif") } },
+  { ms: 1800, cap: N_("Personne ne se concerte… qui se lance ?"), p: ps({ mark: "🤫" }), center: { big: "🤫" } },
+  { ms: 1600, cap: N_("Chloé se lance"), p: ps({}, { [CHLOE]: { say: "1", hl: true } }), center: CPT(1) },
+  { ms: 1600, cap: N_("Puis G, sans ordre précis"), p: ps({}, { [CHLOE]: OK, [G_]: { say: "2", hl: true } }), center: CPT(2) },
+  { ms: 1400, cap: N_("Ju et Le C se lancent…"), p: ps({}, { [CHLOE]: OK, [G_]: OK, [JU]: { say: "3 !", hl: true }, [LEC]: { say: "3 !", hl: true } }), center: CPT(3) },
+  { ms: 2800, cap: N_("…en même temps : collision, Ju et Le C boivent une gorgée !"), p: ps({ dim: true }, { [JU]: { say: "3 !", lose: true, mark: "🍺", dim: false }, [LEC]: { say: "3 !", lose: true, mark: "🍺", dim: false } }), links: [[JU, LEC, "both"]], center: { big: "💥" } },
+  { ms: 2000, cap: N_("Retour à zéro : tout le monde recommence à 1"), p: ps({}), center: { big: "0", tag: N_("on recommence") } },
+  { ms: 1500, cap: N_("Le C prend le 1"), p: ps({}, { [LEC]: { say: "1", hl: true } }), center: CPT(1) },
+  { ms: 1500, cap: N_("Ju enchaîne avec le 2"), p: ps({}, { [LEC]: OK, [JU]: { say: "2", hl: true } }), center: CPT(2) },
+  { ms: 1700, cap: N_("Chloé ose le 3…"), p: ps({}, { [LEC]: OK, [JU]: OK, [CHLOE]: { say: "3", hl: true } }), center: CPT(3) },
+  { ms: 1500, cap: N_("Il ne reste que G : le 4 est pour lui"), p: ps({}, { [LEC]: OK, [JU]: OK, [CHLOE]: OK, [G_]: { say: "4 !", hl: true } }), center: CPT(4) },
+  { ms: 2800, cap: N_("Tout le monde a parlé sans collision… G a dit le dernier chiffre : il boit !"), p: ps({ dim: true }, { [G_]: { hl: true, lose: true, mark: "🍺", dim: false } }), center: { big: "4 🍺", tag: N_("dernier chiffre") } },
 ];
 
 const DIAGRAMS = { cascade: CASCADE, comptez: COMPTEZ, connexion: CONNEXION, doigt: DOIGT, enchere: ENCHERE, "21": LE21, regard: REGARD, patate: PATATE, russe: RUSSE };
@@ -139,8 +140,8 @@ function useLoop(frames, playing) {
   useEffect(() => { setI(0); }, [frames]);
   useEffect(() => {
     if (!playing) return undefined;
-    const t = setTimeout(() => setI((x) => (x + 1) % frames.length), frames[i].ms);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setI((x) => (x + 1) % frames.length), frames[i].ms);
+    return () => clearTimeout(tm);
   }, [i, frames, playing]);
   const go = (k) => setI(((k % frames.length) + frames.length) % frames.length);
   return [i, go];
@@ -196,12 +197,12 @@ function Center({ c, ms }) {
       </div>
     );
   }
-  if (c.order) return <div className="rd-center"><div className="rd-order">↻</div><div className="rd-tag">sens du jeu</div></div>;
+  if (c.order) return <div className="rd-center"><div className="rd-order">↻</div><div className="rd-tag">{t("sens du jeu")}</div></div>;
   if (c.notes) return <div className="rd-center rd-notes"><span>🎵</span><span>🎶</span><span>🎵</span></div>;
   return (
     <div className="rd-center" key={c.big}>
-      {c.tag && <div className="rd-tag">{c.tag}</div>}
-      {c.big && <div className="rd-big">{c.big}</div>}
+      {c.tag && <div className="rd-tag">{t(c.tag)}</div>}
+      {c.big && <div className="rd-big">{t(c.big)}</div>}
     </div>
   );
 }
@@ -251,7 +252,7 @@ function Seat({ seat, st, ms }) {
       </div>
       <div className="rd-name">{seat.name}</div>
       {st.glass != null && <Glass level={st.glass} drink={st.drink} ms={ms} />}
-      {st.say && <div className={"rd-bubble " + seat.bub} key={st.say}>{st.say}</div>}
+      {st.say && <div className={"rd-bubble " + seat.bub} key={st.say}>{t(st.say)}</div>}
     </div>
   );
 }
@@ -311,7 +312,7 @@ function DiagramPlayer({ frames }) {
         <Phone ph={f.phone} />
         {SEATS.map((s, k) => <Seat key={k} seat={s} st={f.p[k]} ms={f.ms} />)}
       </div>
-      <div className="rd-cap" key={i}>{f.cap}</div>
+      <div className="rd-cap" key={i}>{t(f.cap)}</div>
       <div className="rd-dots">{frames.map((_, k) => <button key={k} type="button" className={k === i ? "on" : k < i ? "done" : ""} onClick={() => go(k)} />)}</div>
     </div>
   );

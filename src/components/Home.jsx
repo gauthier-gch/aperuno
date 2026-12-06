@@ -9,6 +9,25 @@ import { SEASONS, seasonDates } from "../game/seasons.js";
 import { RuleDiagram, hasRuleDiagram } from "./RuleDiagram.jsx";
 import { RichText } from "./common.jsx";
 import { Logo, Snow, XMAS } from "./Logo.jsx";
+import { t, tr, getLang, N_ } from "../i18n.js";
+import { gameName, gameRule } from "../i18n/labels.js";
+
+/* Texte traduit avec **gras** et des {éléments} JSX insérés (mots colorés…).
+   Les {clés} absentes de `el` restent telles quelles. */
+function rich(s, el = {}, bClass) {
+  return String(s).split(/(\*\*[^*]+\*\*|\{\w+\})/g).map((x, i) => {
+    if (x.startsWith("**") && x.endsWith("**") && x.length > 4) return <b key={i} className={bClass}>{x.slice(2, -2)}</b>;
+    const m = /^\{(\w+)\}$/.exec(x);
+    if (m && m[1] in el) return <React.Fragment key={i}>{el[m[1]]}</React.Fragment>;
+    return x;
+  });
+}
+
+/* Pages juridiques : seul le texte français fait foi. */
+function FrenchOnlyNote() {
+  if (getLang() === "fr") return null;
+  return <p className="muted mb" style={{ fontStyle: "italic" }}>🇫🇷 {t("Ce texte juridique est disponible uniquement en français.")}</p>;
+}
 
 
 /* Logos officiels (tracés Simple Icons, viewBox 24×24), en couleur du texte. */
@@ -20,7 +39,7 @@ function SocialIcon({ d }) {
 
 const suggestMailto = (msg = "") => `mailto:${SUGGEST_EMAIL}` +
   `?subject=${encodeURIComponent("apéruno — suggestion d'amélioration")}` +
-  `&body=${encodeURIComponent("Salut !\n\nVoici mon idée pour améliorer apéruno :\n\n" + msg)}`;
+  `&body=${encodeURIComponent(t("Salut !\n\nVoici mon idée pour améliorer apéruno :") + "\n\n" + msg)}`;
 
 export function Home({ go }) {
   return (
@@ -33,49 +52,48 @@ export function Home({ go }) {
         <Logo />
         <h1 className="apr-logo">
           <span className="a">apéruno</span>
-          <span className="sub">On se tue chill ou harr ?</span>
+          <span className="sub">{t("On se tue chill ou harr ?")}</span>
         </h1>
         <p className="muted home-pitch">
-          Le jeu à boire multijoueur en ligne et gratuit : crée un salon, invite tes potes
-          et jouez ensemble depuis vos téléphones.
+          {t("Le jeu à boire multijoueur en ligne et gratuit : crée un salon, invite tes potes et jouez ensemble depuis vos téléphones.")}
         </p>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <button className="btn btn-primary" onClick={() => go("create")}><span className="ico">🎴</span> Créer une partie</button>
-        <button className="btn btn-blue" onClick={() => go("join")}><span className="ico">🔗</span> Rejoindre une partie</button>
-        <button className="btn btn-ghost" onClick={() => go("rules")}><span className="ico">📜</span> Règles & mini-jeux</button>
-        <button className="btn btn-ghost" onClick={() => go("install")}><span className="ico">📱</span> Installe l'app sur ton tél</button>
-        <button className="btn btn-ghost" onClick={() => go("suggest")}><span className="ico">💡</span> Suggérer une amélioration</button>
-        <a className="btn btn-support" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><span className="ico">❤️</span> Soutenir le projet</a>
+        <button className="btn btn-primary" onClick={() => go("create")}><span className="ico">🎴</span> {t("Créer une partie")}</button>
+        <button className="btn btn-blue" onClick={() => go("join")}><span className="ico">🔗</span> {t("Rejoindre une partie")}</button>
+        <button className="btn btn-ghost" onClick={() => go("rules")}><span className="ico">📜</span> {t("Règles & mini-jeux")}</button>
+        <button className="btn btn-ghost" onClick={() => go("install")}><span className="ico">📱</span> {t("Installe l'app sur ton tél")}</button>
+        <button className="btn btn-ghost" onClick={() => go("suggest")}><span className="ico">💡</span> {t("Suggérer une amélioration")}</button>
+        <a className="btn btn-support" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}><span className="ico">❤️</span> {t("Soutenir le projet")}</a>
       </div>
 
       <div className="social-row">
-        <p className="muted dim">Suis-nous 👇</p>
+        <p className="muted dim">{t("Suis-nous 👇")}</p>
         <div className="social-links">
-          <a className="social-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="apéruno sur Instagram">
+          <a className="social-btn" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t("apéruno sur Instagram")}>
             <SocialIcon d={IG_PATH} /> Instagram
           </a>
-          <a className="social-btn" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label="apéruno sur TikTok">
+          <a className="social-btn" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label={t("apéruno sur TikTok")}>
             <SocialIcon d={TT_PATH} /> TikTok
           </a>
         </div>
       </div>
 
       <div className="home-foot">
-        <p className="muted dim">🔞 Réservé aux 18 ans et plus — l'abus d'alcool est dangereux pour la santé, à consommer avec modération.</p>
+        <p className="muted dim">{t("🔞 Réservé aux 18 ans et plus — l'abus d'alcool est dangereux pour la santé, à consommer avec modération.")}</p>
         <p className="muted dim">
-          <a onClick={() => go("terms")} className="foot-link">CGU</a>
+          <a onClick={() => go("terms")} className="foot-link">{t("CGU")}</a>
           <span> · </span>
-          <a onClick={() => go("privacy")} className="foot-link">Confidentialité</a>
+          <a onClick={() => go("privacy")} className="foot-link">{t("Confidentialité")}</a>
           <span> · </span>
-          <a onClick={() => go("legal")} className="foot-link">Mentions légales</a>
+          <a onClick={() => go("legal")} className="foot-link">{t("Mentions légales")}</a>
         </p>
         {/* Vrais liens (crawlables) vers les pages de règles statiques, générées
             au build par seo/pages.js. */}
         <p className="muted dim">
-          <a href="/regles/" className="foot-link">Règles du jeu</a>
+          <a href="/regles/" className="foot-link">{t("Règles du jeu")}</a>
           <span> · </span>
-          <a href="/mini-jeux/" className="foot-link">Les mini-jeux à boire</a>
+          <a href="/mini-jeux/" className="foot-link">{t("Les mini-jeux à boire")}</a>
         </p>
       </div>
     </div>
@@ -92,13 +110,11 @@ export function AgeGate({ onConfirm }) {
       <div className="overlay">
         <div className="sheet pop" style={{ textAlign: "center" }}>
           <div style={{ fontSize: 46 }}>🔞</div>
-          <h2 className="h-title" style={{ marginTop: 8 }}>Accès réservé aux majeurs</h2>
+          <h2 className="h-title" style={{ marginTop: 8 }}>{t("Accès réservé aux majeurs")}</h2>
           <p className="muted mb">
-            {APP_NAME} est un jeu de soirée qui met en scène la consommation d'alcool,
-            <b className="w"> strictement réservé aux personnes de 18 ans et plus</b>.
-            Reviens quand tu seras majeur(e) 🍸
+            {rich(t("{app} est un jeu de soirée qui met en scène la consommation d'alcool, **strictement réservé aux personnes de 18 ans et plus**. Reviens quand tu seras majeur(e) 🍸"), { app: APP_NAME }, "w")}
           </p>
-          <button className="btn btn-ghost" onClick={() => setRefused(false)}>← Retour</button>
+          <button className="btn btn-ghost" onClick={() => setRefused(false)}>{t("← Retour")}</button>
         </div>
       </div>
     );
@@ -108,22 +124,19 @@ export function AgeGate({ onConfirm }) {
     <div className="overlay">
       <div className="sheet pop" style={{ textAlign: "center" }}>
         <div style={{ fontSize: 48 }}>🔞</div>
-        <h2 className="h-title" style={{ marginTop: 8 }}>Tu es bien majeur(e) ?</h2>
+        <h2 className="h-title" style={{ marginTop: 8 }}>{t("Tu es bien majeur(e) ?")}</h2>
         <p className="muted mb">
-          {APP_NAME} est un jeu de soirée qui met en scène la consommation d'alcool.
-          Il est <b className="w">strictement réservé aux personnes de 18 ans et plus</b>.
-          L'abus d'alcool est dangereux pour la santé, à consommer avec modération.
+          {rich(t("{app} est un jeu de soirée qui met en scène la consommation d'alcool. Il est **strictement réservé aux personnes de 18 ans et plus**. L'abus d'alcool est dangereux pour la santé, à consommer avec modération."), { app: APP_NAME }, "w")}
         </p>
         <p className="muted dim mb">
-          En continuant, je déclare sur l'honneur être âgé(e) d'au moins 18 ans et
-          accepter les <b>CGU</b> d'{APP_NAME}.
+          {rich(t("En continuant, je déclare sur l'honneur être âgé(e) d'au moins 18 ans et accepter les **CGU** d'{app}."), { app: APP_NAME })}
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <button className="btn btn-primary" onClick={onConfirm}>
-            ✅ Je confirme être majeur(e) sur l'honneur
+            {t("✅ Je confirme être majeur(e) sur l'honneur")}
           </button>
           <button className="btn btn-ghost" onClick={() => setRefused(true)}>
-            Je n'ai pas 18 ans
+            {t("Je n'ai pas 18 ans")}
           </button>
         </div>
       </div>
@@ -138,11 +151,11 @@ export function InstallPrompt({ onInstall, onClose }) {
     <div className="overlay">
       <div className="sheet pop" style={{ textAlign: "center" }}>
         <div style={{ fontSize: 48 }}>📱</div>
-        <h2 className="h-title" style={{ marginTop: 8 }}>Tu galères à retrouver le jeu ?</h2>
-        <p className="muted mb">Installe le raccourci écran sur ton tel, ça prend 2 secondes 🤠</p>
+        <h2 className="h-title" style={{ marginTop: 8 }}>{t("Tu galères à retrouver le jeu ?")}</h2>
+        <p className="muted mb">{t("Installe le raccourci écran sur ton tel, ça prend 2 secondes 🤠")}</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <button className="btn btn-primary" onClick={onInstall}>J'installe le raccourci 😎</button>
-          <button className="btn btn-ghost" onClick={onClose}>Fermer</button>
+          <button className="btn btn-primary" onClick={onInstall}>{t("J'installe le raccourci 😎")}</button>
+          <button className="btn btn-ghost" onClick={onClose}>{t("Fermer")}</button>
         </div>
       </div>
     </div>
@@ -152,9 +165,10 @@ export function InstallPrompt({ onInstall, onClose }) {
 export function Terms({ back }) {
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Conditions d'utilisation</h2>
-      <p className="muted dim mb">Dernière mise à jour : {LEGAL_UPDATED}</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Conditions d'utilisation")}</h2>
+      <FrenchOnlyNote />
+      <p className="muted dim mb">{t("Dernière mise à jour : {date}", { date: t(LEGAL_UPDATED) })}</p>
 
       <div className="panel mb">
         <p className="b w mb-sm">🔞 Réservé aux majeurs</p>
@@ -192,9 +206,10 @@ export function Terms({ back }) {
 export function Legal({ back }) {
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Mentions légales</h2>
-      <p className="muted dim mb">Dernière mise à jour : {LEGAL_UPDATED}</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Mentions légales")}</h2>
+      <FrenchOnlyNote />
+      <p className="muted dim mb">{t("Dernière mise à jour : {date}", { date: t(LEGAL_UPDATED) })}</p>
 
       <div className="panel mb">
         <p className="b w mb-sm">✍️ Éditeur du site</p>
@@ -239,9 +254,10 @@ export function Legal({ back }) {
 export function Privacy({ back }) {
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Politique de confidentialité</h2>
-      <p className="muted dim mb">Dernière mise à jour : {LEGAL_UPDATED}</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Politique de confidentialité")}</h2>
+      <FrenchOnlyNote />
+      <p className="muted dim mb">{t("Dernière mise à jour : {date}", { date: t(LEGAL_UPDATED) })}</p>
 
       <div className="panel mb">
         <p className="b w mb-sm">👤 Responsable</p>
@@ -306,7 +322,7 @@ function CopyLink() {
   };
   return (
     <a onClick={copy} style={{ color: "var(--gold)", textDecoration: "underline", cursor: "pointer" }}>
-      {done ? "lien copié ✅" : "en cliquant ici"}
+      {done ? t("lien copié ✅") : t("en cliquant ici")}
     </a>
   );
 }
@@ -324,7 +340,7 @@ export function Suggest({ back }) {
   async function submit(e) {
     e.preventDefault();
     const msg = message.trim();
-    if (msg.length < 5) return setErr("Écris-nous un peu plus que ça 🙂");
+    if (msg.length < 5) return setErr(N_("Écris-nous un peu plus que ça 🙂")); // clé traduite au rendu
     setErr(""); setState("sending");
     try {
       await sendSuggestion({ message: msg, name: name.trim(), contact: contact.trim(), website });
@@ -334,40 +350,40 @@ export function Suggest({ back }) {
 
   if (state === "sent") return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Merci ! 🍻</h2>
-      <p className="muted mb">Ta suggestion est bien partie. On lit tout, promis.</p>
-      <button className="btn btn-primary" onClick={back}>Retour à l'accueil</button>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Merci ! 🍻")}</h2>
+      <p className="muted mb">{t("Ta suggestion est bien partie. On lit tout, promis.")}</p>
+      <button className="btn btn-primary" onClick={back}>{t("Retour à l'accueil")}</button>
     </div>
   );
 
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Suggérer une amélioration 💡</h2>
-      <p className="muted mb">Une idée de mini-jeu, un bug, une règle à changer ? Dis-nous tout !</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Suggérer une amélioration 💡")}</h2>
+      <p className="muted mb">{t("Une idée de mini-jeu, un bug, une règle à changer ? Dis-nous tout !")}</p>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <textarea className="input" rows={7} maxLength={SUGGEST_MAX} required
-          placeholder="Ton idée…" value={message} onChange={(e) => setMessage(e.target.value)}
+          placeholder={t("Ton idée…")} value={message} onChange={(e) => setMessage(e.target.value)}
           style={{ resize: "vertical", minHeight: 140 }} />
         <p className="muted dim" style={{ textAlign: "right", marginTop: -6 }}>{message.length}/{SUGGEST_MAX}</p>
-        <input className="input" placeholder="Ton prénom (facultatif)" maxLength={40}
+        <input className="input" placeholder={t("Ton prénom (facultatif)")} maxLength={40}
           value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="input" type="email" placeholder="Ton e-mail, pour te répondre (facultatif)" maxLength={120}
+        <input className="input" type="email" placeholder={t("Ton e-mail, pour te répondre (facultatif)")} maxLength={120}
           value={contact} onChange={(e) => setContact(e.target.value)} />
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
           value={website} onChange={(e) => setWebsite(e.target.value)}
           style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
-        {err && <p className="muted" style={{ color: "#ff8a8a" }}>{err}</p>}
+        {err && <p className="muted" style={{ color: "#ff8a8a" }}>{t(err)}</p>}
         {state === "error" && (
           <p className="muted" style={{ color: "#ff8a8a" }}>
-            Oups, l'envoi a échoué. Réessaie, ou <a className="foot-link" href={suggestMailto(message)}>envoie-la par e-mail</a>.
+            {rich(t("Oups, l'envoi a échoué. Réessaie, ou {link}."), { link: <a className="foot-link" href={suggestMailto(message)}>{t("envoie-la par e-mail")}</a> })}
           </p>
         )}
         <button className="btn btn-primary" type="submit" disabled={state === "sending"}>
-          {state === "sending" ? "Envoi…" : "Envoyer 🚀"}
+          {state === "sending" ? t("Envoi…") : t("Envoyer 🚀")}
         </button>
-        <p className="muted dim center">Ton message (et ton e-mail si tu le donnes) sert uniquement à te répondre et à améliorer le jeu.</p>
+        <p className="muted dim center">{t("Ton message (et ton e-mail si tu le donnes) sert uniquement à te répondre et à améliorer le jeu.")}</p>
       </form>
     </div>
   );
@@ -379,24 +395,24 @@ export function Install({ back }) {
   );
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Installe apéruno 📱</h2>
-      <p className="muted mb">💡 Ajoute Apéruno à ton écran d'accueil pour l'ouvrir comme une vraie app !</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Installe apéruno 📱")}</h2>
+      <p className="muted mb">{t("💡 Ajoute Apéruno à ton écran d'accueil pour l'ouvrir comme une vraie app !")}</p>
 
       <div className="panel mb">
-        <p className="b w mb-sm"> Sur iPhone (Safari)</p>
-        <Step n="1">Ouvre le lien du jeu dans <b>Safari</b> (copie-colle l'adresse <CopyLink /> si besoin).</Step>
-        <Step n="2">Appuie sur le bouton <b>Partager</b> <span className="dim">(le carré avec une flèche ↑, en bas de l'écran)</span>.</Step>
-        <Step n="3">Fais défiler et choisis <b>« Sur l'écran d'accueil »</b>.</Step>
-        <Step n="4">Appuie sur <b>Ajouter</b> — l'icône apéruno apparaît sur ton écran d'accueil ! 🍸</Step>
+        <p className="b w mb-sm"> {t("Sur iPhone (Safari)")}</p>
+        <Step n="1">{rich(t("Ouvre le lien du jeu dans **Safari** (copie-colle l'adresse {copy} si besoin)."), { copy: <CopyLink /> })}</Step>
+        <Step n="2">{rich(t("Appuie sur le bouton **Partager** {hint}."), { hint: <span className="dim">{t("(le carré avec une flèche ↑, en bas de l'écran)")}</span> })}</Step>
+        <Step n="3">{rich(t("Fais défiler et choisis **« Sur l'écran d'accueil »**."))}</Step>
+        <Step n="4">{rich(t("Appuie sur **Ajouter** — l'icône apéruno apparaît sur ton écran d'accueil ! 🍸"))}</Step>
       </div>
 
       <div className="panel">
-        <p className="b w mb-sm">🤖 Sur Android (Chrome)</p>
-        <Step n="1">Ouvre le lien du jeu dans <b>Chrome</b> (copie-colle l'adresse <CopyLink /> si besoin).</Step>
-        <Step n="2">Appuie sur les <b>⋮ trois petits points</b> (en haut à droite).</Step>
-        <Step n="3">Choisis <b>« Ajouter à l'écran d'accueil »</b> (ou « Installer l'application »).</Step>
-        <Step n="4">Confirme avec <b>Ajouter</b>. 🍸</Step>
+        <p className="b w mb-sm">{t("🤖 Sur Android (Chrome)")}</p>
+        <Step n="1">{rich(t("Ouvre le lien du jeu dans **Chrome** (copie-colle l'adresse {copy} si besoin)."), { copy: <CopyLink /> })}</Step>
+        <Step n="2">{rich(t("Appuie sur les **⋮ trois petits points** (en haut à droite)."))}</Step>
+        <Step n="3">{rich(t("Choisis **« Ajouter à l'écran d'accueil »** (ou « Installer l'application »)."))}</Step>
+        <Step n="4">{rich(t("Confirme avec **Ajouter**. 🍸"))}</Step>
       </div>
     </div>
   );
@@ -406,85 +422,86 @@ export function Rules({ back }) {
   // Mini-jeux classiques (toujours là) + éphémère(s) de la période en cours.
   const classics = GAMES.filter((g) => !g.seasonal);
   const seasonal = activeSeasonalGames();
+  const C = (color, txt) => <b style={{ color }}>{txt}</b>;
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Règles</h2>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Règles")}</h2>
       <div className="panel mb">
-        <p className="muted"><b className="w">🎯 Objectif :</b> Se débarrasser de toutes ses cartes. Le premier à vider son jeu gagne et distribue un cul sec 🥃.</p>
+        <p className="muted"><b className="w">{t("🎯 Objectif :")}</b> {t("Se débarrasser de toutes ses cartes. Le premier à vider son jeu gagne et distribue un cul sec 🥃.")}</p>
       </div>
       <div className="panel mb">
         <p className="muted">
-          <b className="w">Chaque tour :</b><br />
-          1️⃣ Tu <b>pioches</b> obligatoirement une carte — ou tu <b>récupères</b> celle du dessus de la défausse ♻️.<br />
-          2️⃣ Puis tu <b>joues</b> une carte — ou tu en <b>défausses</b> une de ton choix 🗑️.<br /><br />
-          🍻 Une <b style={{ color: "#ff6f86" }}>carte gorgée</b> se <b>distribue</b> : tu choisis le joueur qui boit. Il peut la refuser avec un <b style={{ color: "#27d17c" }}>Joker</b> ou la renvoyer avec une <b style={{ color: "#ff9b2f" }}>Relance</b>.<br /><br />
-          ♻️ Toutes les cartes se récupèrent dans la défausse, sauf les <b>mini-jeux</b> et les <b>échanges de main</b>, et
-          chaque carte <b>une seule fois</b> par partie (une carte non récupérable apparaît grisée).<br /><br />
-          Comme tu pioches puis joues, pour réduire ta main il faut poser
-          <b> plusieurs cartes d'un coup</b> ou jouer en réaction :<br />
-          • <b style={{ color: "#ff6f86" }}>Cartes identiques</b> → empile-les (2 × « 2 gorgées » = 4 gorgées).<br />
-          • <b style={{ color: "#00c6c6" }}>Échange de main</b> → tu échanges toute ta main avec un adversaire.<br />
-          • <b style={{ color: "#27d17c" }}>Joker</b> / <b style={{ color: "#ff9b2f" }}>Relance</b> → se jouent en réaction (et quittent ta main).
+          <b className="w">{t("Chaque tour :")}</b><br />
+          {rich(t("1️⃣ Tu **pioches** obligatoirement une carte — ou tu **récupères** celle du dessus de la défausse ♻️."))}<br />
+          {rich(t("2️⃣ Puis tu **joues** une carte — ou tu en **défausses** une de ton choix 🗑️."))}<br /><br />
+          {rich(t("🍻 Une {gorgee} se **distribue** : tu choisis le joueur qui boit. Il peut la refuser avec un {joker} ou la renvoyer avec une {relance}."), {
+            gorgee: C("#ff6f86", t("carte gorgée")), joker: C("#27d17c", t("Joker")), relance: C("#ff9b2f", t("Relance")),
+          })}<br /><br />
+          {rich(t("♻️ Toutes les cartes se récupèrent dans la défausse, sauf les **mini-jeux** et les **échanges de main**, et chaque carte **une seule fois** par partie (une carte non récupérable apparaît grisée)."))}<br /><br />
+          {rich(t("Comme tu pioches puis joues, pour réduire ta main il faut poser **plusieurs cartes d'un coup** ou jouer en réaction :"))}<br />
+          • {rich(t("{same} → empile-les (2 × « 2 gorgées » = 4 gorgées)."), { same: C("#ff6f86", t("Cartes identiques")) })}<br />
+          • {rich(t("{swap} → tu échanges toute ta main avec un adversaire."), { swap: C("#00c6c6", t("Échange de main")) })}<br />
+          • {rich(t("{joker} / {relance} → se jouent en réaction (et quittent ta main)."), { joker: C("#27d17c", t("Joker")), relance: C("#ff9b2f", t("Relance")) })}
         </p>
       </div>
       <div className="panel mb">
         <p className="muted">
-          <b style={{ color: "#37a6ff" }}>Les cartes Jeu</b> lancent un mini-jeu. En général, le <b>perdant du mini-jeu boit</b>.
+          {rich(t("{jeu} lancent un mini-jeu. En général, le **perdant du mini-jeu boit**."), { jeu: C("#37a6ff", t("Les cartes Jeu")) })}
         </p>
       </div>
-      <h2 className="h-title" style={{ marginTop: 28 }}>🎮 Les modes de jeu</h2>
+      <h2 className="h-title" style={{ marginTop: 28 }}>{t("🎮 Les modes de jeu")}</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="panel" style={{ padding: 14 }}>
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.chill.emoji} {MODE_INFO.chill.name}</b>
-          <p className="muted" style={{ marginTop: 6 }}>{MODE_INFO.chill.blurb}</p>
+          <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.chill.blurb)}</p>
         </div>
         <div className="panel harr-mini" style={{ padding: 14 }}>
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.harr.emoji} {MODE_INFO.harr.name}</b>
-          <p className="muted" style={{ marginTop: 6 }}>{MODE_INFO.harr.blurb}</p>
+          <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.harr.blurb)}</p>
         </div>
         <div className="panel" style={{ padding: 14 }}>
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.premium.emoji} {MODE_INFO.premium.name}</b>
-          <p className="muted" style={{ marginTop: 6 }}>{MODE_INFO.premium.blurb}</p>
-          <p className="muted dim" style={{ marginTop: 6 }}>L'hôte règle le nombre de Jokers, +2, +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu. Les cartes gorgée/shot et Échange restent aux valeurs Harr.</p>
+          <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.premium.blurb)}</p>
+          <p className="muted dim" style={{ marginTop: 6 }}>{t("L'hôte règle le nombre de Jokers, +2, +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu. Les cartes gorgée/shot et Échange restent aux valeurs Harr.")}</p>
         </div>
       </div>
       {seasonal.length > 0 && (
         <>
-          <h2 className="h-title" style={{ marginTop: 28 }}>✨ {seasonal.length > 1 ? "Les mini-jeux éphémères" : "Le mini-jeu éphémère du moment"}</h2>
-          <p className="muted dim mb">{seasonal.length > 1 ? "Présents dans le paquet uniquement pendant leur période" : "Présent dans le paquet uniquement pendant sa période"} — cartes bleu clair 💙</p>
+          <h2 className="h-title" style={{ marginTop: 28 }}>✨ {seasonal.length > 1 ? t("Les mini-jeux éphémères") : t("Le mini-jeu éphémère du moment")}</h2>
+          <p className="muted dim mb">{seasonal.length > 1 ? t("Présents dans le paquet uniquement pendant leur période — cartes bleu clair 💙") : t("Présent dans le paquet uniquement pendant sa période — cartes bleu clair 💙")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {seasonal.map((g) => {
               const se = SEASONS[g.seasonal];
               return (
                 <div className="panel seasonal-mini" key={g.id} style={{ padding: 14 }}>
                   <div className="space">
-                    <b className="apr-serif" style={{ fontSize: 18 }}>{g.name}</b>
-                    <span className="chip season-chip" style={{ flex: "0 0 auto" }}>{se.emoji} {se.name}</span>
+                    <b className="apr-serif" style={{ fontSize: 18 }}>{gameName(g)}</b>
+                    <span className="chip season-chip" style={{ flex: "0 0 auto" }}>{se.emoji} {t(se.name)}</span>
                   </div>
-                  <p className="dim" style={{ marginTop: 4 }}>{seasonDates(se.id)}</p>
-                  <RichText className="muted mt" text={g.rule} />
+                  <p className="dim" style={{ marginTop: 4 }}>{tr(seasonDates(se.id))}</p>
+                  <RichText className="muted mt" text={gameRule(g)} />
                 </div>
               );
             })}
           </div>
         </>
       )}
-      <h2 className="h-title" style={{ marginTop: 28 }}>🎲 Les {classics.length} mini-jeux</h2>
-      <p className="muted dim mb">🔥 = réservé au mode Harr · « in-app » = piloté par l'appli, « hors-app » = à l'oral / physique.</p>
+      <h2 className="h-title" style={{ marginTop: 28 }}>{t("🎲 Les {n} mini-jeux", { n: classics.length })}</h2>
+      <p className="muted dim mb">{t("🔥 = réservé au mode Harr · « in-app » = piloté par l'appli, « hors-app » = à l'oral / physique.")}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {[...classics].sort((a, b) => a.name.localeCompare(b.name, "fr")).map((g) => {
+        {[...classics].sort((a, b) => gameName(a).localeCompare(gameName(b), getLang())).map((g) => {
           const horsApp = HORS_APP_KINDS.includes(g.kind);
           return (
             <div className={"panel" + (g.harrOnly ? " harr-mini" : "")} key={g.id} style={{ padding: 14 }}>
               <div className="space">
-                <b className="apr-serif" style={{ fontSize: 18 }}>{g.name}</b>
+                <b className="apr-serif" style={{ fontSize: 18 }}>{gameName(g)}</b>
                 <div className="row" style={{ gap: 6, flex: "0 0 auto" }}>
-                  <span className="chip">{horsApp ? "hors-app" : "in-app"}</span>
+                  <span className="chip">{horsApp ? t("hors-app") : t("in-app")}</span>
                   {g.harrOnly && <span className="chip harr-chip">🔥 Harr</span>}
                 </div>
               </div>
-              <RichText className="muted mt" text={g.rule} />
+              <RichText className="muted mt" text={gameRule(g)} />
               {hasRuleDiagram(g.id) && <div className="mt"><RuleDiagram id={g.id} /></div>}
             </div>
           );

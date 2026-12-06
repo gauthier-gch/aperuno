@@ -5,30 +5,35 @@
    Les dates sont inclusives, au format [mois, jour] (mois 1 = janvier).
    ========================================================================= */
 
+import { N_, msg } from "../i18n/msg.js";
+
 /* Mode test : `true` = TOUS les mini-jeux éphémères actifs en même temps
    (quelle que soit la date). `false` (production) = seulement celui de la
    période en cours — et rien hors période. */
 export const SEASONAL_TEST_ALL = false;
 
 export const SEASONS = {
-  newyear: { id: "newyear", name: "New Year", emoji: "🎆", from: [1, 1], to: [1, 15] },
-  love: { id: "love", name: "Love Season", emoji: "💘", from: [2, 5], to: [2, 20] },
-  spring: { id: "spring", name: "Enfin le printemps", emoji: "🌸", from: [3, 8], to: [3, 25] },
-  easter: { id: "easter", name: "Pâques", emoji: "🐣", from: [3, 26], to: [4, 26] },
-  summer: { id: "summer", name: "Été", emoji: "🏖️", from: [6, 15], to: [8, 30] },
-  school: { id: "school", name: "Back to school", emoji: "🎒", from: [9, 1], to: [9, 20] },
-  spooky: { id: "spooky", name: "Spooky", emoji: "🎃", from: [10, 10], to: [11, 14] },
-  blackfriday: { id: "blackfriday", name: "Black Friday", emoji: "🛍️", from: [11, 15], to: [11, 30] },
-  advent: { id: "advent", name: "Calendrier de l'avent", emoji: "🎄", from: [11, 30], to: [12, 24] },
-  xmas: { id: "xmas", name: "Noël", emoji: "🎅", from: [11, 30], to: [12, 31] },
+  newyear: { id: "newyear", name: N_("New Year"), emoji: "🎆", from: [1, 1], to: [1, 15] },
+  love: { id: "love", name: N_("Love Season"), emoji: "💘", from: [2, 5], to: [2, 20] },
+  spring: { id: "spring", name: N_("Enfin le printemps"), emoji: "🌸", from: [3, 8], to: [3, 25] },
+  easter: { id: "easter", name: N_("Pâques"), emoji: "🐣", from: [3, 26], to: [4, 26] },
+  summer: { id: "summer", name: N_("Été"), emoji: "🏖️", from: [6, 15], to: [8, 30] },
+  school: { id: "school", name: N_("Back to school"), emoji: "🎒", from: [9, 1], to: [9, 20] },
+  spooky: { id: "spooky", name: N_("Spooky"), emoji: "🎃", from: [10, 10], to: [11, 14] },
+  blackfriday: { id: "blackfriday", name: N_("Black Friday"), emoji: "🛍️", from: [11, 15], to: [11, 30] },
+  advent: { id: "advent", name: N_("Calendrier de l'avent"), emoji: "🎄", from: [11, 30], to: [12, 24] },
+  xmas: { id: "xmas", name: N_("Noël"), emoji: "🎅", from: [11, 30], to: [12, 31] },
 };
 
-const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-  "septembre", "octobre", "novembre", "décembre"];
-const fmt = ([m, d]) => `${d === 1 ? "1er" : d} ${MONTHS[m - 1]}`;
+const MONTHS = [N_("janvier"), N_("février"), N_("mars"), N_("avril"), N_("mai"), N_("juin"),
+  N_("juillet"), N_("août"), N_("septembre"), N_("octobre"), N_("novembre"), N_("décembre")];
+const fmt = ([m, d]) => (d === 1
+  ? msg("1er {month}", { month: { t: MONTHS[m - 1] } })
+  : msg("{d} {month}", { d, month: { t: MONTHS[m - 1] } }));
+/* « du 1er décembre au 24 décembre » : MESSAGE traduisible → afficher avec tr(). */
 export function seasonDates(id) {
   const s = SEASONS[id];
-  return s ? `du ${fmt(s.from)} au ${fmt(s.to)}` : "";
+  return s ? msg("du {from} au {to}", { from: fmt(s.from), to: fmt(s.to) }) : "";
 }
 
 /* La période est-elle en cours à la date donnée (date locale) ? */

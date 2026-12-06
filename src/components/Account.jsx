@@ -6,6 +6,7 @@ import {
   logout, deleteMyData, saveProfile, recentGames,
 } from "../account.js";
 import { Ava, Overlay } from "./common.jsx";
+import { t, tn, errText, getLang, N_ } from "../i18n.js";
 
 /* Logo Google officiel (4 couleurs). */
 function GoogleG() {
@@ -31,7 +32,7 @@ export function PhotoPicker({ photo, name, onChange, size = 52 }) {
   };
   return (
     <>
-      <button type="button" className="photo-btn" style={{ width: size, height: size }} onClick={() => setOpen(true)} aria-label="Changer la photo">
+      <button type="button" className="photo-btn" style={{ width: size, height: size }} onClick={() => setOpen(true)} aria-label={t("Changer la photo")}>
         {photo
           ? <img className="avatar" style={{ width: size, height: size }} src={photo} alt="" referrerPolicy="no-referrer" />
           : <div className="avatar" style={{ width: size, height: size, fontSize: size * 0.42 }}>📷</div>}
@@ -41,19 +42,19 @@ export function PhotoPicker({ photo, name, onChange, size = 52 }) {
         <Overlay>
           <div className="center-col">
             <Ava p={{ name, photo }} size={96} />
-            <h3 className="h-title mt">Ta photo</h3>
+            <h3 className="h-title mt">{t("Ta photo")}</h3>
           </div>
           <div className="col-gap mt">
             <label className="btn btn-primary">
               <input type="file" accept="image/*" capture="user" hidden onChange={pick(true)} />
-              📸 Prendre un selfie
+              {t("📸 Prendre un selfie")}
             </label>
             <label className="btn btn-ghost">
               <input type="file" accept="image/*" hidden onChange={pick(false)} />
-              🖼️ Choisir dans ma galerie
+              {t("🖼️ Choisir dans ma galerie")}
             </label>
-            {photo && <button className="btn btn-ghost btn-sm" onClick={() => { setOpen(false); onChange(null); }}>🗑️ Retirer la photo</button>}
-            <button className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>Annuler</button>
+            {photo && <button className="btn btn-ghost btn-sm" onClick={() => { setOpen(false); onChange(null); }}>{t("🗑️ Retirer la photo")}</button>}
+            <button className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>{t("Annuler")}</button>
           </div>
         </Overlay>
       )}
@@ -63,7 +64,7 @@ export function PhotoPicker({ photo, name, onChange, size = 52 }) {
 
 /* ------------------------------- connexion ------------------------------- */
 
-const ACCOUNT_NOTICE = "En créant un compte, tu acceptes que ton e-mail, ton prénom, ta photo et la liste de tes parties soient conservés pour t'afficher ton profil et tes stats. Tu peux supprimer ton compte à tout moment depuis ton profil.";
+const ACCOUNT_NOTICE = N_("En créant un compte, tu acceptes que ton e-mail, ton prénom, ta photo et la liste de tes parties soient conservés pour t'afficher ton profil et tes stats. Tu peux supprimer ton compte à tout moment depuis ton profil.");
 
 /* Fenêtre « avec mon e-mail » : connexion, création de compte, mot de passe oublié. */
 export function EmailAuth({ hint, onClose, flash, onPrivacy }) {
@@ -74,50 +75,50 @@ export function EmailAuth({ hint, onClose, flash, onPrivacy }) {
   const [busy, setBusy] = useState(false);
   async function submit(e) {
     e.preventDefault();
-    if (mode === "signup" && !name.trim()) return flash("Indique ton prénom 🙂");
+    if (mode === "signup" && !name.trim()) return flash(t("Indique ton prénom 🙂"));
     setBusy(true);
     try {
       if (mode === "signup") {
         await signUpEmail(email, pw, { ...hint, name: name.trim() });
-        flash(`Compte créé, bienvenue ${name.trim()} 🎉`);
+        flash(t("Compte créé, bienvenue {name} 🎉", { name: name.trim() }));
       } else if (mode === "login") {
         await signInEmail(email, pw);
-        flash("Te revoilà 👋");
+        flash(t("Te revoilà 👋"));
       } else {
         await resetPassword(email);
-        flash("E-mail envoyé 📬 Regarde aussi dans tes spams.", 5000);
+        flash(t("E-mail envoyé 📬 Regarde aussi dans tes spams."), 5000);
         setMode("login"); setBusy(false);
         return;
       }
       onClose();
-    } catch (err) { if (err.message) flash(err.message); setBusy(false); }
+    } catch (er) { if (er && er.message) flash(errText(er)); setBusy(false); }
   }
   return (
     <Overlay>
-      <h3 className="h-title">{mode === "signup" ? "Créer mon compte" : mode === "login" ? "Me connecter" : "Mot de passe oublié"}</h3>
+      <h3 className="h-title">{mode === "signup" ? t("Créer mon compte") : mode === "login" ? t("Me connecter") : t("Mot de passe oublié")}</h3>
       {mode !== "reset" && (
         <div className="seg plain mt mb">
-          <button className={mode === "signup" ? "on" : ""} onClick={() => setMode("signup")}>Créer un compte</button>
-          <button className={mode === "login" ? "on" : ""} onClick={() => setMode("login")}>J'ai un compte</button>
+          <button className={mode === "signup" ? "on" : ""} onClick={() => setMode("signup")}>{t("Créer un compte")}</button>
+          <button className={mode === "login" ? "on" : ""} onClick={() => setMode("login")}>{t("J'ai un compte")}</button>
         </div>
       )}
       <form className="col-gap" onSubmit={submit}>
         {mode === "signup" && (
-          <input className="input" placeholder="Ton prénom" value={name} maxLength={14} onChange={(e) => setName(e.target.value)} />
+          <input className="input" placeholder={t("Ton prénom")} value={name} maxLength={14} onChange={(e) => setName(e.target.value)} />
         )}
-        <input className="input" type="email" placeholder="E-mail" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="input" type="email" placeholder={t("E-mail")} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         {mode !== "reset" && (
-          <input className="input" type="password" placeholder={mode === "signup" ? "Mot de passe (6 caractères min.)" : "Mot de passe"}
+          <input className="input" type="password" placeholder={mode === "signup" ? t("Mot de passe (6 caractères min.)") : t("Mot de passe")}
             autoComplete={mode === "signup" ? "new-password" : "current-password"} value={pw} onChange={(e) => setPw(e.target.value)} />
         )}
         <button className="btn btn-primary" type="submit" disabled={busy}>
-          {busy ? "Un instant…" : mode === "signup" ? "Créer mon compte" : mode === "login" ? "Me connecter" : "Recevoir un lien"}
+          {busy ? t("Un instant…") : mode === "signup" ? t("Créer mon compte") : mode === "login" ? t("Me connecter") : t("Recevoir un lien")}
         </button>
       </form>
-      {mode === "login" && <p className="center mt"><a className="foot-link" onClick={() => setMode("reset")}>Mot de passe oublié ?</a></p>}
-      {mode === "reset" && <p className="center mt"><a className="foot-link" onClick={() => setMode("login")}>← Retour à la connexion</a></p>}
+      {mode === "login" && <p className="center mt"><a className="foot-link" onClick={() => setMode("reset")}>{t("Mot de passe oublié ?")}</a></p>}
+      {mode === "reset" && <p className="center mt"><a className="foot-link" onClick={() => setMode("login")}>{t("← Retour à la connexion")}</a></p>}
       {mode === "signup" && <PrivacyNote onPrivacy={onPrivacy} />}
-      <button className="btn btn-ghost btn-sm mt" onClick={onClose}>Annuler</button>
+      <button className="btn btn-ghost btn-sm mt" onClick={onClose}>{t("Annuler")}</button>
     </Overlay>
   );
 }
@@ -125,8 +126,8 @@ export function EmailAuth({ hint, onClose, flash, onPrivacy }) {
 function PrivacyNote({ onPrivacy }) {
   return (
     <p className="muted dim mt">
-      🔐 {ACCOUNT_NOTICE}{" "}
-      {onPrivacy ? <a className="foot-link" onClick={onPrivacy}>Politique de confidentialité</a> : "Détails dans la politique de confidentialité (accueil)."}
+      🔐 {t(ACCOUNT_NOTICE)}{" "}
+      {onPrivacy ? <a className="foot-link" onClick={onPrivacy}>{t("Politique de confidentialité")}</a> : t("Détails dans la politique de confidentialité (accueil).")}
     </p>
   );
 }
@@ -137,15 +138,15 @@ function SignInButtons({ hint, flash, onPrivacy, onDone }) {
   const [busy, setBusy] = useState(false);
   async function google() {
     setBusy(true);
-    try { await signInGoogle(hint); flash("Connecté·e ✅"); onDone && onDone(); }
-    catch (e) { if (e.message) flash(e.message); }
+    try { await signInGoogle(hint); flash(t("Connecté·e ✅")); onDone && onDone(); }
+    catch (e) { if (e && e.message) flash(errText(e)); }
     setBusy(false);
   }
   return (
     <>
       <div className="row">
         <button className="btn btn-google btn-sm" disabled={busy} onClick={google}><GoogleG /> Google</button>
-        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setEmail(true)}>✉️ E-mail</button>
+        <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => setEmail(true)}>{t("✉️ E-mail")}</button>
       </div>
       {email && <EmailAuth hint={hint} flash={flash} onPrivacy={onPrivacy}
         onClose={() => { setEmail(false); onDone && onDone(); }} />}
@@ -160,15 +161,15 @@ export function AccountBox({ hint, flash, onProfile, onPrivacy }) {
   if (acc.user && !acc.user.guest) {
     return (
       <p className="muted acct-line">
-        ✅ Connecté·e{acc.user.email ? <> : <b className="w">{acc.user.email}</b></> : ""} · <a className="foot-link" onClick={onProfile}>Mon profil</a>
+        {t("✅ Connecté·e")}{acc.user.email ? <> : <b className="w">{acc.user.email}</b></> : ""} · <a className="foot-link" onClick={onProfile}>{t("Mon profil")}</a>
       </p>
     );
   }
   return (
     <div className="panel acct-box">
-      <p className="muted mb-sm">⭐ <b className="w">Connecte-toi</b> pour retrouver ton profil et tes stats à chaque partie <span className="dim">(facultatif)</span></p>
+      <p className="muted mb-sm">⭐ <b className="w">{t("Connecte-toi")}</b> {t("pour retrouver ton profil et tes stats à chaque partie")} <span className="dim">{t("(facultatif)")}</span></p>
       <SignInButtons hint={hint} flash={flash} onPrivacy={onPrivacy} />
-      <div className="or-sep"><span>ou joue en invité</span></div>
+      <div className="or-sep"><span>{t("ou joue en invité")}</span></div>
     </div>
   );
 }
@@ -182,15 +183,16 @@ export function ProfileChip({ onClick, inline }) {
   const p = acc.profile || {};
   const me = { name: p.name || "", photo: u && !u.guest ? p.photo || null : null };
   return (
-    <button className={"profile-chip" + (inline ? " inline" : "")} onClick={onClick} aria-label="Mon profil">
+    <button className={"profile-chip" + (inline ? " inline" : "")} onClick={onClick} aria-label={t("Mon profil")}>
       {me.photo || me.name ? <Ava p={me} size={inline ? 26 : 34} /> : <span className="profile-ic">👤</span>}
     </button>
   );
 }
 
-function fmtDate(t) {
-  const d = t && t.toDate ? t.toDate() : null;
-  return d ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
+const LOCALES = { fr: "fr-FR", en: "en-GB", es: "es-ES" };
+function fmtDate(ts) {
+  const d = ts && ts.toDate ? ts.toDate() : null;
+  return d ? d.toLocaleDateString(LOCALES[getLang()] || "fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "";
 }
 
 export function Profile({ onClose, flash, onPrivacy }) {
@@ -213,20 +215,20 @@ export function Profile({ onClose, flash, onPrivacy }) {
   const won = p.gamesWon || 0;
 
   async function saveName() {
-    if (!name.trim()) return flash("Indique ton prénom 🙂");
-    try { await saveProfile({ name }); flash("Prénom enregistré ✅"); } catch (e) { flash("Enregistrement impossible, réessaie."); }
+    if (!name.trim()) return flash(t("Indique ton prénom 🙂"));
+    try { await saveProfile({ name }); flash(t("Prénom enregistré ✅")); } catch (e) { flash(t("Enregistrement impossible, réessaie.")); }
   }
   async function savePhoto(photo) {
-    try { await saveProfile({ photo }); flash(photo ? "Photo mise à jour ✅" : "Photo retirée"); } catch (e) { flash("Enregistrement impossible, réessaie."); }
+    try { await saveProfile({ photo }); flash(photo ? t("Photo mise à jour ✅") : t("Photo retirée")); } catch (e) { flash(t("Enregistrement impossible, réessaie.")); }
   }
   async function doLogout() {
     setBusy(true);
-    try { await logout(); flash("Déconnecté·e 👋"); onClose(); } catch (e) { flash("Déconnexion impossible, réessaie."); setBusy(false); }
+    try { await logout(); flash(t("Déconnecté·e 👋")); onClose(); } catch (e) { flash(t("Déconnexion impossible, réessaie.")); setBusy(false); }
   }
   async function doDelete() {
     setBusy(true);
-    try { await deleteMyData(); flash(guest ? "Tes données ont été effacées." : "Compte supprimé. À bientôt 👋"); onClose(); }
-    catch (e) { flash(e.message || "Suppression impossible, réessaie."); setBusy(false); setConfirmDel(false); }
+    try { await deleteMyData(); flash(guest ? t("Tes données ont été effacées.") : t("Compte supprimé. À bientôt 👋")); onClose(); }
+    catch (e) { flash(e && e.message ? errText(e) : t("Suppression impossible, réessaie.")); setBusy(false); setConfirmDel(false); }
   }
 
   if (confirmDel) {
@@ -234,10 +236,10 @@ export function Profile({ onClose, flash, onPrivacy }) {
       <Overlay>
         <div className="center-col">
           <div style={{ fontSize: 44 }}>🗑️</div>
-          <h3 className="h-title">{guest ? "Effacer mes données ?" : "Supprimer mon compte ?"}</h3>
-          <p className="muted mb">Ton profil et l'historique de tes {played} partie{played > 1 ? "s" : ""} seront définitivement effacés.</p>
-          <button className="btn btn-primary" disabled={busy} onClick={doDelete}>{busy ? "Suppression…" : "Oui, tout effacer"}</button>
-          <button className="btn btn-ghost btn-sm mt" disabled={busy} onClick={() => setConfirmDel(false)}>Annuler</button>
+          <h3 className="h-title">{guest ? t("Effacer mes données ?") : t("Supprimer mon compte ?")}</h3>
+          <p className="muted mb">{tn(played, "Ton profil et ton historique de parties seront définitivement effacés.", "Ton profil et l'historique de tes {n} parties seront définitivement effacés.")}</p>
+          <button className="btn btn-primary" disabled={busy} onClick={doDelete}>{busy ? t("Suppression…") : t("Oui, tout effacer")}</button>
+          <button className="btn btn-ghost btn-sm mt" disabled={busy} onClick={() => setConfirmDel(false)}>{t("Annuler")}</button>
         </div>
       </Overlay>
     );
@@ -249,29 +251,29 @@ export function Profile({ onClose, flash, onPrivacy }) {
         {guest
           ? <Ava p={{ name: p.name || "?" }} size={88} />
           : <PhotoPicker photo={p.photo || null} name={p.name} onChange={savePhoto} size={88} />}
-        {!guest && <p className="muted dim">Touche ta photo pour la changer</p>}
-        <p className="muted dim">{guest ? "Invité·e" : u.email || "Compte Google"}</p>
+        {!guest && <p className="muted dim">{t("Touche ta photo pour la changer")}</p>}
+        <p className="muted dim">{guest ? t("Invité·e") : u.email || t("Compte Google")}</p>
       </div>
 
       <div className="row mt" style={{ alignItems: "center" }}>
-        <input className="input" placeholder="Ton prénom" value={name} maxLength={14} onChange={(e) => setName(e.target.value)} />
+        <input className="input" placeholder={t("Ton prénom")} value={name} maxLength={14} onChange={(e) => setName(e.target.value)} />
         {name.trim() !== (p.name || "") && <button className="btn btn-gold btn-sm auto" onClick={saveName}>OK</button>}
       </div>
 
       <div className="stat-tiles mt">
-        <div className="stat-tile"><span className="v">{played}</span><span className="l">🎴 partie{played > 1 ? "s" : ""} jouée{played > 1 ? "s" : ""}</span></div>
-        <div className="stat-tile"><span className="v">{won}</span><span className="l">🏆 victoire{won > 1 ? "s" : ""}</span></div>
+        <div className="stat-tile"><span className="v">{played}</span><span className="l">{tn(played, "🎴 partie jouée", "🎴 parties jouées")}</span></div>
+        <div className="stat-tile"><span className="v">{won}</span><span className="l">{tn(won, "🏆 victoire", "🏆 victoires")}</span></div>
       </div>
-      {p.createdAt && <p className="muted dim center mt">{guest ? "Sur apéruno" : "Membre"} depuis le {fmtDate(p.createdAt)}</p>}
+      {p.createdAt && <p className="muted dim center mt">{guest ? t("Sur apéruno depuis le {date}", { date: fmtDate(p.createdAt) }) : t("Membre depuis le {date}", { date: fmtDate(p.createdAt) })}</p>}
 
       {games && games.length > 0 && (
         <div className="panel mt">
-          <p className="b w mb-sm">Dernières parties</p>
+          <p className="b w mb-sm">{t("Dernières parties")}</p>
           <div className="pb-table">
           {games.map((g, i) => (
             <div className="pb-row space" key={i}>
               <span className="muted">{(MODE_INFO[g.mode] || {}).emoji} {fmtDate(g.startedAt)}</span>
-              <span className="muted">{g.players} joueurs{g.won ? " · 🏆" : g.finished ? "" : " · en cours / non finie"}</span>
+              <span className="muted">{tn(g.players, "{n} joueur", "{n} joueurs")}{g.won ? " · 🏆" : g.finished ? "" : " · " + t("en cours / non finie")}</span>
             </div>
           ))}
           </div>
@@ -280,18 +282,20 @@ export function Profile({ onClose, flash, onPrivacy }) {
 
       {guest ? (
         <div className="panel mt">
-          <p className="muted mb-sm">⭐ <b className="w">Crée ton compte</b> pour garder ta photo, tes stats et tes {played > 0 ? `${played} partie${played > 1 ? "s" : ""}` : "parties"} sur tous tes appareils.</p>
+          <p className="muted mb-sm">⭐ <b className="w">{t("Crée ton compte")}</b> {played > 0
+            ? tn(played, "pour garder ta photo, tes stats et ta partie sur tous tes appareils.", "pour garder ta photo, tes stats et tes {n} parties sur tous tes appareils.")
+            : t("pour garder ta photo, tes stats et tes parties sur tous tes appareils.")}</p>
           <SignInButtons hint={{ name: p.name }} flash={flash} onPrivacy={onPrivacy} />
-          <p className="muted dim mt">📷 En invité, ta photo n'est jamais conservée : elle ne sert que le temps du salon.</p>
+          <p className="muted dim mt">{t("📷 En invité, ta photo n'est jamais conservée : elle ne sert que le temps du salon.")}</p>
         </div>
       ) : (
-        <button className="btn btn-ghost btn-sm mt" disabled={busy} onClick={doLogout}>Se déconnecter</button>
+        <button className="btn btn-ghost btn-sm mt" disabled={busy} onClick={doLogout}>{t("Se déconnecter")}</button>
       )}
 
-      <button className="btn btn-ghost btn-sm mt" onClick={onClose}>Fermer</button>
+      <button className="btn btn-ghost btn-sm mt" onClick={onClose}>{t("Fermer")}</button>
       <p className="center mt">
-        <a className="foot-link dim" onClick={() => setConfirmDel(true)}>{guest ? "Effacer mes données" : "Supprimer mon compte"}</a>
-        {onPrivacy && <><span className="dim"> · </span><a className="foot-link dim" onClick={onPrivacy}>Confidentialité</a></>}
+        <a className="foot-link dim" onClick={() => setConfirmDel(true)}>{guest ? t("Effacer mes données") : t("Supprimer mon compte")}</a>
+        {onPrivacy && <><span className="dim"> · </span><a className="foot-link dim" onClick={onPrivacy}>{t("Confidentialité")}</a></>}
       </p>
     </Overlay>
   );

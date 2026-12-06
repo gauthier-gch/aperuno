@@ -141,6 +141,29 @@ dans les règles, ni dans la composition Premium).
 > `src/game/seasons.js` active **tous** les mini-jeux éphémères en même
 > temps (désactivé en production).
 
+## 🌍 Langues (FR / EN / ES)
+
+Chaque téléphone choisit sa langue avec le **drapeau** à côté du profil
+(français par défaut, mémorisé sur le téléphone). Un même salon peut mélanger
+les langues : rien de traduit n'est écrit dans Firestore.
+
+- Le **texte français est la clé** : `t("Terminer le tour")`,
+  `t("Au tour de {name}", { name })`, `tn(n, "{n} gorgée", "{n} gorgées")`.
+- Données (règles, questions, mots…) : marquées `N_("…")` à leur définition,
+  affichées avec `t(valeur)`.
+- Annonces partagées du moteur : messages `msg(modèle, params)` stockés tels
+  quels, traduits par chaque téléphone (`tr(...)`) ; erreurs : `err(...)`.
+- Traductions : `src/i18n/parts/*.en.json` / `*.es.json`, fusionnées dans
+  `src/i18n/en.js` / `es.js` (chargés seulement si la langue est choisie) :
+
+```bash
+node scripts/i18n-merge.mjs   # fusionne les parts
+node scripts/i18n-check.mjs   # clés manquantes / {paramètres} incohérents
+```
+
+- Les textes juridiques (CGU, confidentialité, mentions légales) et les pages
+  SEO restent en français.
+
 ## 🗂️ Structure du repo
 
 ```

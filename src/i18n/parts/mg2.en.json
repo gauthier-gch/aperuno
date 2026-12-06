@@ -102,7 +102,7 @@
  "✅ Coupe validée. En attente des autres… ({done}/{total})": "✅ Cut confirmed. Waiting for the others… ({done}/{total})",
  "Trace ton trait d'un seul geste.": "Draw your line in a single stroke.",
  "🔁 Changer la lettre": "🔁 Change the letter",
- "Démarrer le petit bac ⏱️": "Start Scattergories ⏱️",
+ "Démarrer le petit bac ⏱️": "Start Alphabet Race ⏱️",
  "En attente que {name} démarre…": "Waiting for {name} to start…",
  "Temps écoulé !": "Time's up!",
  "Voir les réponses": "See the answers",
@@ -166,5 +166,5 @@
  "Le perdant boit :": "The loser drinks:",
  "Mini-jeu éphémère": "Limited-time mini-game",
  "🎲 Carte jeu": "🎲 Game card",
- "Quitter la partie": "Leave the game"
+ "Quitter la partie": "Leave"
 }

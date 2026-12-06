@@ -27,6 +27,7 @@ import {
   runTransaction, writeBatch, serverTimestamp, increment, Timestamp,
 } from "firebase/firestore";
 import { auth, db, ensureAuth } from "./firebase.js";
+import { N_, err } from "./i18n.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const GUEST_KEEP_MS = 760 * DAY;       // 25 mois sans visite
@@ -143,27 +144,29 @@ const MESSAGES = {
   "auth/popup-closed-by-user": "",
   "auth/cancelled-popup-request": "",
   "auth/user-cancelled": "",
-  "auth/popup-blocked": "Fenêtre de connexion bloquée : autorise les pop-ups et réessaie.",
-  "auth/operation-not-supported-in-this-environment": "Connexion Google impossible ici : ouvre apéruno dans Safari ou Chrome.",
-  "auth/web-storage-unsupported": "Connexion impossible : ton navigateur bloque le stockage (navigation privée ?).",
-  "auth/email-already-in-use": "Un compte existe déjà avec cet e-mail : connecte-toi.",
-  "auth/invalid-email": "Adresse e-mail invalide.",
-  "auth/missing-password": "Indique ton mot de passe.",
-  "auth/weak-password": "Mot de passe trop court (6 caractères minimum).",
-  "auth/invalid-credential": "E-mail ou mot de passe incorrect.",
-  "auth/invalid-login-credentials": "E-mail ou mot de passe incorrect.",
-  "auth/wrong-password": "E-mail ou mot de passe incorrect.",
-  "auth/user-not-found": "E-mail ou mot de passe incorrect.",
-  "auth/too-many-requests": "Trop de tentatives : réessaie dans quelques minutes.",
-  "auth/network-request-failed": "Pas de connexion internet.",
-  "auth/operation-not-allowed": "Ce mode de connexion n'est pas encore activé.",
-  "auth/unauthorized-domain": "Connexion non autorisée depuis ce site (config Firebase).",
-  "auth/requires-recent-login": "Par sécurité, déconnecte-toi puis reconnecte-toi avant de supprimer ton compte.",
+  "auth/popup-blocked": N_("Fenêtre de connexion bloquée : autorise les pop-ups et réessaie."),
+  "auth/operation-not-supported-in-this-environment": N_("Connexion Google impossible ici : ouvre apéruno dans Safari ou Chrome."),
+  "auth/web-storage-unsupported": N_("Connexion impossible : ton navigateur bloque le stockage (navigation privée ?)."),
+  "auth/email-already-in-use": N_("Un compte existe déjà avec cet e-mail : connecte-toi."),
+  "auth/invalid-email": N_("Adresse e-mail invalide."),
+  "auth/missing-password": N_("Indique ton mot de passe."),
+  "auth/weak-password": N_("Mot de passe trop court (6 caractères minimum)."),
+  "auth/invalid-credential": N_("E-mail ou mot de passe incorrect."),
+  "auth/invalid-login-credentials": N_("E-mail ou mot de passe incorrect."),
+  "auth/wrong-password": N_("E-mail ou mot de passe incorrect."),
+  "auth/user-not-found": N_("E-mail ou mot de passe incorrect."),
+  "auth/too-many-requests": N_("Trop de tentatives : réessaie dans quelques minutes."),
+  "auth/network-request-failed": N_("Pas de connexion internet."),
+  "auth/operation-not-allowed": N_("Ce mode de connexion n'est pas encore activé."),
+  "auth/unauthorized-domain": N_("Connexion non autorisée depuis ce site (config Firebase)."),
+  "auth/requires-recent-login": N_("Par sécurité, déconnecte-toi puis reconnecte-toi avant de supprimer ton compte."),
 };
-/* Erreur lisible en français ; message vide = annulé par le joueur (rien à afficher). */
+/* Erreur traduisible (afficher avec errText) ; message vide = annulé par le
+   joueur (rien à afficher). */
 function authError(e) {
-  const m = e && e.code in MESSAGES ? MESSAGES[e.code] : "Connexion impossible, réessaie.";
-  return new Error(m);
+  if (!(e && e.code in MESSAGES)) return err("Connexion impossible, réessaie.");
+  const m = MESSAGES[e.code];
+  return m ? err(m) : new Error("");
 }
 
 function googleProvider() {

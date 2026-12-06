@@ -2,7 +2,8 @@
    Construction et mélange du paquet + génération du code de salon.
    ========================================================================= */
 
-import { ACTION_CARDS, CLASSIC_COUNTS, GAMES, actionLabel, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
+import { ACTION_CARDS, CLASSIC_COUNTS, GAMES, actionLabelFr, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
+import { N_ } from "../i18n/msg.js";
 
 export function makeUid(prefix, i) {
   return `${prefix}${i}_${Math.random().toString(36).slice(2, 7)}`;
@@ -34,7 +35,7 @@ export function buildDeck(mode, premium) {
       deck.push({
         id: makeUid("a", n++), type: "action",
         sips: a.sips, unit: a.unit,
-        label: actionLabel(a.sips, a.unit), drink: actionDrink(a.sips, a.unit),
+        label: actionLabelFr(a.sips, a.unit), drink: actionDrink(a.sips, a.unit),
       });
   });
   GAMES.forEach((g) => {
@@ -46,14 +47,15 @@ export function buildDeck(mode, premium) {
     for (let i = 0; i < count; i++)
       deck.push({ id: makeUid("j", n++), type: "jeu", gameId: g.id, label: g.name });
   });
+  // `label` : nom FRANÇAIS de la carte = clé de traduction (cf. cardMsg / cardLabel).
   // (Les Diables ont été retirés : chaque carte gorgée vise un autre joueur.)
   const joker = isPremium ? cfg.joker : CLASSIC_COUNTS.joker;
   const plus2 = isPremium ? cfg.plus2 : CLASSIC_COUNTS.plus2;
   const plus4 = isPremium ? cfg.plus4 : CLASSIC_COUNTS.plus4;
-  for (let i = 0; i < joker; i++) deck.push({ id: makeUid("k", n++), type: "joker", label: "Joker" });
+  for (let i = 0; i < joker; i++) deck.push({ id: makeUid("k", n++), type: "joker", label: N_("Joker") });
   for (let i = 0; i < plus2; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 2, label: "+2" });
   for (let i = 0; i < plus4; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 4, label: "+4" });
-  for (let i = 0; i < 3; i++) deck.push({ id: makeUid("e", n++), type: "echange", label: "Échange de main" });
+  for (let i = 0; i < 3; i++) deck.push({ id: makeUid("e", n++), type: "echange", label: N_("Échange de main") });
   return deck;
 }
 

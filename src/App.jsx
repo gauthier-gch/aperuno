@@ -15,7 +15,7 @@ import { Profile, ProfileChip } from "./components/Account.jsx";
 import { useGameLog } from "./account.js";
 import { splashReady } from "./components/Splash.jsx";
 import { LangChip } from "./components/LangChip.jsx";
-import { useLang, tr, errText } from "./i18n.js";
+import { useLang, tr, errText, t } from "./i18n.js";
 
 /* Coups DÉTERMINISTES (résultat identique en local et côté serveur) → on peut
    les afficher en optimiste. On EXCLUT tout ce qui tire de l'aléatoire (lancer
@@ -76,7 +76,7 @@ export default function App() {
     annTimer.current = setTimeout(() => setAnnounce(null), ms);
   };
 
-  useEffect(() => { ensureAuth().then(() => setAuthed(true)).catch((e) => setAuthErr(e.message)); }, []);
+  useEffect(() => { ensureAuth().then(() => setAuthed(true)).catch((e) => setAuthErr(e || new Error("auth"))); }, []);
   // Écran de chargement : retiré dès que le premier écran utile est prêt
   // (accueil tout de suite ; salon mémorisé : une fois connecté et chargé).
   useEffect(() => {
@@ -164,18 +164,18 @@ export default function App() {
   const goPrivacy = code ? undefined : () => { setProfileOpen(false); setScreen("privacy"); };
   const profile = profileOpen &&
     <Profile onClose={() => setProfileOpen(false)} flash={flash} onPrivacy={goPrivacy} />;
-  if (needsAuth && authErr) return <Shell><p className="muted">Connexion impossible : {authErr}. Vérifie la config Firebase.</p></Shell>;
-  if (needsAuth && !authed) return <Shell><div className="center-col"><div className="apr-logo"><span className="a">apéruno</span></div><p className="muted">Connexion…</p></div></Shell>;
+  if (needsAuth && authErr) return <Shell><p className="muted">{t("Connexion impossible : {err}. Vérifie la config Firebase.", { err: errText(authErr) })}</p></Shell>;
+  if (needsAuth && !authed) return <Shell><div className="center-col"><div className="apr-logo"><span className="a">apéruno</span></div><p className="muted">{t("Connexion…")}</p></div></Shell>;
 
   if (code) {
     if (room === false) return (
       <Shell><div className="center-col">
-        <h2 className="h-title">Salon introuvable</h2>
-        <p className="muted">Le code « {code} » n'existe pas (ou la partie est terminée).</p>
-        <button className="btn btn-primary" onClick={leaveNotFound}>Accueil</button>
+        <h2 className="h-title">{t("Salon introuvable")}</h2>
+        <p className="muted">{t("Le code « {code} » n'existe pas (ou la partie est terminée).", { code })}</p>
+        <button className="btn btn-primary" onClick={leaveNotFound}>{t("Accueil")}</button>
       </div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>
     );
-    if (!room) return <Shell><div className="center-col"><p className="muted">Chargement du salon…</p></div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>;
+    if (!room) return <Shell><div className="center-col"><p className="muted">{t("Chargement du salon…")}</p></div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>;
     return (
       <Shell timers={room.timers}>
         {room.status !== "playing" && <><LangChip /><ProfileChip onClick={openProfile} /></>}
