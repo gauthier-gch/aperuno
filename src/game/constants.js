@@ -38,14 +38,16 @@ export function sipsFor(mode, premium) {
    - mgSips : gorgées infligées au perdant d'un mini-jeu (1 à 3, défaut 2).
    Les cartes gorgée/shot et les cartes Échange de main restent fixes.
    ------------------------------------------------------------------------- */
-export const CLASSIC_COUNTS = { diable: 24, joker: 8, plus2: 8, plus4: 4 };
+/* Les Diables ont été retirés : chaque carte gorgée vise désormais un autre
+   joueur. Pour compenser (le Diable aidait à vider sa main, et les attaques
+   sont presque deux fois plus nombreuses), jokers et relances sont renforcés. */
+export const CLASSIC_COUNTS = { joker: 12, plus2: 12, plus4: 6 };
 export const PREMIUM_MAX_MULT = 5; // scale « de 0 à 5× le nombre classique »
 export const PREMIUM_GAME_MAX = 10; // scale des mini-jeux « de 0 à 10 »
 export const PREMIUM_SIPS_MAX = 3; // scale des gorgées perdant mini-jeu
 
 /* Métadonnées des scales « cartes spéciales » du mode premium. */
 export const PREMIUM_CARD_SCALES = [
-  { key: "diable", label: "Diables", ic: "😈", classic: CLASSIC_COUNTS.diable },
   { key: "joker", label: "Jokers", ic: "🃏", classic: CLASSIC_COUNTS.joker },
   { key: "plus2", label: "Relance +2", ic: "⏫", classic: CLASSIC_COUNTS.plus2 },
   { key: "plus4", label: "Relance +4", ic: "⏫", classic: CLASSIC_COUNTS.plus4 },
@@ -75,20 +77,18 @@ export function premiumRecos(cfg) {
   const echange = 3; // 3 échange de main (fixes)
   const gamesTotal = availableGames().reduce((s, g) => s + (c.games[g.id] || 0), 0);
   const plus = c.plus2 + c.plus4;
-  const special = c.diable + c.joker + plus;
+  const special = c.joker + plus;
   const total = actionTotal + echange + gamesTotal + special;
   const recos = [];
 
-  if (c.diable === 0)
-    recos.push("😈 Aucun Diable : les joueurs ne pourront pas s'attaquer entre eux. Comme le Diable aide aussi à vider sa main, la partie risque de ne jamais se terminer.");
-  else if (c.diable < CLASSIC_COUNTS.diable / 2)
-    recos.push("😈 Peu de Diables : les attaques entre joueurs seront rares.");
-
   if (c.joker === 0)
-    recos.push("🃏 Aucun Joker : impossible de bloquer un Diable dirigé contre soi.");
+    recos.push("🃏 Aucun Joker : impossible de refuser une gorgée envoyée contre soi.");
 
   if (plus === 0)
-    recos.push("⏫ Aucune Relance (+2/+4) : pas de contre-attaque possible face à un Diable.");
+    recos.push("⏫ Aucune Relance (+2/+4) : pas de contre-attaque possible face à une gorgée.");
+
+  if (c.joker + plus < (CLASSIC_COUNTS.joker + CLASSIC_COUNTS.plus2 + CLASSIC_COUNTS.plus4) / 2)
+    recos.push("🐢 Peu de Jokers et de Relances : ce sont eux qui aident à vider sa main, la partie risque de traîner.");
 
   if (gamesTotal === 0)
     recos.push("🎲 Aucun mini-jeu : la partie se jouera uniquement aux cartes.");
@@ -111,7 +111,6 @@ export function defaultPremium() {
   const games = {};
   GAMES.forEach((g) => { games[g.id] = g.harr; });
   return {
-    diable: CLASSIC_COUNTS.diable,
     joker: CLASSIC_COUNTS.joker,
     plus2: CLASSIC_COUNTS.plus2,
     plus4: CLASSIC_COUNTS.plus4,
@@ -128,7 +127,6 @@ export function sanitizePremium(p) {
   const clamp = (v, max, fallback) =>
     Number.isFinite(v) ? Math.max(0, Math.min(Math.round(v), max)) : fallback;
   const out = {
-    diable: clamp(p.diable, CLASSIC_COUNTS.diable * PREMIUM_MAX_MULT, d.diable),
     joker: clamp(p.joker, CLASSIC_COUNTS.joker * PREMIUM_MAX_MULT, d.joker),
     plus2: clamp(p.plus2, CLASSIC_COUNTS.plus2 * PREMIUM_MAX_MULT, d.plus2),
     plus4: clamp(p.plus4, CLASSIC_COUNTS.plus4 * PREMIUM_MAX_MULT, d.plus4),
@@ -248,6 +246,8 @@ export function activeSeasonalGames(date = new Date()) {
 
 export const TYPE_META = {
   action: { color: "#ff3b5c", glow: "rgba(255,59,92,.55)", tag: "ACTION", ic: "🍺" },
+  // Ancienne carte Diable (retirée du paquet) : gardée pour l'affichage des
+  // salons créés avant son retrait.
   diable: { color: "#b15bff", glow: "rgba(177,91,255,.55)", tag: "DIABLE", ic: "😈" },
   jeu: { color: "#37a6ff", glow: "rgba(55,166,255,.55)", tag: "JEU", ic: "🎲" },
   joker: { color: "#27d17c", glow: "rgba(39,209,124,.55)", tag: "JOKER", ic: "🃏" },
@@ -276,10 +276,10 @@ export const TEN_MIN = 10 * 60 * 1000;
 export const PETITBAC_DURATION = 75 * 1000;
 
 export const CARD_INFO = {
-  action: "**Carte action.** À ton tour, après avoir pioché : pose-la et **bois la peine**.\n- Empile plusieurs cartes **identiques** pour cumuler les gorgées.\n- Ajoute un **Diable** pour refiler la peine à un autre joueur.",
-  diable: "**Carte diable.** Se pose __avec__ une (ou plusieurs) carte(s) action identiques : elle **envoie la peine** à un autre joueur.\n\nTu poses 2 cartes ou plus → ta main diminue.",
-  joker: "**Carte joker.** Se joue *en réaction* pour **refuser un diable** dirigé contre toi.\n\nQuand tu la joues, elle quitte ta main.",
-  plus: "**Carte relance (+2 / +4).** En réaction à un diable : tu **renvoies la peine** à un autre joueur en ajoutant *+2 ou +4 gorgées*.\n\nElle quitte ta main.",
+  action: "**Carte gorgée.** À ton tour, après avoir pioché : pose-la et **choisis le joueur qui boit**.\n- Empile plusieurs cartes **identiques** pour cumuler les gorgées (ta main diminue).\n- Le joueur visé peut se défendre avec un **Joker** ou une **Relance**.",
+  diable: "**Ancienne carte diable**, retirée du jeu : les cartes gorgée se distribuent désormais directement.\n\nTu peux t'en débarrasser avec « Défausser une carte ».",
+  joker: "**Carte joker.** Se joue *en réaction* pour **refuser une gorgée** envoyée contre toi.\n\nQuand tu la joues, elle quitte ta main.",
+  plus: "**Carte relance (+2 / +4).** En réaction à une gorgée envoyée contre toi : tu **renvoies la peine** à un autre joueur en ajoutant *+2 ou +4 gorgées*.\n\nElle quitte ta main.",
   echange: "**Carte échange de main.** À ton tour : choisis un adversaire, vous **échangez intégralement** vos mains.\n\n*Parfait pour te débarrasser d'une grosse main !*",
   echangecarte: "**Ancienne carte échange de carte**, retirée du jeu.\n\nTu peux t'en débarrasser avec « Défausser une carte ».",
 };

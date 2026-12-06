@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MYID } from "../me.js";
 import { ProfileChip } from "./Account.jsx";
-import { CARD_INFO, GAMES, actionDrink, cardMeta } from "../game/constants.js";
+import { CARD_INFO, GAMES, actionLabel, cardMeta } from "../game/constants.js";
 import { seasonDates } from "../game/seasons.js";
 import { CardFace } from "./CardFace.jsx";
 import { Overlay, Ava, RichText } from "./common.jsx";
@@ -122,7 +122,7 @@ function Hand({ hand, onOpen, onReorder, footer }) {
   );
 }
 
-function CardSheet({ card, hand, canPlay, hasDiable, close, onActionStack, onDiableStack, onJeu, onEchange }) {
+function CardSheet({ card, hand, canPlay, close, onActionStack, onJeu, onEchange }) {
   const m = cardMeta(card);
   const g = card.type === "jeu" ? GAMES.find((x) => x.id === card.gameId) : null;
   const rule = g ? g.rule : CARD_INFO[card.type];
@@ -161,19 +161,13 @@ function CardSheet({ card, hand, canPlay, hasDiable, close, onActionStack, onDia
               </div>
             </div>
           )}
-          <button className="btn btn-primary" onClick={() => onActionStack(ids)}>Jouer — {actionDrink(total, card.unit)} 🍻</button>
-          {hasDiable && (
-            <button className="btn" style={{ background: "linear-gradient(135deg,#b15bff,#7d3bff)" }} onClick={() => onDiableStack(ids)}>
-              Jouer avec un Diable 😈
-            </button>
-          )}
+          <button className="btn btn-primary" onClick={() => onActionStack(ids)}>Distribuer — {actionLabel(total, card.unit)} 🍻</button>
         </div>
       )}
       {canPlay && card.type === "jeu" && <button className="btn btn-blue" onClick={onJeu}>Lancer ce jeu 🎲</button>}
       {canPlay && card.type === "echange" && <button className="btn" style={{ background: "linear-gradient(135deg,#00c6c6,#0094c6)" }} onClick={onEchange}>Échanger ma main 🔄</button>}
-      {canPlay && card.type === "diable" && <p className="muted" style={{ color: "#c78bff" }}>Ouvre plutôt une carte <b>action</b> puis « Jouer avec un Diable ».</p>}
-      {canPlay && card.type === "joker" && <p className="muted" style={{ color: "#27d17c" }}>Garde-la : elle se déclenchera quand un diable te visera.</p>}
-      {canPlay && card.type === "plus" && <p className="muted" style={{ color: "#ff9b2f" }}>Se joue en réaction quand un diable te vise : tu renvoies la peine +{card.value} à un autre joueur.</p>}
+      {canPlay && card.type === "joker" && <p className="muted" style={{ color: "#27d17c" }}>Garde-la : elle se déclenchera quand on t'enverra une gorgée.</p>}
+      {canPlay && card.type === "plus" && <p className="muted" style={{ color: "#ff9b2f" }}>Se joue en réaction quand on t'envoie une gorgée : tu renvoies la peine +{card.value} à un autre joueur.</p>}
     </Overlay>
   );
 }
@@ -210,7 +204,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
   const canPlay = isMyTurn && drawn;
   const top = room.discard[0];
   const [sheet, setSheet] = useState(null);
-  const [target, setTarget] = useState(null);     // { cardIds, diableId } -> diable
+  const [target, setTarget] = useState(null);     // { cardIds } -> à qui la gorgée
   const [swap, setSwap] = useState(null);          // { cardId } -> échange de main
   const [discardPick, setDiscardPick] = useState(false); // choix de la carte à défausser
   const [reactPlus, setReactPlus] = useState(null);
@@ -221,7 +215,6 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
   const pendingDraw = useRef(false);
   const drawFrom = useRef("deck"); // "deck" | "discard" (texte de la révélation)
   const prevHandIds = useRef(me.hand.map((c) => c.id));
-  const hasDiable = me.hand.some((c) => c.type === "diable");
   const isSorted = sortedHand(me.hand).every((c, i) => c.id === me.hand[i].id);
   const turnName = room.players[room.current] ? room.players[room.current].name : "";
 
@@ -259,9 +252,9 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
     flash(`Code ${room.code} copié — partage-le pour rejoindre en cours de route 📋`);
   };
 
-  function playActionStack(ids) { setSheet(null); act({ type: "action", cardIds: ids }); }
-  function openDiable(ids) { setSheet(null); setTarget({ cardIds: ids, diableId: me.hand.find((x) => x.type === "diable").id }); }
-  function sendDiable(targetId) { const t = target; setTarget(null); act({ type: "actionDiable", cardIds: t.cardIds, diableId: t.diableId, targetId }); }
+  // Carte gorgée : on choisit toujours le joueur qui boit.
+  function playActionStack(ids) { setSheet(null); setTarget({ cardIds: ids }); }
+  function sendAction(targetId) { const t = target; setTarget(null); act({ type: "action", cardIds: t.cardIds, targetId }); }
   function playJeu(c) { setSheet(null); act({ type: "playJeu", cardId: c.id }); }
   function openEchange(c) { setSheet(null); setSwap({ cardId: c.id }); }
   function sendEchange(targetId) { const sw = swap; setSwap(null); act({ type: "echange", cardId: sw.cardId, targetId }); }
@@ -356,9 +349,9 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
       )}
 
       {sheet && (
-        <CardSheet card={sheet} hand={me.hand} canPlay={canPlay} hasDiable={hasDiable}
+        <CardSheet card={sheet} hand={me.hand} canPlay={canPlay} 
           close={() => setSheet(null)}
-          onActionStack={playActionStack} onDiableStack={openDiable}
+          onActionStack={playActionStack}
           onJeu={() => playJeu(sheet)} onEchange={() => openEchange(sheet)} />
       )}
 
@@ -412,11 +405,11 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
 
       {target && (
         <Overlay onClose={() => setTarget(null)}>
-          <h3 className="h-title">À qui le diable ? 😈</h3>
-          <p className="muted mb">La peine part chez…</p>
+          <h3 className="h-title">Qui boit ? 🍻</h3>
+          <p className="muted mb">La gorgée part chez…</p>
           <div className="wrap">
             {room.players.map((p, i) => i !== meIdx && (
-              <button key={p.id} className="btn btn-ghost btn-sm auto" onClick={() => sendDiable(p.id)}>
+              <button key={p.id} className="btn btn-ghost btn-sm auto" onClick={() => sendAction(p.id)}>
                 <Ava p={p} size={24} /> {p.name}
               </button>
             ))}
@@ -445,7 +438,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
         const bonus = room.reaction.bonus;
         return (
           <Overlay>
-            <h3 className="h-title">😈 Tu es visé !</h3>
+            <h3 className="h-title">🎯 Tu es visé !</h3>
             <p className="muted mb">« {room.reaction.baseLabel} »{bonus > 0 ? ` + ${bonus} gorgée${bonus > 1 ? "s" : ""} de relances` : ""}. Que fais-tu ?</p>
             <div className="col-gap">
               <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "reactDrink", choice: "subir" })}>Subir 🍻</button>
@@ -475,7 +468,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
       {room.reaction && room.reaction.targetId !== MYID && (
         <Overlay>
           <div className="center-col">
-            <p className="muted">😈 {(room.players.find((p) => p.id === room.reaction.targetId) || {}).name || "Un joueur"} décide : subir, joker ou relancer…</p>
+            <p className="muted">🎯 {(room.players.find((p) => p.id === room.reaction.targetId) || {}).name || "Un joueur"} décide : subir, joker ou relancer…</p>
             {room.reaction.byId === MYID && <ReactForce reaction={room.reaction} act={act} busy={busy} />}
           </div>
         </Overlay>

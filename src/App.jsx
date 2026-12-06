@@ -20,7 +20,7 @@ import { splashReady } from "./components/Splash.jsx";
    un jeu / mini-jeux : dés, lettres, roulette, cartes…), qui doit venir du
    serveur pour être cohérent entre les téléphones. */
 const OPTIMISTIC_MOVES = new Set([
-  "drawTurn", "drawDiscard", "action", "actionDiable", "reactDrink", "reactForce",
+  "drawTurn", "drawDiscard", "action", "reactDrink", "reactForce",
   "echange", "discardCard", "skipCurrent", "removePlayer", "winnerSec", "sortHand", "reorderHand", "setPhoto",
 ]);
 

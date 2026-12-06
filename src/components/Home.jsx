@@ -28,7 +28,7 @@ export function Home({ go }) {
       {XMAS && <Snow />}
       <div style={{ position: "relative", marginTop: 24, marginBottom: 30 }}>
         <span className="apr-deco" style={{ left: 6, top: -6 }}>🍸</span>
-        <span className="apr-deco" style={{ right: 10, top: 64 }}>😈</span>
+        <span className="apr-deco" style={{ right: 10, top: 64 }}>🃏</span>
         <span className="apr-deco" style={{ left: 30, top: 86 }}>🍻</span>
         <Logo />
         <h1 className="apr-logo">
@@ -418,12 +418,12 @@ export function Rules({ back }) {
           <b className="w">Chaque tour :</b><br />
           1️⃣ Tu <b>pioches</b> obligatoirement une carte — ou tu <b>récupères</b> celle du dessus de la défausse ♻️.<br />
           2️⃣ Puis tu <b>joues</b> une carte — ou tu en <b>défausses</b> une de ton choix 🗑️.<br /><br />
+          🍻 Une <b style={{ color: "#ff6f86" }}>carte gorgée</b> se <b>distribue</b> : tu choisis le joueur qui boit. Il peut la refuser avec un <b style={{ color: "#27d17c" }}>Joker</b> ou la renvoyer avec une <b style={{ color: "#ff9b2f" }}>Relance</b>.<br /><br />
           ♻️ Toutes les cartes se récupèrent dans la défausse, sauf les <b>mini-jeux</b> et les <b>échanges de main</b>, et
           chaque carte <b>une seule fois</b> par partie (une carte non récupérable apparaît grisée).<br /><br />
-          Comme tu pioches puis joues, le seul moyen de réduire ta main est de poser
-          <b> plusieurs cartes d'un coup</b> :<br />
+          Comme tu pioches puis joues, pour réduire ta main il faut poser
+          <b> plusieurs cartes d'un coup</b> ou jouer en réaction :<br />
           • <b style={{ color: "#ff6f86" }}>Cartes identiques</b> → empile-les (2 × « 2 gorgées » = 4 gorgées).<br />
-          • <b style={{ color: "#c78bff" }}>Action + Diable</b> → un autre boit (tu poses 2 cartes).<br />
           • <b style={{ color: "#00c6c6" }}>Échange de main</b> → tu échanges toute ta main avec un adversaire.<br />
           • <b style={{ color: "#27d17c" }}>Joker</b> / <b style={{ color: "#ff9b2f" }}>Relance</b> → se jouent en réaction (et quittent ta main).
         </p>
@@ -446,7 +446,7 @@ export function Rules({ back }) {
         <div className="panel" style={{ padding: 14 }}>
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.premium.emoji} {MODE_INFO.premium.name}</b>
           <p className="muted" style={{ marginTop: 6 }}>{MODE_INFO.premium.blurb}</p>
-          <p className="muted dim" style={{ marginTop: 6 }}>L'hôte règle le nombre de Diables, Jokers, +2, +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu. Les cartes gorgée/shot et Échange restent aux valeurs Harr.</p>
+          <p className="muted dim" style={{ marginTop: 6 }}>L'hôte règle le nombre de Jokers, +2, +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu. Les cartes gorgée/shot et Échange restent aux valeurs Harr.</p>
         </div>
       </div>
       {seasonal.length > 0 && (

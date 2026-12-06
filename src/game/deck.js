@@ -2,7 +2,7 @@
    Construction et mélange du paquet + génération du code de salon.
    ========================================================================= */
 
-import { ACTION_CARDS, GAMES, actionLabel, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
+import { ACTION_CARDS, CLASSIC_COUNTS, GAMES, actionLabel, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
 
 export function makeUid(prefix, i) {
   return `${prefix}${i}_${Math.random().toString(36).slice(2, 7)}`;
@@ -46,11 +46,10 @@ export function buildDeck(mode, premium) {
     for (let i = 0; i < count; i++)
       deck.push({ id: makeUid("j", n++), type: "jeu", gameId: g.id, label: g.name });
   });
-  const diable = isPremium ? cfg.diable : 24;
-  const joker = isPremium ? cfg.joker : 8;
-  const plus2 = isPremium ? cfg.plus2 : 8;
-  const plus4 = isPremium ? cfg.plus4 : 4;
-  for (let i = 0; i < diable; i++) deck.push({ id: makeUid("d", n++), type: "diable", label: "Diable" });
+  // (Les Diables ont été retirés : chaque carte gorgée vise un autre joueur.)
+  const joker = isPremium ? cfg.joker : CLASSIC_COUNTS.joker;
+  const plus2 = isPremium ? cfg.plus2 : CLASSIC_COUNTS.plus2;
+  const plus4 = isPremium ? cfg.plus4 : CLASSIC_COUNTS.plus4;
   for (let i = 0; i < joker; i++) deck.push({ id: makeUid("k", n++), type: "joker", label: "Joker" });
   for (let i = 0; i < plus2; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 2, label: "+2" });
   for (let i = 0; i < plus4; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 4, label: "+4" });

@@ -126,7 +126,7 @@ export function ident(p) {
 }
 
 /* Ordre de tri d'une main : mini-jeux, gorgées (croissant), shots (croissant),
-   diables, relances (croissant), jokers, échanges de main.
+   (anciens diables), relances (croissant), jokers, échanges de main.
    Tri stable : à rang égal, l'ordre actuel est conservé.
    (echangecarte : ancienne carte « Échange de carte », retirée du paquet —
    gardée ici pour les salons créés avant son retrait.) */
@@ -234,7 +234,7 @@ function offerOrResolve(s) {
   const ti = idx(s, r.targetId);
   const rc = reactionCardsOf(s, ti);
   if (rc.joker || rc.plus2 || rc.plus4) {
-    s.announce = note(`${s.players[ti].name} est visé : « ${r.baseLabel} »${r.bonus ? ` +${r.bonus}` : ""} 😈`);
+    s.announce = note(`${s.players[ti].name} est visé : « ${r.baseLabel} »${r.bonus ? ` +${r.bonus}` : ""} 🎯`);
     return s;
   }
   return resolveDrink(s);
@@ -376,24 +376,14 @@ export function applyMove(s0, move, myId) {
     }
 
     /* ---------- jeu obligatoire ensuite ---------- */
+    /* Carte gorgée : toujours distribuée à un autre joueur (les Diables ont
+       été retirés du jeu). Le joueur visé peut refuser (joker) ou relancer. */
     case "action": {
       requireTurnPlay(s, myId);
       const cards = stackedActions(mine, move.cardIds || [move.cardId]);
-      discardFrom(s, me, cards.map((c) => c.id));
-      const total = cards.reduce((n, c) => n + c.sips, 0);
-      const unit = cards[0].unit;
-      s.announce = note(`${mine.name} ${actionDrink(total, unit)} 🍻`, true);
-      addActionDrink(s, myId, total, unit);
-      endTurn(s);
-      return s;
-    }
-    case "actionDiable": {
-      requireTurnPlay(s, myId);
-      const cards = stackedActions(mine, move.cardIds || [move.cardId]);
-      const diable = handCard(mine, move.diableId, "diable");
       const t = idx(s, move.targetId);
-      if (t < 0 || t === me) throw new Error("Cible invalide.");
-      discardFrom(s, me, [...cards.map((c) => c.id), diable.id]);
+      if (t < 0 || t === me) throw new Error("Choisis le joueur qui boit.");
+      discardFrom(s, me, cards.map((c) => c.id));
       const total = cards.reduce((n, c) => n + c.sips, 0);
       const unit = cards[0].unit;
       s.reaction = {

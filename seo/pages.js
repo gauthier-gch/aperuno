@@ -190,10 +190,10 @@ ${playCta()}
 <div class="panel">
 <p>1️⃣ Tu <strong>pioches</strong> obligatoirement une carte, ou tu <strong>récupères</strong> celle du dessus de la défausse.<br>2️⃣ Puis tu <strong>joues</strong> une carte, ou tu en <strong>défausses</strong> une de ton choix.</p>
 <p>Toutes les cartes se récupèrent dans la défausse, sauf les mini-jeux et les échanges de main, et chaque carte une seule fois par partie.</p>
-<p>Comme tu pioches puis joues, le seul moyen de réduire ta main est de poser <strong>plusieurs cartes d'un coup</strong> :</p>
+<p>Une <strong>carte gorgée</strong> se distribue : tu choisis le joueur qui boit. Il peut la refuser avec un <strong>Joker</strong> ou la renvoyer avec une <strong>Relance</strong>.</p>
+<p>Comme tu pioches puis joues, pour réduire ta main il faut poser <strong>plusieurs cartes d'un coup</strong> ou jouer en réaction :</p>
 <ul>
 <li><strong>Cartes identiques</strong> : empile-les (2 × « 2 gorgées » = 4 gorgées).</li>
-<li><strong>Action + Diable</strong> : un autre joueur boit (tu poses 2 cartes).</li>
 <li><strong>Échange de main</strong> : tu échanges toute ta main avec un adversaire.</li>
 <li><strong>Joker</strong> / <strong>Relance</strong> : se jouent en réaction (et quittent ta main).</li>
 </ul>
@@ -204,7 +204,7 @@ ${playCta()}
 
 <h2>🎮 Les 3 modes de jeu</h2>
 ${modes.map((m) => `<div class="panel"><p><strong>${m.emoji} ${esc(m.name)}</strong> — ${esc(m.blurb)}</p></div>`).join("\n")}
-<div class="panel"><p>En <strong>Premium</strong>, l'hôte règle le nombre de Diables, Jokers, +2 et +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu.</p></div>
+<div class="panel"><p>En <strong>Premium</strong>, l'hôte règle le nombre de Jokers, +2 et +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu.</p></div>
 
 <h2>🕹️ Les ${games.length} mini-jeux</h2>
 ${gameGrid(games)}
