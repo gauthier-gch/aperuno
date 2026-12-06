@@ -1,5 +1,8 @@
 import React, { useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t } from "../i18n.js";
+import { B, withBold } from "./hooks.js";
 
 function Pear() {
   return (
@@ -36,8 +39,8 @@ export function PearGame({ room, mg, isLauncher, act, busy, waiting }) {
   const clampN = (v) => Math.max(-1, Math.min(2, v));
   function norm(e) {
     const r = stageRef.current.getBoundingClientRect();
-    const t = e.touches ? e.touches[0] : e;
-    return { x: clampN((t.clientX - r.left) / r.width), y: clampN((t.clientY - r.top) / r.height) };
+    const pt = e.touches ? e.touches[0] : e;
+    return { x: clampN((pt.clientX - r.left) / r.width), y: clampN((pt.clientY - r.top) / r.height) };
   }
   const start = (e) => {
     if (submitted || locked || mg.phase === "result" || drawing.current) return;
@@ -81,21 +84,21 @@ export function PearGame({ room, mg, isLauncher, act, busy, waiting }) {
             })}
           </svg>
         </div>
-        <p className="muted mb"><span style={{ color: "#fff" }}>┈ cible</span> · reproduis la direction. Le plus éloigné perd.</p>
-        {mg.partial && <p className="dim mb">Arrêt anticipé : seuls {Object.keys(mg.cuts).length}/{room.players.length} joueurs ont coupé.</p>}
-        {loser && <p className="b mb">🍐 {loser.name} s'est le plus écarté → il/elle boit !</p>}
+        <p className="muted mb"><span style={{ color: "#fff" }}>{t("┈ cible")}</span> · {t("reproduis la direction. Le plus éloigné perd.")}</p>
+        {mg.partial && <p className="dim mb">{t("Arrêt anticipé : seuls {done}/{total} joueurs ont coupé.", { done: Object.keys(mg.cuts).length, total: room.players.length })}</p>}
+        {loser && <p className="b mb">{t("🍐 {name} s'est le plus écarté → il/elle boit !", { name: loser.name })}</p>}
         <div className="pb-table" style={{ width: "100%" }}>
           {room.players.filter((p) => mg.cuts[p.id])
             .sort((a, b) => (mg.cuts[a.id].score ?? 0) - (mg.cuts[b.id].score ?? 0))
             .map((p, i) => (
               <div className="pb-row space" key={p.id}>
                 <b>{i === 0 ? "🏆 " : p.id === mg.loserId ? "❌ " : `${i + 1}. `}{p.name}</b>
-                <span className="muted">écart {mg.cuts[p.id].score ?? "?"}</span>
+                <span className="muted">{t("écart {score}", { score: mg.cuts[p.id].score ?? "?" })}</span>
               </div>
             ))}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>{t("Terminer le tour")}</button></MgCta>
           : waiting}
       </div>
     );
@@ -104,7 +107,7 @@ export function PearGame({ room, mg, isLauncher, act, busy, waiting }) {
   const tl = angleLine(target);
   return (
     <div className="center-col">
-      <p className="muted mb">Reproduis la coupe <b className="w">cible</b> (pointillés) en la traçant au doigt — tu peux déborder de la poire :</p>
+      <p className="muted mb">{withBold(t("Reproduis la coupe {target} (pointillés) en la traçant au doigt — tu peux déborder de la poire :", { target: B("target") }), { target: t("cible") })}</p>
       <div className="pear-zone" style={{ touchAction: locked || submitted ? "pan-y" : "none" }}
         onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
         onTouchStart={start} onTouchMove={move} onTouchEnd={end}>
@@ -121,15 +124,15 @@ export function PearGame({ room, mg, isLauncher, act, busy, waiting }) {
             faire défiler jusqu'en bas). */}
         {locked && !submitted && (
           <div className="pear-actions" onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
-            <button className="btn btn-blue btn-sm" disabled={busy || pts.length < 2} onClick={submit}>Valider 🔪</button>
-            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={clear}>Effacer</button>
+            <button className="btn btn-blue btn-sm" disabled={busy || pts.length < 2} onClick={submit}>{t("Valider 🔪")}</button>
+            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={clear}>{t("Effacer")}</button>
           </div>
         )}
       </div>
       </div>
       {submitted
-        ? <p className="muted">✅ Coupe validée. En attente des autres… ({Object.keys(mg.cuts).length}/{room.players.length})</p>
-        : !locked && <p className="dim">Trace ton trait d'un seul geste.</p>}
+        ? <p className="muted">{t("✅ Coupe validée. En attente des autres… ({done}/{total})", { done: Object.keys(mg.cuts).length, total: room.players.length })}</p>
+        : !locked && <p className="dim">{t("Trace ton trait d'un seul geste.")}</p>}
     </div>
   );
 }

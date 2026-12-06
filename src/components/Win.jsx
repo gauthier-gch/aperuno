@@ -1,6 +1,7 @@
 import React from "react";
 import { MYID } from "../me.js";
 import { Ava, DesignateLoser } from "./common.jsx";
+import { t, tn } from "../i18n.js";
 
 /* Récap de la manche : gorgées, shots et culs secs bus par joueur (non loggé),
    du plus assoiffé au plus sobre. Équivalences pour le classement :
@@ -14,23 +15,22 @@ function DrinksBoard({ room }) {
       return { p, ...d, score: d.sips + d.secs * SEC_SIPS + d.shots * SHOT_SIPS };
     })
     .sort((a, b) => b.score - a.score);
-  const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
   return (
     <div className="panel mb" style={{ width: "100%", maxWidth: 340 }}>
-      <p className="b mb" style={{ textAlign: "center" }}>🍻 Qui a le plus bu ?*</p>
+      <p className="b mb" style={{ textAlign: "center" }}>{t("🍻 Qui a le plus bu ?*")}</p>
       <div className="pb-table" style={{ marginBottom: 8 }}>
         {rows.map(({ p, sips, secs, shots, score }, i) => (
           <div className="pb-row space" key={p.id}>
             <b style={{ margin: 0 }}>{i === 0 && score ? "🥇 " : `${i + 1}. `}{p.name}</b>
             <span className="muted" style={{ textAlign: "right" }}>
-              {plural(sips, "gorgée", "gorgées")} · {plural(shots, "shot", "shots")} · {plural(secs, "cul sec", "culs secs")}
+              {tn(sips, "{n} gorgée", "{n} gorgées")} · {tn(shots, "{n} shot", "{n} shots")} · {tn(secs, "{n} cul sec", "{n} culs secs")}
             </span>
           </div>
         ))}
       </div>
       <p className="dim" style={{ fontSize: 12, textAlign: "center" }}>
-        Classement : 1 cul sec = {SEC_SIPS} gorgées, 1 shot = {SHOT_SIPS} gorgées.<br />
-        * Certains mini-jeux se terminent hors app : ils ne permettent donc pas d'attribuer les gorgées aux joueurs qui les ont bues.
+        {t("Classement : 1 cul sec = {a} gorgées, 1 shot = {b} gorgées.", { a: SEC_SIPS, b: SHOT_SIPS })}<br />
+        {t("* Certains mini-jeux se terminent hors app : ils ne permettent donc pas d'attribuer les gorgées aux joueurs qui les ont bues.")}
       </p>
     </div>
   );
@@ -47,13 +47,13 @@ export function Win({ room, onReplay, leave, act, busy }) {
     <div className="fade center-col" style={{ minHeight: "80dvh" }}>
       <div style={{ fontSize: 60 }}>🏆</div>
       <Ava p={w} size={92} />
-      <h2 className="h-title mt">{w.name} gagne !</h2>
-      <p className="muted mb">Plus aucune carte en main. Santé 🥂</p>
+      <h2 className="h-title mt">{t("{name} gagne !", { name: w.name })}</h2>
+      <p className="muted mb">{t("Plus aucune carte en main. Santé 🥂")}</p>
 
       {/* Le gagnant distribue un cul sec au joueur de son choix. */}
       {secTarget ? (
         <div className="panel mb" style={{ maxWidth: 320, textAlign: "center" }}>
-          <p className="muted">🥃 <b className="w">{w.name}</b> offre un cul sec à <b className="w">{secTarget.name}</b> !</p>
+          <p className="muted">{t("🥃 {name} offre un cul sec à {target} !", { name: w.name, target: secTarget.name })}</p>
         </div>
       ) : isWinner ? (
         <div className="panel mb" style={{ maxWidth: 320 }}>
@@ -61,19 +61,19 @@ export function Win({ room, onReplay, leave, act, busy }) {
             players={room.players}
             exclude={MYID}
             onPick={(id) => act && act({ type: "winnerSec", targetId: id })}
-            label="🥃 Tu as gagné ! À qui offres-tu un cul sec ?"
+            label={t("🥃 Tu as gagné ! À qui offres-tu un cul sec ?")}
           />
         </div>
       ) : (
-        <p className="muted mb">🥃 {w.name} choisit à qui offrir un cul sec…</p>
+        <p className="muted mb">{t("🥃 {name} choisit à qui offrir un cul sec…", { name: w.name })}</p>
       )}
 
       <DrinksBoard room={room} />
 
       {isHost
-        ? <button className="btn btn-primary" style={{ maxWidth: 260 }} disabled={busy} onClick={() => onReplay(Math.max(0, winnerIdx))}>Nouvelle manche</button>
-        : <p className="muted">En attente de l'hôte pour rejouer…</p>}
-      <button className="btn btn-ghost mt" style={{ maxWidth: 260 }} onClick={leave}>Quitter</button>
+        ? <button className="btn btn-primary" style={{ maxWidth: 260 }} disabled={busy} onClick={() => onReplay(Math.max(0, winnerIdx))}>{t("Nouvelle manche")}</button>
+        : <p className="muted">{t("En attente de l'hôte pour rejouer…")}</p>}
+      <button className="btn btn-ghost mt" style={{ maxWidth: 260 }} onClick={leave}>{t("Quitter")}</button>
     </div>
   );
 }

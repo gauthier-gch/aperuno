@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t, tn } from "../i18n.js";
 
 /* =========================================================================
    Défi de dé — table « face à face ».
@@ -23,7 +25,7 @@ const FACES = [
 ];
 const HOME = { bottom: { x: 0.5, y: 0.8 }, top: { x: 0.5, y: 0.2 } };
 const M = 0.12; // marge (le dé ne sort pas de la table)
-const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const flip = (p) => ({ x: 1 - p.x, y: 1 - p.y });
 /* Ramène une coordonnée dans [M, 1-M] par réflexion (= rebond sur le bord). */
 function bounce(v) {
@@ -98,9 +100,9 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
     let retarget = null; // valeur reçue en plein vol : on vise la bonne face sans à-coup
     const t0 = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / dur);
-      const k = easeOut(t);
-      const u = t / 0.45;
+      const tt = Math.min(1, (now - t0) / dur);
+      const k = easeOut(tt);
+      const u = tt / 0.45;
       const hop = u < 1 ? 0.45 * Math.abs(Math.sin(Math.PI * 2 * u)) * (1 - u * 0.6) : 0;
       let rot;
       if (retarget) {
@@ -112,7 +114,7 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
       } else {
         rot = { x: start.x + spin.x * k, y: start.y + spin.y * k, z: start.z + spin.z * k };
         const v = valueRef.current;
-        if (v && t < 0.6) {
+        if (v && tt < 0.6) {
           // Le dé finit de tourner (au moins ce qu'il lui restait) et
           // s'arrête pile sur la face tirée : pas de second saut à l'arrivée.
           const fwd = (r, a, T) => r + a + norm(T - (r + a));
@@ -125,7 +127,7 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
         }
       }
       const cur = { phase: "fly", x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, rot, s: 1 + hop };
-      if (t < 1) { set(cur); raf.current = requestAnimationFrame(step); return; }
+      if (tt < 1) { set(cur); raf.current = requestAnimationFrame(step); return; }
       if (end) { set({ ...cur, phase: "done", s: 1 }); return; }
       waitValue({ ...cur, s: 1 });
     };
@@ -159,10 +161,10 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
     };
     const t0 = performance.now();
     const step = (now) => {
-      const t = Math.min(1, (now - t0) / 480);
-      const k = easeOut(t);
-      set({ ...cur, phase: t < 1 ? "settle" : "done", rot: { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k }, s: 1 });
-      if (t < 1) raf.current = requestAnimationFrame(step);
+      const tt = Math.min(1, (now - t0) / 480);
+      const k = easeOut(tt);
+      set({ ...cur, phase: tt < 1 ? "settle" : "done", rot: { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k, z: from.z + (to.z - from.z) * k }, s: 1 });
+      if (tt < 1) raf.current = requestAnimationFrame(step);
     };
     raf.current = requestAnimationFrame(step);
   }
@@ -215,7 +217,7 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
     const speed = Math.hypot(vx, vy);
     if (speed < 0.45 || vy > -0.2) {
       // geste trop mou (ou vers soi) : le dé revient à sa place
-      setHint("Glisse vers le haut d'un coup sec pour lancer 🎲");
+      setHint("swipe");
       set({ ...stRef.current, phase: "rest", x: home.x, y: home.y, s: 1 });
       return;
     }
@@ -242,11 +244,11 @@ function TableDie({ side, value, land, avoid, canThrow, onThrow, tableRef, name 
       </div>
       {canThrow && resting && (
         <div className="td-hint" style={{ left: `${home.x * 100}%`, top: `${(home.y - 0.15) * 100}%` }}>
-          {hint || "👆 Attrape ton dé et lance-le vers le haut !"}
+          {hint ? t("Glisse vers le haut d'un coup sec pour lancer 🎲") : t("👆 Attrape ton dé et lance-le vers le haut !")}
         </div>
       )}
       {!canThrow && resting && !value && name && (
-        <div className={"td-wait " + side}>{name} doit lancer…</div>
+        <div className={"td-wait " + side}>{t("{name} doit lancer…", { name })}</div>
       )}
     </>
   );
@@ -261,23 +263,23 @@ export function DiceGame({ room, mg, isLauncher, launcher, others, act, busy, wa
   const [round, setRound] = useState(mg.tie || 0);
   useEffect(() => {
     if ((mg.tie || 0) === round) return;
-    const t = setTimeout(() => setRound(mg.tie || 0), 2600);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setRound(mg.tie || 0), 2600);
+    return () => clearTimeout(tm);
   }, [mg.tie]);
   const tieShow = (mg.tie || 0) !== round && mg.lastTie;
   /* Résultat affiché une fois les dés posés (pas pendant qu'ils roulent). */
   const [revealed, setRevealed] = useState(mg.phase === "result");
   useEffect(() => {
     if (mg.phase !== "result" || revealed) return;
-    const t = setTimeout(() => setRevealed(true), 1900);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setRevealed(true), 1900);
+    return () => clearTimeout(tm);
   }, [mg.phase]);
 
   if (mg.phase === "intro") {
     if (!isLauncher) return waiting;
     return (
       <>
-        <p className="muted mb">{launcher.name} défie :</p>
+        <p className="muted mb">{t("{name} défie :", { name: launcher.name })}</p>
         <div className="wrap">
           {others.map(({ p }) => (
             <button key={p.id} className="btn btn-blue btn-sm auto" disabled={busy} onClick={() => act({ type: "mgDicePick", oppId: p.id })}>{p.name}</button>
@@ -320,14 +322,14 @@ export function DiceGame({ room, mg, isLauncher, launcher, others, act, busy, wa
             name={opp.name} canThrow={rolling && iAmOpp && !mg.d2 && !busy} onThrow={throwAs} />
         )}
       </div>
-      {tieShow && <p className="b mb">Égalité ({mg.lastTie.d} – {mg.lastTie.d}) ! On relance… 🎲</p>}
-      {rolling && !isLauncher && !iAmOpp && <p className="muted">En attente des lancers…</p>}
-      {mg.phase === "result" && !revealed && <p className="muted">Les dés roulent… 🎲</p>}
+      {tieShow && <p className="b mb">{t("Égalité ({a} – {b}) ! On relance… 🎲", { a: mg.lastTie.d, b: mg.lastTie.d })}</p>}
+      {rolling && !isLauncher && !iAmOpp && <p className="muted">{t("En attente des lancers…")}</p>}
+      {mg.phase === "result" && !revealed && <p className="muted">{t("Les dés roulent… 🎲")}</p>}
       {mg.phase === "result" && revealed && (
         <>
-          <p className="b mb">{loser.name} a le plus bas ({Math.min(mg.d1, mg.d2)} contre {Math.max(mg.d1, mg.d2)}) → boit {diff} gorgée{diff > 1 ? "s" : ""} 🍻</p>
+          <p className="b mb">{tn(diff, "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgée 🍻", "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgées 🍻", { name: loser.name, lo: Math.min(mg.d1, mg.d2), hi: Math.max(mg.d1, mg.d2) })}</p>
           {isLauncher ? (
-            <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips: diff })}>Terminer le tour</button>
+            <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips: diff })}>{t("Terminer le tour")}</button></MgCta>
           ) : waiting}
         </>
       )}

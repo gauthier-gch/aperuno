@@ -3,6 +3,8 @@
    (transaction Firestore) et l'affichage. Aucune dépendance React.
    ========================================================================= */
 
+import { N_ } from "../i18n/msg.js";
+
 /* --------------------------- Le compte à rebours ------------------------- */
 export const NY_PREP = 1500;        // « prêt ? » avant le 10
 export const NY_COUNT = 10;         // 10, 9, … 1, 0
@@ -55,25 +57,25 @@ export const EGG_COLORS = ["#ff6f91", "#ffc75f", "#8be0a4", "#7ec8ff", "#c99bff"
    cailloux, miettes…) ; `spots` : emojis des 20 cachettes. Les positions sont
    calculées de façon déterministe (identiques sur tous les téléphones). */
 export const EGG_SCENES = [
-  { name: "Le jardin", floor: "grass", emoji: "🏡", sky: "#8fd3ff", ground: "#5cbf5c", horizon: 20, deco: ["☀️", "☁️", "🏡"],
+  { name: N_("Le jardin"), floor: "grass", emoji: "🏡", sky: "#8fd3ff", ground: "#5cbf5c", horizon: 20, deco: ["☀️", "☁️", "🏡"],
     spots: ["🌳", "🌷", "🌻", "🪴", "🌼", "🍄", "🪨", "🌿", "🚲", "🌹", "🌺", "🥕", "🌾", "🪵", "🦔", "🐌", "🌲", "🧺", "🪣", "🐿️"] },
-  { name: "Le salon", floor: "wood", emoji: "🛋️", sky: "#e9c9a8", ground: "#a86d43", horizon: 32, deco: ["🖼️", "🕰️", "🪟"],
+  { name: N_("Le salon"), floor: "wood", emoji: "🛋️", sky: "#e9c9a8", ground: "#a86d43", horizon: 32, deco: ["🖼️", "🕰️", "🪟"],
     spots: ["🛋️", "🪑", "📺", "🪴", "📚", "🧸", "🎮", "🧺", "🎸", "🛏️", "🗄️", "🪞", "📦", "🧦", "🥾", "🎁", "🪔", "🐈", "🧶", "💡"] },
-  { name: "La cuisine", floor: "tiles", emoji: "🍳", sky: "#fff1c9", ground: "#d9b38c", horizon: 30, deco: ["🪟", "🕰️", "🧲"],
+  { name: N_("La cuisine"), floor: "tiles", emoji: "🍳", sky: "#fff1c9", ground: "#d9b38c", horizon: 30, deco: ["🪟", "🕰️", "🧲"],
     spots: ["🍳", "🥘", "🫖", "🍞", "🧀", "🥖", "🍎", "🧁", "🍉", "🥫", "🧂", "🥨", "🍯", "🥛", "🍌", "🍍", "🥥", "🧃", "🍕", "🍷"] },
-  { name: "La plage", floor: "sand", emoji: "🏖️", sky: "#7fd6ff", ground: "#f2d39a", horizon: 24, deco: ["☀️", "⛵", "🌊"],
+  { name: N_("La plage"), floor: "sand", emoji: "🏖️", sky: "#7fd6ff", ground: "#f2d39a", horizon: 24, deco: ["☀️", "⛵", "🌊"],
     spots: ["🏖️", "⛱️", "🐚", "🦀", "🪣", "🏄", "🌴", "🦞", "🐙", "🩴", "🧴", "🍉", "🚤", "🐢", "🏐", "🥥", "🍦", "🦩", "🪨", "🐠"] },
-  { name: "La forêt", floor: "forest", emoji: "🌲", sky: "#a8d8c0", ground: "#3f7d3f", horizon: 20, deco: ["☁️", "🦉", "🌙"],
+  { name: N_("La forêt"), floor: "forest", emoji: "🌲", sky: "#a8d8c0", ground: "#3f7d3f", horizon: 20, deco: ["☁️", "🦉", "🌙"],
     spots: ["🌲", "🌳", "🍄", "🪵", "🦊", "🦌", "🐻", "🪨", "🌿", "🍂", "🐗", "🦔", "🐿️", "🌱", "🌰", "🍁", "🐸", "🦡", "🌾", "🍃"] },
-  { name: "La ferme", floor: "grass", emoji: "🐄", sky: "#9fd8ff", ground: "#9bc95b", horizon: 22, deco: ["☀️", "🌾", "🚜"],
+  { name: N_("La ferme"), floor: "grass", emoji: "🐄", sky: "#9fd8ff", ground: "#9bc95b", horizon: 22, deco: ["☀️", "🌾", "🚜"],
     spots: ["🐄", "🐖", "🐑", "🐓", "🐐", "🐎", "🦆", "🐇", "🚜", "🌾", "🪣", "🧺", "🛖", "🐕", "🐈", "🌽", "🌻", "🐥", "🪵", "🐀"] },
-  { name: "La chambre", floor: "rug", emoji: "🛏️", sky: "#d9c8ff", ground: "#8e7bc4", horizon: 34, deco: ["🪟", "🌙", "🖼️"],
+  { name: N_("La chambre"), floor: "rug", emoji: "🛏️", sky: "#d9c8ff", ground: "#8e7bc4", horizon: 34, deco: ["🪟", "🌙", "🖼️"],
     spots: ["🛏️", "🧸", "👟", "🎒", "👕", "🎧", "📚", "🪀", "🧦", "💻", "🪆", "🎲", "👗", "🕹️", "🧳", "🪞", "🦖", "🎈", "📦", "🪅"] },
-  { name: "Le grenier", floor: "wood", emoji: "📦", sky: "#b8957a", ground: "#7a5a43", horizon: 28, deco: ["🕸️", "🪟", "🕯️"],
+  { name: N_("Le grenier"), floor: "wood", emoji: "📦", sky: "#b8957a", ground: "#7a5a43", horizon: 28, deco: ["🕸️", "🪟", "🕯️"],
     spots: ["📦", "🧳", "🪑", "🕰️", "🗿", "🎻", "🪆", "🧸", "📻", "🪞", "🛢️", "🧺", "🪜", "🎩", "🗝️", "📜", "🖼️", "🕯️", "🐭", "🦇"] },
-  { name: "Le parc", floor: "grass", emoji: "🎡", sky: "#8fd3ff", ground: "#6cc46c", horizon: 24, deco: ["🎡", "☁️", "🎈"],
+  { name: N_("Le parc"), floor: "grass", emoji: "🎡", sky: "#8fd3ff", ground: "#6cc46c", horizon: 24, deco: ["🎡", "☁️", "🎈"],
     spots: ["🌳", "⛲", "⚽", "🎠", "🌷", "🪁", "🦆", "🐕", "🚲", "🛴", "🌸", "🍦", "🎈", "🪨", "🌲", "🧺", "🐦", "🌼", "🗑️", "🪑"] },
-  { name: "Le potager", floor: "soil", emoji: "🥕", sky: "#bfe6ff", ground: "#8a5c3c", horizon: 20, deco: ["☀️", "🐦", "🧑‍🌾"],
+  { name: N_("Le potager"), floor: "soil", emoji: "🥕", sky: "#bfe6ff", ground: "#8a5c3c", horizon: 20, deco: ["☀️", "🐦", "🧑‍🌾"],
     spots: ["🥕", "🥬", "🍅", "🥒", "🎃", "🌽", "🍆", "🥔", "🧅", "🧄", "🫑", "🥦", "🍓", "🪴", "🪣", "🐌", "🐛", "🌻", "🪵", "🐇"] },
 ];
 
@@ -160,10 +162,10 @@ export const TRAIN_FORKS = 3;
 export const TRAIN_SIPS = 3;
 export const TRAIN_GIVE = 5;
 export const TRAIN_MONSTERS = [
-  { ic: "🐺", name: "le loup-garou" }, { ic: "🧛", name: "le vampire" }, { ic: "🧙", name: "la sorcière" },
+  { ic: "🐺", name: N_("le loup-garou") }, { ic: "🧛", name: N_("le vampire") }, { ic: "🧙", name: N_("la sorcière") },
 ];
 export const TRAIN_WALLS = [
-  { ic: "🐍", name: "le serpent" }, { ic: "🧟", name: "le zombie" }, { ic: "👻", name: "le fantôme" },
+  { ic: "🐍", name: N_("le serpent") }, { ic: "🧟", name: N_("le zombie") }, { ic: "👻", name: N_("le fantôme") },
 ];
 const TRAIN_CYCLE = TRAIN_RIDE + TRAIN_CHOOSE + TRAIN_REVEAL;
 
@@ -225,24 +227,25 @@ export function santaDraw(ids, shuffle) {
    `info` : explication affichée derrière un petit (i). */
 export const ADVENT_CELLS = 24;
 export const ADVENT_CHALLENGES = [
-  { id: "drink2", n: 2, ic: "🍺", chill: "Bois 2 gorgées", drink: { sips: 2 } },
-  { id: "give2", n: 2, ic: "🫵", chill: "Distribue 2 gorgées" },
-  { id: "drink5", n: 3, ic: "🍻", chill: "Bois 5 gorgées", drink: { sips: 5 } },
-  { id: "give5", n: 3, ic: "🎯", chill: "Distribue 5 gorgées" },
-  { id: "serve", n: 3, ic: "🍷", chill: "Offre / sers un verre au joueur de ton choix" },
-  { id: "story", n: 1, ic: "📸", chill: "Fais une story et identifie @aperuno.app" },
-  { id: "drink3sec", n: 3, ic: "🥃", chill: "Bois 3 gorgées", harr: "Finis ton verre !",
+  { id: "drink2", n: 2, ic: "🍺", chill: N_("Bois 2 gorgées"), drink: { sips: 2 } },
+  { id: "give2", n: 2, ic: "🫵", chill: N_("Distribue 2 gorgées") },
+  { id: "drink5", n: 3, ic: "🍻", chill: N_("Bois 5 gorgées"), drink: { sips: 5 } },
+  { id: "give5", n: 3, ic: "🎯", chill: N_("Distribue 5 gorgées") },
+  { id: "serve", n: 3, ic: "🍷", chill: N_("Offre / sers un verre au joueur de ton choix") },
+  { id: "story", n: 1, ic: "📸", chill: N_("Fais une story et identifie @aperuno.app") },
+  { id: "drink3sec", n: 3, ic: "🥃", chill: N_("Bois 3 gorgées"), harr: N_("Finis ton verre !"),
     drink: { sips: 3 }, drinkHarr: { secs: 1 } },
-  { id: "give3sec", n: 3, ic: "😈", chill: "Distribue 3 gorgées", harr: "Distribue un sec" },
-  { id: "chifoumi", n: 2, ic: "✊", chill: "Défie un joueur au chi-fou-mi : le perdant boit 3 gorgées" },
-  { id: "selfie", n: 1, ic: "🤳", chill: "Photo de groupe : selfie souvenir !" },
-  { id: "quiestle", n: 1, ic: "🤔", chill: "Lance un « Qui est le plus… »",
-    info: "Exemple : « Qui est le plus drôle ? ». Après un décompte (3, 2, 1…), chacun désigne un joueur du doigt." },
+  { id: "give3sec", n: 3, ic: "😈", chill: N_("Distribue 3 gorgées"), harr: N_("Distribue un sec") },
+  { id: "chifoumi", n: 2, ic: "✊", chill: N_("Défie un joueur au chi-fou-mi : le perdant boit 3 gorgées") },
+  { id: "selfie", n: 1, ic: "🤳", chill: N_("Photo de groupe : selfie souvenir !") },
+  { id: "quiestle", n: 1, ic: "🤔", chill: N_("Lance un « Qui est le plus… »"),
+    info: N_("Exemple : « Qui est le plus drôle ? ». Après un décompte (3, 2, 1…), chacun désigne un joueur du doigt.") },
 ];
 export function adventChallenge(id) { return ADVENT_CHALLENGES.find((c) => c.id === id); }
-/* Texte d'un défi selon le mode de jeu. */
+/* Texte d'un défi selon le mode de jeu : MESSAGE traduisible → afficher avec tr().
+   (`info` reste une clé N_ : afficher avec t(c.info).) */
 export function adventText(c, mode) {
-  return (mode === "chill" ? c.chill : c.harr || c.chill);
+  return { t: mode === "chill" ? c.chill : c.harr || c.chill };
 }
 export function adventDrink(c, mode) {
   return (mode === "chill" ? c.drink : c.drinkHarr || c.drink) || null;

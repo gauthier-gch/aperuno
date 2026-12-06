@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { ROULETTE } from "../game/constants.js";
-import { DesignateLoser } from "../components/common.jsx";
+import { DesignateLoser, MgCta } from "../components/common.jsx";
+import { t, msg, N_ } from "../i18n.js";
 
 const N = ROULETTE.length;
 const SEG = 360 / N;
-const SHORT = ["8 gorgées", "Offre un shot", "+ alcool (toi)", "Cul-sec 🥃", "5 gorgées", "Distrib. 5", "+ alcool (choix)", "Un sec 🥃"];
+// Libellés courts écrits sur la roue (clés FR, traduites au rendu).
+const SHORT = [N_("8 gorgées"), N_("Offre un shot"), N_("+ alcool (toi)"), N_("Cul-sec 🥃"), N_("5 gorgées"), N_("Distrib. 5"), N_("+ alcool (choix)"), N_("Un sec 🥃")];
 
 function polar(angleDeg, r) {
   const a = (angleDeg * Math.PI) / 180;
@@ -25,8 +27,8 @@ export function RouletteGame({ room, mg, isLauncher, launcher, act, busy, waitin
     const center = mg.segment * SEG + SEG / 2;
     setRot(360 * 5 * mg.spinId + (360 - center));
     setRevealed(false);
-    const t = setTimeout(() => setRevealed(true), 4300);
-    return () => clearTimeout(t);
+    const tm = setTimeout(() => setRevealed(true), 4300);
+    return () => clearTimeout(tm);
   }, [mg.spinId, mg.segment]);
 
   const seg = mg.segment != null ? ROULETTE[mg.segment] : null;
@@ -41,7 +43,7 @@ export function RouletteGame({ room, mg, isLauncher, launcher, act, busy, waitin
             const [tx, ty] = polar(i * SEG + SEG / 2, 30);
             return <text key={"t" + i} x={tx} y={ty} fontSize="3.4" fill="#1a1430" fontWeight="700"
               textAnchor="middle" dominantBaseline="middle"
-              transform={`rotate(${i * SEG + SEG / 2} ${tx} ${ty})`}>{SHORT[i]}</text>;
+              transform={`rotate(${i * SEG + SEG / 2} ${tx} ${ty})`}>{t(SHORT[i])}</text>;
           })}
         </svg>
         <div className="wheel-cap" />
@@ -49,27 +51,29 @@ export function RouletteGame({ room, mg, isLauncher, launcher, act, busy, waitin
 
       {mg.phase !== "result" && (
         isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgRouletteSpin" })}>Lancer la roue 🎡</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgRouletteSpin" })}>{t("Lancer la roue 🎡")}</button></MgCta>
           : waiting
       )}
 
-      {mg.phase === "result" && !revealed && <p className="b">La roue tourne… 🎡</p>}
+      {mg.phase === "result" && !revealed && <p className="b">{t("La roue tourne… 🎡")}</p>}
 
       {mg.phase === "result" && revealed && (
         <>
           {isLauncher
-            ? <p className="b mb">🎯 {seg.label}</p>
-            : <p className="b mb">🎯 {launcher.name} {seg.needsTarget ? seg.them : seg.self}</p>}
-          {isLauncher && seg.detail && <p className="muted mb">{seg.detail}</p>}
+            ? <p className="b mb">🎯 {t(seg.label)}</p>
+            : <p className="b mb">{t("🎯 {name} {action}", { name: launcher.name, action: { t: seg.needsTarget ? seg.them : seg.self } })}</p>}
+          {isLauncher && seg.detail && <p className="muted mb">{t(seg.detail)}</p>}
           {!isLauncher ? waiting : seg.needsTarget ? (
-            <DesignateLoser players={room.players} label="Pour qui ?"
+            <DesignateLoser players={room.players} label={t("Pour qui ?")}
               onPick={(id) => {
                 const target = room.players.find((p) => p.id === id);
-                act({ type: "mgFinish", targetId: id, text: seg.offer ? `🎡 ${launcher.name} ${seg.offer} ${target.name} 🥃` : `🎡 ${target.name} ${seg.give}` });
+                act({ type: "mgFinish", targetId: id, text: seg.offer
+                  ? msg("🎡 {name} {action} {target} 🥃", { name: launcher.name, action: { t: seg.offer }, target: target.name })
+                  : msg("🎡 {name} {action}", { name: target.name, action: { t: seg.give } }) });
               }} />
           ) : (
-            <button className="btn btn-primary" disabled={busy}
-              onClick={() => act({ type: "mgFinish", text: `🎡 ${launcher.name} ${seg.self}` })}>Terminer le tour</button>
+            <MgCta><button className="btn btn-primary" disabled={busy}
+              onClick={() => act({ type: "mgFinish", text: msg("🎡 {name} {action}", { name: launcher.name, action: { t: seg.self } }) })}>{t("Terminer le tour")}</button></MgCta>
           )}
         </>
       )}

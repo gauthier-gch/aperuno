@@ -27,7 +27,7 @@ partie. Trois ambiances :
 - **Harr** — la version qui pique (mini-jeux plus intenses : roulette, patate
   chaude…).
 - **Premium** — l'hôte **compose lui-même le paquet** : réglettes pour le
-  nombre de Diables / Jokers / +2 / +4 (de 0 à 5× la quantité classique), une
+  nombre de Jokers / +2 / +4 (de 0 à 5× la quantité classique), une
   réglette par mini-jeu (0 à 10) et le nombre de gorgées infligées au perdant
   d'un mini-jeu. Par défaut, chaque réglette est calée sur le mode Harr. Les
   cartes gorgée/shot et Échange restent aux valeurs Harr.
@@ -43,14 +43,16 @@ Jusqu'à **15 joueurs** par salon.
 - À **chaque tour** : tu **pioches** d'abord une carte (obligatoire) — ou tu
   **récupères** la carte du dessus de la **défausse** —, puis tu **joues** une
   carte ou tu en **défausses** une de ton choix.
+- Une **carte gorgée se distribue** : tu choisis le joueur qui boit. Il peut
+  la **refuser** avec un **Joker** ou la **renvoyer** (+2 / +4) avec une
+  **Relance**. (Les anciens Diables ont été retirés du jeu.)
 - **Récupérer dans la défausse** : toutes les cartes, sauf les **mini-jeux** et
   les **échanges de main**, et chaque carte **une seule fois** par partie
   (sinon : « La carte a déjà été récupérée dans la partie »). Une carte non
   récupérable est affichée **grisée**.
-- Comme on pioche *puis* on joue, le seul moyen de **réduire sa main** est de
-  poser plusieurs cartes d'un coup :
+- Comme on pioche *puis* on joue, pour **réduire sa main** il faut poser
+  plusieurs cartes d'un coup ou jouer en réaction :
   - **cartes identiques empilées** (2 × « 2 gorgées » = 4 gorgées),
-  - **Action + Diable** (un autre joueur boit),
   - **Échange de main**,
   - ou se débarrasser d'un **Joker / Relance** joué en réaction.
 - Le **perdant d'un mini-jeu boit** (et ne pioche plus).
@@ -70,7 +72,7 @@ table :
   peux sauter son tour ou le **retirer définitivement** du salon (ses cartes
   retournent dans la pioche). Il ne compte alors plus dans les gorgées ni les
   mini-jeux.
-- **Gorgées prises** — si tu envoies une gorgée (Diable) à quelqu'un d'absent,
+- **Gorgées prises** — si tu envoies une gorgée à quelqu'un d'absent,
   tu peux **valider toi-même** « gorgées prises » s'il n'a pas répondu au bout
   de 10 s (le temps de jouer son joker ou sa relance).
 - **Débloquer un mini-jeu** — n'importe quel mini-jeu peut être **terminé**
@@ -138,6 +140,29 @@ dans les règles, ni dans la composition Premium).
 > 🧪 **Mode test** : passer `SEASONAL_TEST_ALL` à `true` dans
 > `src/game/seasons.js` active **tous** les mini-jeux éphémères en même
 > temps (désactivé en production).
+
+## 🌍 Langues (FR / EN / ES)
+
+Chaque téléphone choisit sa langue avec le **drapeau** à côté du profil
+(français par défaut, mémorisé sur le téléphone). Un même salon peut mélanger
+les langues : rien de traduit n'est écrit dans Firestore.
+
+- Le **texte français est la clé** : `t("Terminer le tour")`,
+  `t("Au tour de {name}", { name })`, `tn(n, "{n} gorgée", "{n} gorgées")`.
+- Données (règles, questions, mots…) : marquées `N_("…")` à leur définition,
+  affichées avec `t(valeur)`.
+- Annonces partagées du moteur : messages `msg(modèle, params)` stockés tels
+  quels, traduits par chaque téléphone (`tr(...)`) ; erreurs : `err(...)`.
+- Traductions : `src/i18n/parts/*.en.json` / `*.es.json`, fusionnées dans
+  `src/i18n/en.js` / `es.js` (chargés seulement si la langue est choisie) :
+
+```bash
+node scripts/i18n-merge.mjs   # fusionne les parts
+node scripts/i18n-check.mjs   # clés manquantes / {paramètres} incohérents
+```
+
+- Les textes juridiques (CGU, confidentialité, mentions légales) et les pages
+  SEO restent en français.
 
 ## 🗂️ Structure du repo
 

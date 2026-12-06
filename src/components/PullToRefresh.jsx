@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { isInstalledApp } from "../util.js";
+import { t } from "../i18n.js";
 
 /* Tirer vers le bas (en haut de la page) pour recharger, comme dans un
    navigateur. Utile surtout pour l'appli installée sur l'écran d'accueil, qui
@@ -34,8 +35,8 @@ export function PullToRefresh() {
     const set = (v) => { pullRef.current = v; setPull(v); };
     const onStart = (e) => {
       if (e.touches.length !== 1) { start.current = null; return; }
-      const t = e.target;
-      if ((t.closest && t.closest(NO_PULL)) || !atTop(t)) { start.current = null; return; }
+      const tg = e.target;
+      if ((tg.closest && tg.closest(NO_PULL)) || !atTop(tg)) { start.current = null; return; }
       start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, active: false };
     };
     const onMove = (e) => {
@@ -78,7 +79,7 @@ export function PullToRefresh() {
     <div className="ptr" style={{ transform: `translate(-50%, ${reloading ? THRESHOLD * 0.6 : pull * 0.6}px)` }}>
       <span className={"ptr-ic" + (reloading ? " spin" : "")}
         style={reloading ? undefined : { transform: `rotate(${pull * 3}deg)` }}>🔄</span>
-      <span className="ptr-lbl">{reloading ? "Rechargement…" : ready ? "Relâche pour recharger" : "Tire pour recharger"}</span>
+      <span className="ptr-lbl">{reloading ? t("Rechargement…") : ready ? t("Relâche pour recharger") : t("Tire pour recharger")}</span>
     </div>
   );
 }

@@ -10,6 +10,8 @@ import {
 } from "../game/constants.js";
 import { buildDeck } from "../game/deck.js";
 import { SEASONS } from "../game/seasons.js";
+import { t, tr, errText } from "../i18n.js";
+import { gameName } from "../i18n/labels.js";
 
 /* Une réglette (slider) du mode premium. */
 function Scale({ label, ic, value, min = 0, max, onChange, hint }) {
@@ -31,13 +33,13 @@ function PremiumReco({ cfg }) {
   const total = buildDeck("premium", cfg).length;
   return (
     <div className="reco-box">
-      <p className="reco-title">💡 Notre reco sur ta composition <span className="dim">({total} cartes)</span></p>
+      <p className="reco-title">{t("💡 Notre reco sur ta composition")} <span className="dim">{t("({n} cartes)", { n: total })}</span></p>
       {recos.length ? (
         <ul className="reco-list">
-          {recos.map((r, i) => <li key={i}>{r}</li>)}
+          {recos.map((r, i) => <li key={i}>{tr(r)}</li>)}
         </ul>
       ) : (
-        <p className="muted">👌 Composition bien équilibrée — bonne partie !</p>
+        <p className="muted">{t("👌 Composition bien équilibrée — bonne partie !")}</p>
       )}
     </div>
   );
@@ -49,20 +51,20 @@ function PremiumConfig({ cfg, setCfg }) {
   const total = buildDeck("premium", cfg).length;
   return (
     <div className="panel premium-panel">
-      <p className="muted mb-sm">Compose ton paquet 💎 <span className="dim">(défaut = mode Harr)</span></p>
+      <p className="muted mb-sm">{t("Compose ton paquet 💎")} <span className="dim">{t("(défaut = mode Harr)")}</span></p>
       {PREMIUM_CARD_SCALES.map((c) => (
-        <Scale key={c.key} ic={c.ic} label={c.label} value={cfg[c.key]}
+        <Scale key={c.key} ic={c.ic} label={t(c.label)} value={cfg[c.key]}
           max={c.classic * PREMIUM_MAX_MULT}
           onChange={(v) => setCfg({ ...cfg, [c.key]: v })} />
       ))}
-      <Scale ic="🥃" label="Gorgées perdant mini-jeu" min={1} max={PREMIUM_SIPS_MAX}
+      <Scale ic="🥃" label={t("Gorgées perdant mini-jeu")} min={1} max={PREMIUM_SIPS_MAX}
         value={cfg.mgSips} onChange={(v) => setCfg({ ...cfg, mgSips: v })} />
-      <p className="muted mt mb-sm">Mini-jeux <span className="dim">(0 à {PREMIUM_GAME_MAX} · 🔥 = jeux Harr)</span></p>
+      <p className="muted mt mb-sm">{t("Mini-jeux")} <span className="dim">{t("(0 à {max} · 🔥 = jeux Harr)", { max: PREMIUM_GAME_MAX })}</span></p>
       {availableGames().map((g) => (
-        <Scale key={g.id} label={g.name + (g.harrOnly ? " 🔥" : "") + (g.seasonal && SEASONS[g.seasonal] ? " " + SEASONS[g.seasonal].emoji : "")} value={cfg.games[g.id]}
+        <Scale key={g.id} label={gameName(g) + (g.harrOnly ? " 🔥" : "") + (g.seasonal && SEASONS[g.seasonal] ? " " + SEASONS[g.seasonal].emoji : "")} value={cfg.games[g.id]}
           max={PREMIUM_GAME_MAX} onChange={(v) => setGame(g.id, v)} />
       ))}
-      <p className="muted center mt">Paquet : <b>{total}</b> cartes</p>
+      <p className="muted center mt">{t("Paquet :")} <b>{total}</b> {t("cartes")}</p>
     </div>
   );
 }
@@ -99,13 +101,13 @@ function PhotoName({ id, flash, onProfile, onPrivacy }) {
         <div style={{ flex: "0 0 auto" }}>
           <PhotoPicker photo={photo} name={name} onChange={setPhoto} />
         </div>
-        <input className="input" placeholder="Ton prénom" value={name} maxLength={14}
+        <input className="input" placeholder={t("Ton prénom")} value={name} maxLength={14}
           onChange={(e) => setName(e.target.value)} />
       </div>
       <p className="muted dim" style={{ marginTop: 6 }}>
         {guest
-          ? "📷 Photo facultative — ton prénom suffit. En l'ajoutant, tu acceptes qu'elle soit visible par les joueurs de ton salon et stockée temporairement (supprimée sous ~12 h). Elle n'est jamais conservée sur ton profil invité."
-          : "✏️ Prénom et photo modifiables pour cette partie seulement — ton profil par défaut se change dans « Mon profil »."}
+          ? t("📷 Photo facultative — ton prénom suffit. En l'ajoutant, tu acceptes qu'elle soit visible par les joueurs de ton salon et stockée temporairement (supprimée sous ~12 h). Elle n'est jamais conservée sur ton profil invité.")
+          : t("✏️ Prénom et photo modifiables pour cette partie seulement — ton profil par défaut se change dans « Mon profil ».")}
       </p>
     </>
   );
@@ -125,7 +127,7 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
     setMode(m);
   }
   function review() {
-    if (!name.trim()) return flash("Indique ton prénom 🙂");
+    if (!name.trim()) return flash(t("Indique ton prénom 🙂"));
     setConfirm(true);
   }
   async function go() {
@@ -135,32 +137,32 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
       const code = await createRoom(mode, { id: MYID, name: name.trim(), photo },
         mode === "premium" ? premium : undefined);
       onDone(code);
-    } catch (e) { flash(e.message); setBusy(false); }
+    } catch (e) { flash(errText(e)); setBusy(false); }
   }
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Créer une partie</h2>
-      <p className="muted mt mb">Mode</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Créer une partie")}</h2>
+      <p className="muted mt mb">{t("Mode")}</p>
       <div className="seg">
         <button className={"chill " + (mode === "chill" ? "on" : "")} onClick={() => selectMode("chill")}>😎 Chill</button>
         <button className={"harr " + (mode === "harr" ? "on" : "")} onClick={() => selectMode("harr")}>🔥 Harr</button>
         <button className={"premium " + (mode === "premium" ? "on" : "")} onClick={() => selectMode("premium")}>💎 Premium</button>
       </div>
       {mode === "premium" && <PremiumConfig cfg={premium} setCfg={setPremium} />}
-      <p className="muted mt mb">Ton profil</p>
+      <p className="muted mt mb">{t("Ton profil")}</p>
       <PhotoName id={id} flash={flash} onProfile={onProfile} onPrivacy={onPrivacy} />
       <button className="btn btn-primary" style={{ marginTop: 22 }} disabled={busy} onClick={review}>
-        {busy ? "Création…" : "Créer le salon 🎴"}
+        {busy ? t("Création…") : t("Créer le salon 🎴")}
       </button>
-      <p className="muted dim center" style={{ marginTop: 10 }}>🔞 En continuant, tu confirmes avoir 18 ans et acceptes les CGU et la politique de confidentialité (accessibles sur l'accueil).</p>
+      <p className="muted dim center" style={{ marginTop: 10 }}>{t("🔞 En continuant, tu confirmes avoir 18 ans et acceptes les CGU et la politique de confidentialité (accessibles sur l'accueil).")}</p>
       {/* 1re modale : présentation du mode Premium à l'entrée dans l'onglet. */}
       {premiumIntro && (
         <Overlay>
-          <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO.premium.emoji} Mode {MODE_INFO.premium.name}</h3>
-          <p className="muted">{MODE_INFO.premium.blurb}</p>
-          <p className="muted"><b className="w">⚠️ Attention :</b> il est vivement recommandé d'avoir masterisé le jeu avant de l'utiliser.</p>
-          <button className="btn btn-primary" style={{ marginTop: 20, width: "100%" }} onClick={() => setPremiumIntro(false)}>J'ai compris 💎</button>
+          <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO.premium.emoji} {t("Mode {name}", { name: MODE_INFO.premium.name })}</h3>
+          <p className="muted">{t(MODE_INFO.premium.blurb)}</p>
+          <p className="muted"><b className="w">{t("⚠️ Attention :")}</b> {t("il est vivement recommandé d'avoir masterisé le jeu avant de l'utiliser.")}</p>
+          <button className="btn btn-primary" style={{ marginTop: 20, width: "100%" }} onClick={() => setPremiumIntro(false)}>{t("J'ai compris 💎")}</button>
         </Overlay>
       )}
       {/* 2de modale : au clic sur « Créer le salon », reco sur les volumes choisis (premium) ou rappel du mode. */}
@@ -168,18 +170,18 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
         <Overlay>
           {mode === "premium" ? (
             <>
-              <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO.premium.emoji} Ta composition</h3>
+              <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO.premium.emoji} {t("Ta composition")}</h3>
               <PremiumReco cfg={premium} />
             </>
           ) : (
             <>
-              <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO[mode].emoji} Mode {MODE_INFO[mode].name}</h3>
-              <p className="muted">{MODE_INFO[mode].blurb}</p>
+              <h3 className="apr-serif" style={{ marginTop: 0, fontSize: 24 }}>{MODE_INFO[mode].emoji} {t("Mode {name}", { name: MODE_INFO[mode].name })}</h3>
+              <p className="muted">{t(MODE_INFO[mode].blurb)}</p>
             </>
           )}
           <div className="row" style={{ marginTop: 20 }}>
-            <button className="btn btn-ghost" style={{ flex: 1 }} disabled={busy} onClick={() => setConfirm(false)}>← Retour</button>
-            <button className="btn btn-primary" style={{ flex: 1 }} disabled={busy} onClick={go}>{busy ? "Création…" : "Continuer"}</button>
+            <button className="btn btn-ghost" style={{ flex: 1 }} disabled={busy} onClick={() => setConfirm(false)}>{t("← Retour")}</button>
+            <button className="btn btn-primary" style={{ flex: 1 }} disabled={busy} onClick={go}>{busy ? t("Création…") : t("Continuer")}</button>
           </div>
         </Overlay>
       )}
@@ -193,29 +195,29 @@ export function JoinForm({ back, onDone, flash, onProfile, onPrivacy }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   async function go() {
-    if (!name.trim()) return flash("Indique ton prénom 🙂");
-    if (code.trim().length !== 4) return flash("Le code fait 4 lettres");
+    if (!name.trim()) return flash(t("Indique ton prénom 🙂"));
+    if (code.trim().length !== 4) return flash(t("Le code fait 4 lettres"));
     setBusy(true);
     rememberName(name.trim());
     const C = code.trim().toUpperCase();
     try {
       await joinRoom(C, { id: MYID, name: name.trim(), photo });
       onDone(C);
-    } catch (e) { flash(e.message); setBusy(false); }
+    } catch (e) { flash(errText(e)); setBusy(false); }
   }
   return (
     <div className="fade">
-      <button className="btn btn-ghost btn-sm back" onClick={back}>← Retour</button>
-      <h2 className="h-title">Rejoindre une partie</h2>
-      <p className="muted mt mb">Code du salon</p>
+      <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
+      <h2 className="h-title">{t("Rejoindre une partie")}</h2>
+      <p className="muted mt mb">{t("Code du salon")}</p>
       <input className="input code-input" placeholder="ABCD" value={code} maxLength={4}
         onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))} />
-      <p className="muted mt mb">Ton profil</p>
+      <p className="muted mt mb">{t("Ton profil")}</p>
       <PhotoName id={id} flash={flash} onProfile={onProfile} onPrivacy={onPrivacy} />
       <button className="btn btn-blue" style={{ marginTop: 22 }} disabled={busy} onClick={go}>
-        {busy ? "Connexion…" : "Rejoindre 🔗"}
+        {busy ? t("Connexion…") : t("Rejoindre 🔗")}
       </button>
-      <p className="muted dim center" style={{ marginTop: 10 }}>🔞 En continuant, tu confirmes avoir 18 ans et acceptes les CGU et la politique de confidentialité (accessibles sur l'accueil).</p>
+      <p className="muted dim center" style={{ marginTop: 10 }}>{t("🔞 En continuant, tu confirmes avoir 18 ans et acceptes les CGU et la politique de confidentialité (accessibles sur l'accueil).")}</p>
     </div>
   );
 }

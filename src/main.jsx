@@ -5,6 +5,7 @@ import { ErrorBoundary } from "./ErrorBoundary.jsx";
 import { PullToRefresh } from "./components/PullToRefresh.jsx";
 import { Splash } from "./components/Splash.jsx";
 import "./styles.css";
+import { initLang } from "./i18n.js";
 
 /* À chaque mise à jour majeure (changement de règles / format d'état), on
    purge le code de salon mémorisé : les anciennes parties en cours ne sont plus
@@ -26,6 +27,9 @@ try {
   if (f && f.parentElement) splashStart = Math.min(85, (100 * f.getBoundingClientRect().width) / f.parentElement.getBoundingClientRect().width) || 0;
 } catch (e) { /* ignore */ }
 
-createRoot(document.getElementById("root")).render(
-  <ErrorBoundary><App /><PullToRefresh /><Splash start={splashStart} /></ErrorBoundary>
-);
+/* Langue mémorisée (EN / ES) : dictionnaire chargé avant le premier rendu. */
+initLang().finally(() => {
+  createRoot(document.getElementById("root")).render(
+    <ErrorBoundary><App /><PullToRefresh /><Splash start={splashStart} /></ErrorBoundary>
+  );
+});

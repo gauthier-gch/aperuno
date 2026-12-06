@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
+import { t, msg } from "../i18n.js";
 
 const CHEST_COUNT = 20;
 
@@ -92,8 +94,8 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🏴‍☠️💣</div>
-        <p className="muted">La Piraterie sur le téléphone de <b className="w">{launcher.name}</b>.</p>
-        <p className="muted">Passez-vous l'appareil à tour de rôle. Celui qui déterre la bombe finit son verre 🥃 !</p>
+        <p className="muted">{t("La Piraterie sur le téléphone de {name}.").split("{name}").map((part, i) => (i ? [<b key={i} className="w">{launcher.name}</b>, part] : part))}</p>
+        <p className="muted">{t("Passez-vous l'appareil à tour de rôle. Celui qui déterre la bombe finit son verre 🥃 !")}</p>
       </div>
     );
   }
@@ -133,10 +135,10 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🏴‍☠️💰</div>
-        <p className="b" style={{ color: "var(--gold)", fontSize: 18 }}>🔊 Monte le son + désactive le mode silencieux !</p>
-        <p className="muted dim" style={{ fontSize: 13, marginTop: -2 }}>L'explosion doit s'entendre. Sur iPhone, le switch « silencieux » peut bloquer le son.</p>
-        <p className="muted mt">20 coffres, une seule bombe 💣. Chacun son tour, ouvre autant de coffres que tu oses puis passe le téléphone.</p>
-        <button className="btn btn-primary mt" disabled={busy} onClick={startGame}>Lancer La Piraterie 🏴‍☠️</button>
+        <p className="b" style={{ color: "var(--gold)", fontSize: 18 }}>{t("🔊 Monte le son + désactive le mode silencieux !")}</p>
+        <p className="muted dim" style={{ fontSize: 13, marginTop: -2 }}>{t("L'explosion doit s'entendre. Sur iPhone, le switch « silencieux » peut bloquer le son.")}</p>
+        <p className="muted mt">{t("20 coffres, une seule bombe 💣. Chacun son tour, ouvre autant de coffres que tu oses puis passe le téléphone.")}</p>
+        <button className="btn btn-primary mt" disabled={busy} onClick={startGame}>{t("Lancer La Piraterie 🏴‍☠️")}</button>
       </div>
     );
   }
@@ -145,14 +147,14 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col pop">
         <div style={{ fontSize: 64 }}>💥💣</div>
-        <p className="b" style={{ fontSize: 22 }}>BOUM ! Tu tiens le téléphone → cul sec 🥃</p>
-        <p className="muted mb">Celui qui a déterré la bombe finit son verre !</p>
-        <button
+        <p className="b" style={{ fontSize: 22 }}>{t("BOUM ! Tu tiens le téléphone → cul sec 🥃")}</p>
+        <p className="muted mb">{t("Celui qui a déterré la bombe finit son verre !")}</p>
+        <MgCta><button
           className="btn btn-primary"
           disabled={busy}
-          onClick={() => act({ type: "mgFinish", text: "La Piraterie : celui qui a déterré la bombe finit son verre cul sec 🥃" })}>
-          Terminer le tour
-        </button>
+          onClick={() => act({ type: "mgFinish", text: msg("La Piraterie : celui qui a déterré la bombe finit son verre cul sec 🥃") })}>
+          {t("Terminer le tour")}
+        </button></MgCta>
       </div>
     );
   }
@@ -162,8 +164,8 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
     <div className="center-col">
       <p className="muted">
         {handoff
-          ? <b className="w">👉 Passe le téléphone au joueur suivant !</b>
-          : "Touche un coffre pour l'ouvrir… puis passe le téléphone quand tu veux."}
+          ? <b className="w">{t("👉 Passe le téléphone au joueur suivant !")}</b>
+          : t("Touche un coffre pour l'ouvrir… puis passe le téléphone quand tu veux.")}
       </p>
       <div className="pirate-grid">
         {Array.from({ length: CHEST_COUNT }).map((_, i) => {
@@ -174,14 +176,14 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
               className={"chest" + (isOpen ? " open empty" : "")}
               disabled={isOpen}
               onClick={() => openChest(i)}
-              aria-label={isOpen ? "Coffre ouvert (vide)" : "Coffre fermé"}>
+              aria-label={isOpen ? t("Coffre ouvert (vide)") : t("Coffre fermé")}>
               <span className="chest-face">{isOpen ? "💨" : "🧰"}</span>
             </button>
           );
         })}
       </div>
       <button className="btn btn-blue mt" disabled={busy || turnOpened === 0} onClick={passPhone}>
-        Passer le téléphone 👉
+        {t("Passer le téléphone 👉")}
       </button>
     </div>
   );

@@ -1,4 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
+
+/* Mise en gras de valeurs dans une phrase traduite (l'ordre des mots dépend
+   de la langue) : on traduit avec des marqueurs, puis on remplace chaque
+   marqueur par <b className="w">valeur</b>.
+     withBold(t("Choisis {x} la personne…", { x: B("x") }), { x: t("en secret") }) */
+export const B = (k) => `\u0001${k}\u0002`;
+export function withBold(text, vals) {
+  return String(text).split(/\u0001(\w+)\u0002/).map((part, i) =>
+    i % 2 ? createElement("b", { className: "w", key: i }, vals[part]) : part);
+}
 
 /* Horloge locale qui force un rendu toutes les `ms` (tant que `on`). */
 export function useClock(ms = 100, on = true) {

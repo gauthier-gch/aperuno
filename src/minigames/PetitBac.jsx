@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MYID } from "../me.js";
+import { t } from "../i18n.js";
 import { PETITBAC_CATS } from "../game/constants.js";
-import { DesignateLoser } from "../components/common.jsx";
+import { DesignateLoser, MgCta } from "../components/common.jsx";
 
 export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waiting }) {
   const [answers, setAnswers] = useState({});
@@ -32,10 +33,10 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
         <div className="apr-logo"><span className="a" style={{ fontSize: 54 }}>{mg.letter}</span></div>
         {isLauncher ? (
           <>
-            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act({ type: "mgPbReroll" })}>🔁 Changer la lettre</button>
-            <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgPbStart" })}>Démarrer le petit bac ⏱️</button>
+            <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act({ type: "mgPbReroll" })}>{t("🔁 Changer la lettre")}</button>
+            <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgPbStart" })}>{t("Démarrer le petit bac ⏱️")}</button>
           </>
-        ) : <p className="muted">En attente que {launcher.name} démarre…</p>}
+        ) : <p className="muted">{t("En attente que {name} démarre…", { name: launcher.name })}</p>}
       </div>
     );
   }
@@ -47,22 +48,22 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
       return (
         <div className="center-col">
           <div className="apr-logo"><span className="a" style={{ fontSize: 54 }}>{mg.letter}</span></div>
-          <p className="muted mt">Temps écoulé !</p>
+          <p className="muted mt">{t("Temps écoulé !")}</p>
           {isLauncher
-            ? <button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgReveal" })}>Voir les réponses</button>
+            ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgReveal" })}>{t("Voir les réponses")}</button></MgCta>
             : waiting}
         </div>
       );
     }
     return (
       <div className="pop">
-        <p className="muted mb">Lettre : <b className="w">{mg.letter}</b>. Réponses :</p>
+        <p className="muted mb">{t("Lettre :")} <b className="w">{mg.letter}</b>. {t("Réponses :")}</p>
         <div className="pb-scroll">
           <table className="pb-grid">
             <thead>
               <tr>
-                <th>Joueur</th>
-                {PETITBAC_CATS.map((c) => <th key={c}>{c}</th>)}
+                <th>{t("Joueur")}</th>
+                {PETITBAC_CATS.map((c) => <th key={c}>{t(c)}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -77,10 +78,10 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
             </tbody>
           </table>
         </div>
-        <p className="dim mb">* n'a pas validé (réponses en cours)</p>
+        <p className="dim mb">{t("* n'a pas validé (réponses en cours)")}</p>
         {isLauncher
-          ? <DesignateLoser players={room.players} onPick={(id) => act({ type: "mgFinish", loserId: id })} label="Qui a perdu ? (il/elle boit)" />
-          : <p className="muted center mt">En attente de {launcher.name}…</p>}
+          ? <DesignateLoser players={room.players} onPick={(id) => act({ type: "mgFinish", loserId: id })} label={t("Qui a perdu ? (il/elle boit)")} />
+          : <p className="muted center mt">{t("En attente de {name}…", { name: launcher.name })}</p>}
       </div>
     );
   }
@@ -91,7 +92,7 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
     const go = Math.ceil((mg.startsAt - Date.now()) / 1000);
     return (
       <div className="center-col">
-        <p className="muted">Prêt ?</p>
+        <p className="muted">{t("Prêt ?")}</p>
         <div className="big-num">{go}</div>
       </div>
     );
@@ -104,14 +105,14 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
         <p className="b">⏱️ {left}s</p>
       </div>
       {submitted
-        ? <p className="muted center mt">✅ Réponses envoyées. En attente du chrono…</p>
+        ? <p className="muted center mt">{t("✅ Réponses envoyées. En attente du chrono…")}</p>
         : (
           <>
             {PETITBAC_CATS.map((c) => (
-              <input key={c} className="input mb-sm" placeholder={c} value={answers[c] || ""}
+              <input key={c} className="input mb-sm" placeholder={t(c)} value={answers[c] || ""}
                 onChange={(e) => setAnswers({ ...answers, [c]: e.target.value })} />
             ))}
-            <button className="btn btn-blue" disabled={busy} onClick={() => act({ type: "mgAnswer", answers })}>Valider mes réponses</button>
+            <button className="btn btn-blue" disabled={busy} onClick={() => act({ type: "mgAnswer", answers })}>{t("Valider mes réponses")}</button>
           </>
         )}
     </div>

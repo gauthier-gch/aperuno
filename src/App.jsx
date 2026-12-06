@@ -14,17 +14,20 @@ import { Win } from "./components/Win.jsx";
 import { Profile, ProfileChip } from "./components/Account.jsx";
 import { useGameLog } from "./account.js";
 import { splashReady } from "./components/Splash.jsx";
+import { LangChip } from "./components/LangChip.jsx";
+import { useLang, tr, errText, t } from "./i18n.js";
 
 /* Coups DÉTERMINISTES (résultat identique en local et côté serveur) → on peut
    les afficher en optimiste. On EXCLUT tout ce qui tire de l'aléatoire (lancer
    un jeu / mini-jeux : dés, lettres, roulette, cartes…), qui doit venir du
    serveur pour être cohérent entre les téléphones. */
 const OPTIMISTIC_MOVES = new Set([
-  "drawTurn", "drawDiscard", "action", "actionDiable", "reactDrink", "reactForce",
+  "drawTurn", "drawDiscard", "action", "reactDrink", "reactForce",
   "echange", "discardCard", "skipCurrent", "removePlayer", "winnerSec", "sortHand", "reorderHand", "setPhoto",
 ]);
 
 export default function App() {
+  useLang(); // re-rend toute l'app au changement de langue
   const [authed, setAuthed] = useState(false);
   const [authErr, setAuthErr] = useState(null);
   const [screen, setScreen] = useState("home");
@@ -73,7 +76,7 @@ export default function App() {
     annTimer.current = setTimeout(() => setAnnounce(null), ms);
   };
 
-  useEffect(() => { ensureAuth().then(() => setAuthed(true)).catch((e) => setAuthErr(e.message)); }, []);
+  useEffect(() => { ensureAuth().then(() => setAuthed(true)).catch((e) => setAuthErr(e || new Error("auth"))); }, []);
   // Écran de chargement : retiré dès que le premier écran utile est prêt
   // (accueil tout de suite ; salon mémorisé : une fois connecté et chargé).
   useEffect(() => {
@@ -89,7 +92,7 @@ export default function App() {
   const lastTs = useRef(0);
   useEffect(() => {
     const a = serverRoom && serverRoom.announce;
-    if (a && a.ts !== lastTs.current) { lastTs.current = a.ts; showAnnounce(a.text, a.long ? 7000 : 2200); }
+    if (a && a.ts !== lastTs.current) { lastTs.current = a.ts; showAnnounce(a, a.long ? 7000 : 2200); }
   }, [serverRoom && serverRoom.announce && serverRoom.announce.ts]);
 
   // Resynchronisation : dès que le serveur a rattrapé (ou dépassé) notre coup
@@ -119,7 +122,7 @@ export default function App() {
     if (canOpt) {
       let next;
       try { next = applyMove(serverRoom, m, MYID); }
-      catch (e) { flash(e.message); return; } // invalide en local → on n'envoie rien
+      catch (e) { flash(errText(e)); return; } // invalide en local → on n'envoie rien
       setOptimistic({ room: next, expectedRev: (serverRoom.rev || 0) + 1 });
       // Filet de sécurité : si la resynchro n'arrive jamais, on débloque.
       clearTimeout(optTimer.current);
@@ -130,7 +133,7 @@ export default function App() {
       .then(() => { if (!canOpt) { busyRef.current = false; setBusy(false); } })
       .catch((e) => {
         if (canOpt) { clearTimeout(optTimer.current); setOptimistic(null); }
-        busyRef.current = false; setBusy(false); flash(e.message);
+        busyRef.current = false; setBusy(false); flash(errText(e));
       });
   };
   const leave = () => { clearTimeout(optTimer.current); setOptimistic(null); busyRef.current = false; setBusy(false); setCode(null); setScreen("home"); };
@@ -161,25 +164,25 @@ export default function App() {
   const goPrivacy = code ? undefined : () => { setProfileOpen(false); setScreen("privacy"); };
   const profile = profileOpen &&
     <Profile onClose={() => setProfileOpen(false)} flash={flash} onPrivacy={goPrivacy} />;
-  if (needsAuth && authErr) return <Shell><p className="muted">Connexion impossible : {authErr}. Vérifie la config Firebase.</p></Shell>;
-  if (needsAuth && !authed) return <Shell><div className="center-col"><div className="apr-logo"><span className="a">apéruno</span></div><p className="muted">Connexion…</p></div></Shell>;
+  if (needsAuth && authErr) return <Shell><p className="muted">{t("Connexion impossible : {err}. Vérifie la config Firebase.", { err: errText(authErr) })}</p></Shell>;
+  if (needsAuth && !authed) return <Shell><div className="center-col"><div className="apr-logo"><span className="a">apéruno</span></div><p className="muted">{t("Connexion…")}</p></div></Shell>;
 
   if (code) {
     if (room === false) return (
       <Shell><div className="center-col">
-        <h2 className="h-title">Salon introuvable</h2>
-        <p className="muted">Le code « {code} » n'existe pas (ou la partie est terminée).</p>
-        <button className="btn btn-primary" onClick={leaveNotFound}>Accueil</button>
+        <h2 className="h-title">{t("Salon introuvable")}</h2>
+        <p className="muted">{t("Le code « {code} » n'existe pas (ou la partie est terminée).", { code })}</p>
+        <button className="btn btn-primary" onClick={leaveNotFound}>{t("Accueil")}</button>
       </div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>
     );
-    if (!room) return <Shell><div className="center-col"><p className="muted">Chargement du salon…</p></div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>;
+    if (!room) return <Shell><div className="center-col"><p className="muted">{t("Chargement du salon…")}</p></div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>;
     return (
       <Shell timers={room.timers}>
-        {room.status !== "playing" && <ProfileChip onClick={openProfile} />}
+        {room.status !== "playing" && <><LangChip /><ProfileChip onClick={openProfile} /></>}
         {room.status === "lobby" && <Lobby room={room} onStart={beginGame} leave={leave} online={online} act={act} />}
         {room.status === "playing" && <GameTable room={room} act={act} flash={flash} leave={leave} busy={busy} online={online} onProfile={openProfile} />}
         {room.status === "finished" && <Win room={room} onReplay={(i) => startGame(code, i)} leave={leave} act={act} busy={busy} />}
-        {announce && <div className="announce-banner pop" onClick={() => setAnnounce(null)}>{announce}</div>}
+        {announce && <div className="announce-banner pop" onClick={() => setAnnounce(null)}>{tr(announce)}</div>}
         {profile}
         {toast && <div className="toast pop">{toast}</div>}
         {!adult && <AgeGate onConfirm={confirmAdult} />}
@@ -189,6 +192,7 @@ export default function App() {
 
   return (
     <Shell>
+      <LangChip />
       <ProfileChip onClick={openProfile} />
       {screen === "home" && <Home go={setScreen} />}
       {screen === "rules" && <Rules back={() => setScreen("home")} />}

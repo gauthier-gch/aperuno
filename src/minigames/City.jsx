@@ -1,5 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t } from "../i18n.js";
+import { B, withBold } from "./hooks.js";
 import { placesOf, project, FRANCE_PATH, CORSICA_PATH, RIVER_PATHS } from "../game/cities.js";
 
 const ZMAX = 5;
@@ -23,9 +26,14 @@ function FranceMap({ z = 1 }) {
 
 /* Zoom (pincer / ＋ －) + déplacement de la carte, utilisé pendant le
    placement ET sur les résultats. Le déplacement est borné pour que la carte
-   ne sorte jamais du cadre ; le pincement zoome autour des doigts. */
+   ne sorte jamais du cadre ; le pincement zoome autour des doigts.
+   Le cadre est suivi par une ref « callback » : au passage placement →
+   résultats, React recrée le cadre ; les écouteurs tactiles doivent alors
+   être rebranchés sur le nouveau (sinon le pincement ne marche plus). */
 function useMapZoom(viewRef, active, busyRef) {
   const [view, setViewState] = useState({ z: 1, x: 0, y: 0 });
+  const [el, setEl] = useState(null);
+  const bindView = useCallback((node) => { viewRef.current = node; setEl(node); }, []);
   const ref = useRef(view);
   const mouse = useRef(null);
 
@@ -49,7 +57,6 @@ function useMapZoom(viewRef, active, busyRef) {
      - carte zoomée : un doigt déplace la carte, sauf s'il part du 📍 ;
      - carte non zoomée : un doigt fait défiler la page (touch-action:pan-y). */
   useEffect(() => {
-    const el = viewRef.current;
     if (!el || !active) return;
     let g = null;
     const rel = (cx, cy) => { const r = el.getBoundingClientRect(); return { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2 }; };
@@ -95,7 +102,7 @@ function useMapZoom(viewRef, active, busyRef) {
       el.removeEventListener("touchend", end);
       el.removeEventListener("touchcancel", end);
     };
-  }, [active]);
+  }, [el, active]);
 
   // Souris (ordinateur) : glisser pour déplacer la carte zoomée (hors 📍).
   const mouseHandlers = {
@@ -118,7 +125,8 @@ function useMapZoom(viewRef, active, busyRef) {
       <button type="button" onClick={() => zoomAt(+(view.z - 0.75).toFixed(2))}>－</button>
     </div>
   );
-  return { view, mouseHandlers, controls };
+  const reset = () => setView(1, 0, 0);
+  return { view, mouseHandlers, controls, bindView, reset };
 }
 
 /* Les marqueurs gardent leur taille à l'écran quel que soit le zoom. */
@@ -135,7 +143,9 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   const before = useRef(null);
   const city = placesOf(mg.places)[mg.cityIdx]; // ville ou station balnéaire (Place la plage)
   const submitted = mg.marks && mg.marks[MYID] != null;
-  const { view, mouseHandlers, controls } = useMapZoom(viewRef, true, placing);
+  const { view, mouseHandlers, controls, bindView, reset } = useMapZoom(viewRef, true, placing);
+  // Arrivée sur les résultats : carte entière, pour voir tous les marqueurs.
+  useEffect(() => { if (mg.phase === "result") reset(); }, [mg.phase]);
   const z = view.z;
   const zoomStyle = { transform: `translate(${view.x}px,${view.y}px) scale(${z})` };
 
@@ -190,7 +200,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   }
 
   const viewport = (children, stageProps = {}) => (
-    <div className="map-viewport map-square" ref={viewRef} style={{ touchAction: z > 1 ? "none" : "pan-y" }} {...mouseHandlers}>
+    <div className="map-viewport map-square" ref={bindView} style={{ touchAction: z > 1 ? "none" : "pan-y" }} {...mouseHandlers}>
       <div className="map-zoom" style={zoomStyle}>
         <div className="map-stage" ref={stageRef} {...stageProps}>
           <FranceMap z={z} />
@@ -211,8 +221,8 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
 
     return (
       <div className="center-col">
-        <p className="muted mb">📍 {city.name} était ici :</p>
-        {mg.partial && <p className="dim mb">Arrêt anticipé : seuls {ranked.length}/{room.players.length} joueurs ont placé leur marqueur.</p>}
+        <p className="muted mb">{t("📍 {city} était ici :", { city: city.name })}</p>
+        {mg.partial && <p className="dim mb">{t("Arrêt anticipé : seuls {done}/{total} joueurs ont placé leur marqueur.", { done: ranked.length, total: room.players.length })}</p>}
         {viewport(<>
           <div className="marker" style={{ left: `${real.x * 100}%`, top: `${real.y * 100}%`, ...mk }}>📍<small>{city.name}</small></div>
           {ranked.map((p) => {
@@ -221,7 +231,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
               {p.id === mg.loserId ? "❌" : "•"}<small>{p.name}</small></div>;
           })}
         </>)}
-        <p className="dim mb">Pince à deux doigts pour zoomer, puis glisse pour déplacer la carte.</p>
+        <p className="dim mb">{t("Pince à deux doigts pour zoomer, puis glisse pour déplacer la carte.")}</p>
         <div className="pb-table" style={{ width: "100%" }}>
           {ranked.map((p, i) => (
             <div className="pb-row space" key={p.id}>
@@ -231,7 +241,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
           ))}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>{t("Terminer le tour")}</button></MgCta>
           : waiting}
       </div>
     );
@@ -241,7 +251,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   const shown = submitted ? mg.marks[MYID] : mark;
   return (
     <div className="center-col">
-      <p className="muted mb">Place <b className="w">{city.name}</b> sur la carte :</p>
+      <p className="muted mb">{withBold(t("Place {city} sur la carte :", { city: B("city") }), { city: city.name })}</p>
       {viewport(<>
         {shown && (
           <div className="marker" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, ...unzoom(z, "translate(-50%,-100%)") }}>📍</div>
@@ -249,13 +259,13 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
         {mark && !submitted && <div className="pin-hit" style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, ...unzoom(z, "translate(-50%,-70%)") }} />}
       </>, { style: { touchAction: mark || submitted ? "pan-y" : "none" }, onPointerDown: pickDown, onPointerMove: pickMove, onPointerUp: pickUp, onPointerCancel: pickCancel })}
       <p className="dim mb">
-        {submitted ? "Pince pour zoomer sur la carte."
-          : mark ? "Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince à deux doigts pour zoomer."
-          : "Pose ton 📍 du doigt — pince à deux doigts pour zoomer."}
+        {submitted ? t("Pince pour zoomer sur la carte.")
+          : mark ? t("Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince à deux doigts pour zoomer.")
+          : t("Pose ton 📍 du doigt — pince à deux doigts pour zoomer.")}
       </p>
       {submitted
-        ? <p className="muted">✅ Marqueur posé. En attente des autres… ({Object.keys(mg.marks).length}/{room.players.length})</p>
-        : <button className="btn btn-blue" disabled={busy || !mark} onClick={() => act({ type: "mgCityMark", x: mark.x, y: mark.y })}>Valider ma position</button>}
+        ? <p className="muted">{t("✅ Marqueur posé. En attente des autres… ({done}/{total})", { done: Object.keys(mg.marks).length, total: room.players.length })}</p>
+        : <button className="btn btn-blue" disabled={busy || !mark} onClick={() => act({ type: "mgCityMark", x: mark.x, y: mark.y })}>{t("Valider ma position")}</button>}
     </div>
   );
 }

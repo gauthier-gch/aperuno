@@ -1,19 +1,21 @@
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { t, tr, N_ } from "../i18n.js";
 
 export function Shell({ children, timers }) {
-  const active = (timers || []).filter((t) => t.endsAt > Date.now());
+  const active = (timers || []).filter((tm) => tm.endsAt > Date.now());
   return (
     <div className="apr-root">
       <div className="apr-app">
         {active.length > 0 && (
           <div className="chrono-bar">
-            {active.map((t) => {
-              const left = Math.max(0, t.endsAt - Date.now());
+            {active.map((tm) => {
+              const left = Math.max(0, tm.endsAt - Date.now());
               const m = Math.floor(left / 60000);
               const s = Math.floor((left % 60000) / 1000);
               return (
-                <div className="one" key={t.id}>
-                  <span>⏳ {t.label}</span>
+                <div className="one" key={tm.id}>
+                  <span>⏳ {tm.labelMsg ? tr(tm.labelMsg) : typeof tm.label === "string" ? t(tm.label) : tr(tm.label)}</span>
                   <span className="t">{m}:{String(s).padStart(2, "0")}</span>
                 </div>
               );
@@ -41,7 +43,7 @@ export function Ava({ p, size = 40, online }) {
   return (
     <span className="ava-bronze" style={{ width: size, height: size }}>
       {face}
-      <span className="ava-shades" style={{ fontSize: Math.max(12, size * 0.62) }} aria-label="lunettes de soleil">🕶️</span>
+      <span className="ava-shades" style={{ fontSize: Math.max(12, size * 0.62) }} aria-label={t("lunettes de soleil")}>🕶️</span>
     </span>
   );
 }
@@ -72,7 +74,7 @@ export function Overlay({ children, className = "", onClose }) {
     <div className="overlay">
       <div className={`sheet pop ${className}`}>
         {onClose && (
-          <button className="sheet-close" aria-label="Fermer" onClick={onClose}>
+          <button className="sheet-close" aria-label={t("Fermer")} onClick={onClose}>
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" fill="none" />
             </svg>
@@ -84,18 +86,30 @@ export function Overlay({ children, className = "", onClose }) {
   );
 }
 
+/* Bouton de fin / d'étape d'un mini-jeu, toujours visible en bas de la
+   fenêtre. Un `position:sticky` ne peut pas sortir de son parent : niché dans
+   le corps du mini-jeu (souvent sous une longue règle), le bouton restait
+   hors écran. On le téléporte donc dans un pied de page collant, enfant
+   direct de la fenêtre (voir <Minigame>). Hors mini-jeu : rendu sur place. */
+export const MgFooterCtx = createContext(undefined);
+export function MgCta({ children }) {
+  const el = useContext(MgFooterCtx);
+  if (el === undefined) return children;
+  return el ? createPortal(children, el) : null;
+}
+
 /* Échappatoire universelle si un joueur (ou le lanceur lui-même) a quitté la
    pièce et bloque un mini-jeu : n'importe qui peut désigner le perdant ou
    simplement terminer le jeu sans perdant. */
 export function ManualEscape({ players, onPick, onClose }) {
   const [open, setOpen] = useState(false);
   if (!open)
-    return <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(true)}>⚠️ Un joueur absent bloque le jeu ?</button>;
+    return <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(true)}>{t("⚠️ Un joueur absent bloque le jeu ?")}</button>;
   return (
     <div className="mt">
-      <DesignateLoser players={players} onPick={onPick} label="Débloquer — désigner le perdant (il/elle boit) :" />
-      {onClose && <button className="btn btn-ghost btn-sm mt" onClick={onClose}>Terminer sans perdant ⏭️</button>}
-      <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(false)}>Annuler</button>
+      <DesignateLoser players={players} onPick={onPick} label={t("Débloquer — désigner le perdant (il/elle boit) :")} />
+      {onClose && <button className="btn btn-ghost btn-sm mt" onClick={onClose}>{t("Terminer sans perdant ⏭️")}</button>}
+      <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(false)}>{t("Annuler")}</button>
     </div>
   );
 }
@@ -103,29 +117,29 @@ export function ManualEscape({ players, onPick, onClose }) {
 /* Poire / ville / vote : au lieu de désigner un perdant à l'aveugle, on arrête
    la manche et on affiche les résultats de ceux qui ont déjà joué. */
 const PARTIAL_TEXT = {
-  inapp_pear: ["cuts", "joué. Le perdant sera désigné parmi eux.", "Arrêter avec les joueurs qui ont joué ⏭️"],
-  inapp_city: ["marks", "joué. Le perdant sera désigné parmi eux.", "Arrêter avec les joueurs qui ont joué ⏭️"],
-  inapp_vote: ["votes", "voté. Le résultat sera calculé avec leurs votes.", "Arrêter avec les votes déjà faits ⏭️"],
-  inapp_cupidon: ["votes", "choisi. Les couples seront formés avec leurs choix.", "Arrêter avec les choix déjà faits ⏭️"],
-  inapp_santa: ["gifts", "emballé un cadeau. Seuls ces cadeaux seront distribués.", "Distribuer les cadeaux déjà emballés ⏭️"],
+  inapp_pear: ["cuts", N_("{done}/{total} joueurs ont joué. Le perdant sera désigné parmi eux."), N_("Arrêter avec les joueurs qui ont joué ⏭️")],
+  inapp_city: ["marks", N_("{done}/{total} joueurs ont joué. Le perdant sera désigné parmi eux."), N_("Arrêter avec les joueurs qui ont joué ⏭️")],
+  inapp_vote: ["votes", N_("{done}/{total} joueurs ont voté. Le résultat sera calculé avec leurs votes."), N_("Arrêter avec les votes déjà faits ⏭️")],
+  inapp_cupidon: ["votes", N_("{done}/{total} joueurs ont choisi. Les couples seront formés avec leurs choix."), N_("Arrêter avec les choix déjà faits ⏭️")],
+  inapp_santa: ["gifts", N_("{done}/{total} joueurs ont emballé un cadeau. Seuls ces cadeaux seront distribués."), N_("Distribuer les cadeaux déjà emballés ⏭️")],
 };
 export const PARTIAL_KINDS = Object.keys(PARTIAL_TEXT);
 
 export function PartialEscape({ mg, room, onStop }) {
   const [open, setOpen] = useState(false);
   if (!open)
-    return <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(true)}>⚠️ Un joueur absent bloque le jeu ?</button>;
+    return <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(true)}>{t("⚠️ Un joueur absent bloque le jeu ?")}</button>;
   const [field, text, btn] = PARTIAL_TEXT[mg.kind] || PARTIAL_TEXT.inapp_pear;
   const done = Object.keys(mg[field] || {}).length;
   return (
     <div className="mt center-col">
       <p className="muted mb">
-        {done}/{room.players.length} joueurs ont {text}
+        {t(text, { done, total: room.players.length })}
       </p>
       <button className="btn btn-gold btn-sm" disabled={!done} onClick={() => { setOpen(false); onStop(); }}>
-        {btn}
+        {t(btn)}
       </button>
-      <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(false)}>Annuler</button>
+      <button className="btn btn-ghost btn-sm mt" onClick={() => setOpen(false)}>{t("Annuler")}</button>
     </div>
   );
 }
@@ -150,11 +164,11 @@ export function DesignateLoser({ players, onPick, label, exclude }) {
    **gras**, *italique*, __souligné__, saut de ligne avec \n, ligne vide =
    nouveau paragraphe, lignes commençant par « - » = liste à puces. */
 function inline(s) {
-  return s.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g).map((t, i) => {
-    if (t.startsWith("**") && t.endsWith("**") && t.length > 4) return <b key={i} className="w">{t.slice(2, -2)}</b>;
-    if (t.startsWith("__") && t.endsWith("__") && t.length > 4) return <u key={i}>{t.slice(2, -2)}</u>;
-    if (t.startsWith("*") && t.endsWith("*") && t.length > 2) return <i key={i}>{t.slice(1, -1)}</i>;
-    return t;
+  return s.split(/(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g).map((x, i) => {
+    if (x.startsWith("**") && x.endsWith("**") && x.length > 4) return <b key={i} className="w">{x.slice(2, -2)}</b>;
+    if (x.startsWith("__") && x.endsWith("__") && x.length > 4) return <u key={i}>{x.slice(2, -2)}</u>;
+    if (x.startsWith("*") && x.endsWith("*") && x.length > 2) return <i key={i}>{x.slice(1, -1)}</i>;
+    return x;
   });
 }
 

@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t, msgn } from "../i18n.js";
 
 function PlayCard({ value, suit, red }) {
   const col = red ? "#e11d48" : "#15102c";
@@ -37,7 +39,7 @@ export function DixGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
     return (
       <div className="center-col">
         <PlayCard value={mg.value} suit={mg.suit} red={mg.red} />
-        <p className="muted mt mb">Chacun boit l'écart entre sa note et la carte :</p>
+        <p className="muted mt mb">{t("Chacun boit l'écart entre sa note et la carte :")}</p>
         <div className="pb-table" style={{ width: "100%" }}>
           {guessers.map((p) => {
             const gv = mg.guesses[p.id];
@@ -45,17 +47,17 @@ export function DixGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
             return (
               <div className="pb-row space" key={p.id}>
                 <b>{p.name}</b>
-                <span className="muted">{gv != null ? `a dit ${gv} → boit ${ecart} 🍻` : "pas de note"}</span>
+                <span className="muted">{gv != null ? t("a dit {guess} → boit {n} 🍻", { guess: gv, n: ecart }) : t("pas de note")}</span>
               </div>
             );
           })}
           <div className="pb-row space" style={{ borderTop: "1px solid rgba(255,255,255,.15)" }}>
-            <b>{launcher.name} <span className="dim">(lanceur)</span></b>
-            <span className="muted">boit la moyenne des écarts → {launcherSips} 🍻</span>
+            <b>{launcher.name} <span className="dim">{t("(lanceur)")}</span></b>
+            <span className="muted">{t("boit la moyenne des écarts → {n} 🍻", { n: launcherSips })}</span>
           </div>
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« C'est un 10 mais » : ${launcher.name} boit ${launcherSips} gorgée${launcherSips > 1 ? "s" : ""} (moyenne des écarts) 🍻` })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: msgn(launcherSips, "« C'est un 10 mais » : {name} boit {n} gorgée (moyenne des écarts) 🍻", "« C'est un 10 mais » : {name} boit {n} gorgées (moyenne des écarts) 🍻", { name: launcher.name }) })}>{t("Terminer le tour")}</button></MgCta>
           : waiting}
       </div>
     );
@@ -65,26 +67,26 @@ export function DixGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
   if (isLauncher) {
     return (
       <div className="center-col">
-        <p className="muted mb">Ta carte (garde-la secrète !) — lance ton « c'est un 10 mais… » 🎤</p>
+        <p className="muted mb">{t("Ta carte (garde-la secrète !) — lance ton « c'est un 10 mais… » 🎤")}</p>
         <PlayCard value={mg.value} suit={mg.suit} red={mg.red} />
         {/* changement discret : seul le lanceur voit ce bouton, aucune annonce */}
         {!Object.keys(mg.guesses || {}).length && (
-          <button className="btn btn-ghost btn-sm auto dim mt" disabled={busy} onClick={() => act({ type: "mgDixReroll" })}>🔁 Autre carte</button>
+          <button className="btn btn-ghost btn-sm auto dim mt" disabled={busy} onClick={() => act({ type: "mgDixReroll" })}>{t("🔁 Autre carte")}</button>
         )}
-        <p className="muted mt">{Object.keys(mg.guesses || {}).length}/{guessers.length} joueurs ont noté</p>
-        <button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgDixReveal" })}>Montrer la carte 👀</button>
+        <p className="muted mt">{t("{done}/{total} joueurs ont noté", { done: Object.keys(mg.guesses || {}).length, total: guessers.length })}</p>
+        <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgDixReveal" })}>{t("Montrer la carte 👀")}</button></MgCta>
       </div>
     );
   }
   if (myGuess != null) {
-    return <div className="center-col"><p className="muted">✅ Ta note : <b className="w">{myGuess}</b>. En attente du dévoilement…</p></div>;
+    return <div className="center-col"><p className="muted">{t("✅ Ta note :")} <b className="w">{myGuess}</b>. {t("En attente du dévoilement…")}</p></div>;
   }
   return (
     <div className="center-col">
-      <p className="muted mb">Écoute le « c'est un 10 mais… » puis place ta note de 1 à 9 :</p>
+      <p className="muted mb">{t("Écoute le « c'est un 10 mais… » puis place ta note de 1 à 9 :")}</p>
       <div className="big-num">{note}</div>
       <GradedLine value={note} onChange={setNote} />
-      <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgDixGuess", value: note })}>Valider ma note</button>
+      <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgDixGuess", value: note })}>{t("Valider ma note")}</button>
     </div>
   );
 }

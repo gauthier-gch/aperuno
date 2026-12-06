@@ -12,6 +12,7 @@ import {
 import { db, myUid, hasAccount, ensureAuth, withTokenRetry, refreshTokens } from "../firebase.js";
 import { newLobby, dealNewGame, applyMove, joinInProgress, trackStats, ident } from "../game/engine.js";
 import { genCode } from "../game/deck.js";
+import { err } from "../i18n.js";
 
 function roomRef(code) { return doc(db, "rooms", code); }
 
@@ -132,7 +133,7 @@ async function createRoomOnce(mode, host, premium) {
       return code;
     }
   }
-  throw new Error("Impossible de générer un code, réessaie.");
+  throw err("Impossible de générer un code, réessaie.");
 }
 
 export async function joinRoom(code, player) {
@@ -144,9 +145,9 @@ async function joinRoomOnce(code, p) {
   await runTransaction(db, async (tx) => {
     const ref = roomRef(code);
     const snap = await tx.get(ref);
-    if (!snap.exists()) throw new Error("Salon introuvable.");
+    if (!snap.exists()) throw err("Salon introuvable.");
     const s = snap.data();
-    if (s.status === "finished") throw new Error("La partie est terminée.");
+    if (s.status === "finished") throw err("La partie est terminée.");
     const existing = s.players.find((p) => p.id === player.id);
     if (existing) {
       // déjà dans le salon (reconnexion) : on met juste à jour le profil.
@@ -155,7 +156,7 @@ async function joinRoomOnce(code, p) {
       tx.set(ref, stamp(s));
       return;
     }
-    if (s.players.length >= 15) throw new Error("Salon plein (15 joueurs max).");
+    if (s.players.length >= 15) throw err("Salon plein (15 joueurs max).");
     if (s.status === "lobby") {
       s.players.push({ ...player, hand: [] });
       tx.set(ref, stamp(s));
@@ -179,7 +180,7 @@ async function mutate(code, fn, moveType) {
   const ref = roomRef(code);
   await runTransaction(db, async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists()) throw new Error("Salon introuvable.");
+    if (!snap.exists()) throw err("Salon introuvable.");
     const prev = snap.data();
     tx.set(ref, stamp(trackStats(prev, fn(prev), moveType)));
   });

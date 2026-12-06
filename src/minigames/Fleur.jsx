@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { makeSfx } from "./hooks.js";
+import { t, msg } from "../i18n.js";
 
 /* Seuil d'explosion (nombre de coups d'arrosoir), tiré au lancement. */
 const MIN_WATER = 8, MAX_WATER = 34;
@@ -10,7 +12,7 @@ const PETALS = ["🌸", "🌷", "🌼", "💮", "🌸", "🌺", "🌷", "🌼"];
    exploser. Tout est local au téléphone du lanceur. */
 export function FleurGame({ room, isLauncher, launcher, act, busy }) {
   const harr = room.mode !== "chill";
-  const penalty = harr ? "finit son verre cul sec 🥃" : "boit 5 gorgées 🍻";
+  const penalty = harr ? msg("finit son verre cul sec 🥃") : msg("boit 5 gorgées 🍻"); // message (traduit à l'affichage)
   const [phase, setPhase] = useState("intro"); // intro | playing | boom
   const [water, setWater] = useState(0);
   const [drops, setDrops] = useState([]);
@@ -23,8 +25,8 @@ export function FleurGame({ room, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🌷💧</div>
-        <p className="muted">La fleur pousse sur le téléphone de <b className="w">{launcher.name}</b>.</p>
-        <p className="muted">Passez-vous l'appareil : celui qui la fait exploser {penalty} !</p>
+        <p className="muted">{t("La fleur pousse sur le téléphone de {name}.").split("{name}").map((part, i) => (i ? [<b key={i} className="w">{launcher.name}</b>, part] : part))}</p>
+        <p className="muted">{t("Passez-vous l'appareil : celui qui la fait exploser {penalty} !", { penalty })}</p>
       </div>
     );
   }
@@ -56,9 +58,9 @@ export function FleurGame({ room, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🌱💧</div>
-        <p className="b" style={{ color: "var(--gold)", fontSize: 16 }}>🔊 Monte le son !</p>
-        <p className="muted mt">Chacun son tour, arrose la fleur autant que tu oses puis passe le téléphone. Celui qui la fait exploser {penalty}</p>
-        <button className="btn btn-primary mt" disabled={busy} onClick={start}>Planter la fleur 🌷</button>
+        <p className="b" style={{ color: "var(--gold)", fontSize: 16 }}>{t("🔊 Monte le son !")}</p>
+        <p className="muted mt">{t("Chacun son tour, arrose la fleur autant que tu oses puis passe le téléphone. Celui qui la fait exploser {penalty}", { penalty })}</p>
+        <button className="btn btn-primary mt" disabled={busy} onClick={start}>{t("Planter la fleur 🌷")}</button>
       </div>
     );
   }
@@ -77,19 +79,19 @@ export function FleurGame({ room, isLauncher, launcher, act, busy }) {
           ))}
           <div className="flower-pot" />
         </div>
-        <p className="b" style={{ fontSize: 22 }}>BOUM ! La fleur a explosé 💥</p>
-        <p className="muted mb">Celui qui tient le téléphone {penalty}</p>
-        <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        <p className="b" style={{ fontSize: 22 }}>{t("BOUM ! La fleur a explosé 💥")}</p>
+        <p className="muted mb">{t("Celui qui tient le téléphone {penalty}", { penalty })}</p>
+        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
           type: "mgFinish",
-          text: `Arrose la fleur 🌷 : celui qui l'a fait exploser ${penalty}`,
-        })}>Terminer le tour</button>
+          text: msg("Arrose la fleur 🌷 : celui qui l'a fait exploser {penalty}", { penalty }),
+        })}>{t("Terminer le tour")}</button></MgCta>
       </div>
     );
   }
 
   return (
     <div className="center-col">
-      <p className="muted">Arrose autant que tu oses… <b className="w">puis passe le téléphone 👉 quand tu as fini d'arroser la plante.</b></p>
+      <p className="muted">{t("Arrose autant que tu oses…")} <b className="w">{t("puis passe le téléphone 👉 quand tu as fini d'arroser la plante.")}</b></p>
       <div className="flower-stage" onClick={pour}>
         {drops.map((id) => <span key={id} className="drop">💧</span>)}
         <div className="flower" style={{ transform: `scale(${scale})`, "--wob": `${wobble}deg` }}>
@@ -97,7 +99,7 @@ export function FleurGame({ room, isLauncher, launcher, act, busy }) {
         </div>
         <div className="flower-pot" />
       </div>
-      <button className="btn btn-blue" disabled={busy} onClick={pour}>Arroser 💧</button>
+      <button className="btn btn-blue" disabled={busy} onClick={pour}>{t("Arroser 💧")}</button>
     </div>
   );
 }

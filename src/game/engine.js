@@ -8,10 +8,11 @@
 
 import {
   GAMES, game, PETITBAC_LETTERS, PETITBAC_DURATION, TEN_MIN,
-  ROULETTE, sipsFor, actionDrink, IMPOSTER_PAIRS, imposterSetup, CARD_SUITS,
+  ROULETTE, sipsFor, actionLabelFr, IMPOSTER_PAIRS, imposterSetup, CARD_SUITS,
   CONNEXION_CATS, CATEGORIE_CATS, VOTE_QUESTIONS, sanitizePremium, INTERRO_QUESTIONS,
 } from "./constants.js";
 import { buildDeck, shuffle, makeUid } from "./deck.js";
+import { N_, msg, err, frText, drinkMsg, cardMsg } from "../i18n/msg.js";
 import { placesOf, unproject, distanceKm } from "./cities.js";
 import {
   NY_PREP, NY_COUNT, NY_GRACE, newYearRanking, cupidCouples,
@@ -54,7 +55,7 @@ export function dealNewGame(s0, starterIdx) {
   s.status = "playing";
   s.winnerId = null;
   s.turn = { drawn: false };
-  s.announce = note(`C'est parti ! ${s.players[s.current].name} commence — pioche puis joue 🥃`);
+  s.announce = note(msg("C'est parti ! {name} commence — pioche puis joue 🥃", { name: s.players[s.current].name }));
   s.reaction = null; s.minigame = null; s.timers = []; s.secTarget = null;
   s.advent = null; // calendrier de l'avent : retiré à chaque nouvelle partie
   s.drinks = {};
@@ -73,7 +74,7 @@ export function joinInProgress(s0, player) {
     hand.push(s.deck.shift());
   }
   s.players.push({ ...ident(player), hand });
-  s.announce = note(`${player.name} rejoint la partie en cours 👋`);
+  s.announce = note(msg("{name} rejoint la partie en cours 👋", { name: player.name }));
   return s;
 }
 
@@ -126,7 +127,7 @@ export function ident(p) {
 }
 
 /* Ordre de tri d'une main : mini-jeux, gorgées (croissant), shots (croissant),
-   diables, relances (croissant), jokers, échanges de main.
+   (anciens diables), relances (croissant), jokers, échanges de main.
    Tri stable : à rang égal, l'ordre actuel est conservé.
    (echangecarte : ancienne carte « Échange de carte », retirée du paquet —
    gardée ici pour les salons créés avant son retrait.) */
@@ -147,10 +148,11 @@ export function sortedHand(hand) {
    les cartes spéciales (échange de main), et une seule fois par carte et par
    partie (drapeau `recovered`, conservé même si la défausse est remélangée). */
 const NOT_RECOVERABLE = ["jeu", "echange", "echangecarte"];
+/* Renvoie null ou un MESSAGE msg() (afficher avec tr()). */
 export function recoverError(c) {
-  if (!c) return "La défausse est vide.";
-  if (NOT_RECOVERABLE.includes(c.type)) return "Cette carte ne peut pas être récupérée dans la défausse.";
-  if (c.recovered) return "La carte a déjà été récupérée dans la partie";
+  if (!c) return msg("La défausse est vide.");
+  if (NOT_RECOVERABLE.includes(c.type)) return msg("Cette carte ne peut pas être récupérée dans la défausse.");
+  if (c.recovered) return msg("La carte a déjà été récupérée dans la partie");
   return null;
 }
 export function canRecover(c) { return !recoverError(c); }
@@ -158,7 +160,45 @@ export function canRecover(c) { return !recoverError(c); }
 function clone(s) { return JSON.parse(JSON.stringify(s)); }
 /* long = true → l'annonce reste affichée longtemps (messages « X boit … »).
    Les autres (pioche, lance un jeu, échange…) disparaissent vite. */
-function note(text, long = false) { return { text, ts: Date.now() + Math.random(), long }; }
+/* Annonce partagée. `m` : message traduisible msg(modèle, params) ou texte
+   brut. On garde `text` (rendu FR) pour les anciennes versions de l'app ;
+   chaque téléphone affiche le message dans sa langue (tr()). */
+function note(m, long = false) {
+  const a = { text: frText(m), ts: Date.now() + Math.random(), long };
+  if (m && typeof m === "object" && typeof m.t === "string") {
+    a.t = m.t;
+    // Copie profonde : retire les `undefined` (refusés par Firestore), y
+    // compris dans un message reçu d'un client (mgFinish).
+    if (m.p && typeof m.p === "object") a.p = JSON.parse(JSON.stringify(m.p));
+  }
+  return a;
+}
+/* Quantité bue d'une réaction (message) ; `baseLabel` FR des anciens salons. */
+function reactionDrink(r) {
+  return r.total != null ? drinkMsg(r.total, r.unit) : { t: String(r.baseLabel || "") };
+}
+/* « X perd et boit 2 gorgées » / « X, Y perdent et boivent… ». */
+function loseMsg(names, many, n) {
+  const drink = drinkMsg(n, "gorgée");
+  return many
+    ? msg("{names} perdent et boivent {drink} 🍻", { names, drink })
+    : msg("{names} perd et boit {drink} 🍻", { names, drink });
+}
+/* Libellé de chrono reçu d'un client : chaîne ou message { t, p } → message
+   (ou null si absent / invalide). */
+function timerLabel(x) {
+  if (typeof x === "string") return x.trim() ? { t: x.trim().slice(0, 140) } : null;
+  if (x && typeof x === "object" && typeof x.t === "string" && x.t) {
+    const m = { t: x.t.slice(0, 140) };
+    if (x.p && typeof x.p === "object") m.p = JSON.parse(JSON.stringify(x.p));
+    return m;
+  }
+  return null;
+}
+/* Comparaison souple d'un mot : casse, espaces et accents ignorés. */
+function normWord(w) {
+  return String(w || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
+}
 function idx(s, id) { return s.players.findIndex((p) => p.id === id); }
 function isTurn(s, id) { return s.players[s.current] && s.players[s.current].id === id; }
 
@@ -222,8 +262,11 @@ function reactionCardsOf(s, playerIdx) {
 function resolveDrink(s) {
   const r = s.reaction;
   const ti = idx(s, r.targetId);
-  const extra = r.bonus > 0 ? ` + ${r.bonus} gorgée${r.bonus > 1 ? "s" : ""}` : "";
-  s.announce = note(`${s.players[ti].name} boit ${r.baseLabel}${extra} 🍻`, true);
+  const name = s.players[ti].name;
+  const drink = reactionDrink(r);
+  s.announce = note(r.bonus > 0
+    ? msg("{name} boit {drink} + {bonus} 🍻", { name, drink, bonus: drinkMsg(r.bonus, "gorgée") })
+    : msg("{name} boit {drink} 🍻", { name, drink }), true);
   if (r.total != null) addActionDrink(s, r.targetId, r.total, r.unit, r.bonus);
   s.reaction = null;
   endTurn(s);
@@ -234,7 +277,11 @@ function offerOrResolve(s) {
   const ti = idx(s, r.targetId);
   const rc = reactionCardsOf(s, ti);
   if (rc.joker || rc.plus2 || rc.plus4) {
-    s.announce = note(`${s.players[ti].name} est visé : « ${r.baseLabel} »${r.bonus ? ` +${r.bonus}` : ""} 😈`);
+    const name = s.players[ti].name;
+    const drink = reactionDrink(r);
+    s.announce = note(r.bonus
+      ? msg("{name} est visé : « {drink} » +{bonus} 🎯", { name, drink, bonus: r.bonus })
+      : msg("{name} est visé : « {drink} » 🎯", { name, drink }));
     return s;
   }
   return resolveDrink(s);
@@ -345,7 +392,7 @@ function imposteurSpeakOrder(mg, players) {
 export function applyMove(s0, move, myId) {
   const s = clone(s0);
   const me = idx(s, myId);
-  if (me < 0) throw new Error("Tu n'es pas dans ce salon.");
+  if (me < 0) throw err("Tu n'es pas dans ce salon.");
   const mine = s.players[me];
   const mode = s.mode;
   const launcher = s.minigame ? s.minigame.launcherIdx : s.current;
@@ -355,50 +402,42 @@ export function applyMove(s0, move, myId) {
     /* ---------- pioche obligatoire en début de tour ---------- */
     case "drawTurn": {
       requireTurn(s, myId);
-      if (s.turn.drawn) throw new Error("Tu as déjà pioché ce tour-ci.");
+      if (s.turn.drawn) throw err("Tu as déjà pioché ce tour-ci.");
       draw(s, me, 1);
       s.turn.drawn = true;
-      s.announce = note(`${mine.name} pioche une carte 🃏`);
+      s.announce = note(msg("{name} pioche une carte 🃏", { name: mine.name }));
       return s;
     }
     /* ---------- ou : récupérer la carte du dessus de la défausse ---------- */
     case "drawDiscard": {
       requireTurn(s, myId);
-      if (s.turn.drawn) throw new Error("Tu as déjà pioché ce tour-ci.");
+      if (s.turn.drawn) throw err("Tu as déjà pioché ce tour-ci.");
       const top = s.discard[0];
-      const err = recoverError(top);
-      if (err) throw new Error(err);
+      const rerr = recoverError(top);
+      if (rerr) throw err(rerr.t, rerr.p);
       s.discard.shift();
       mine.hand.push({ ...top, recovered: true });
       s.turn.drawn = true;
-      s.announce = note(`${mine.name} récupère « ${top.label} » dans la défausse ♻️`);
+      s.announce = note(msg("{name} récupère « {card} » dans la défausse ♻️", { name: mine.name, card: cardMsg(top) }));
       return s;
     }
 
     /* ---------- jeu obligatoire ensuite ---------- */
+    /* Carte gorgée : toujours distribuée à un autre joueur (les Diables ont
+       été retirés du jeu). Le joueur visé peut refuser (joker) ou relancer. */
     case "action": {
       requireTurnPlay(s, myId);
       const cards = stackedActions(mine, move.cardIds || [move.cardId]);
-      discardFrom(s, me, cards.map((c) => c.id));
-      const total = cards.reduce((n, c) => n + c.sips, 0);
-      const unit = cards[0].unit;
-      s.announce = note(`${mine.name} ${actionDrink(total, unit)} 🍻`, true);
-      addActionDrink(s, myId, total, unit);
-      endTurn(s);
-      return s;
-    }
-    case "actionDiable": {
-      requireTurnPlay(s, myId);
-      const cards = stackedActions(mine, move.cardIds || [move.cardId]);
-      const diable = handCard(mine, move.diableId, "diable");
       const t = idx(s, move.targetId);
-      if (t < 0 || t === me) throw new Error("Cible invalide.");
-      discardFrom(s, me, [...cards.map((c) => c.id), diable.id]);
+      if (t < 0 || t === me) throw err("Choisis le joueur qui boit.");
+      discardFrom(s, me, cards.map((c) => c.id));
       const total = cards.reduce((n, c) => n + c.sips, 0);
       const unit = cards[0].unit;
       s.reaction = {
         byId: myId, targetId: move.targetId,
-        baseLabel: actionDrink(total, unit).replace("boit ", ""), bonus: 0,
+        // baseLabel : FR (compatibilité anciennes versions) ; l'affichage
+        // traduit utilise total + unit (drinkLabel côté client).
+        baseLabel: actionLabelFr(total, unit), bonus: 0,
         total, unit, at: Date.now(),
       };
       return offerOrResolve(s);
@@ -406,47 +445,47 @@ export function applyMove(s0, move, myId) {
     /* Le lanceur de la gorgée valide « gorgées prises » lui-même si le joueur
        visé est absent et ne réagit pas → débloque tout le monde. */
     case "reactForce": {
-      if (!s.reaction) throw new Error("Aucune gorgée en attente.");
-      if (s.reaction.byId !== myId) throw new Error("Seul le lanceur de la gorgée peut valider à sa place.");
+      if (!s.reaction) throw err("Aucune gorgée en attente.");
+      if (s.reaction.byId !== myId) throw err("Seul le lanceur de la gorgée peut valider à sa place.");
       // Le joueur visé doit avoir le temps de répondre (joker / relance).
-      if (Date.now() - (s.reaction.at || 0) < REACT_FORCE_DELAY) throw new Error("Laisse le temps au joueur visé de répondre.");
+      if (Date.now() - (s.reaction.at || 0) < REACT_FORCE_DELAY) throw err("Laisse le temps au joueur visé de répondre.");
       return resolveDrink(s);
     }
     case "reactDrink": {
-      if (!s.reaction || s.reaction.targetId !== myId) throw new Error("Aucune réaction attendue de ta part.");
+      if (!s.reaction || s.reaction.targetId !== myId) throw err("Aucune réaction attendue de ta part.");
       const r = s.reaction;
       const rc = reactionCardsOf(s, me);
       if (move.choice === "subir") return resolveDrink(s);
       if (move.choice === "joker") {
-        if (!rc.joker) throw new Error("Tu n'as pas de joker.");
+        if (!rc.joker) throw err("Tu n'as pas de joker.");
         discardFrom(s, me, [rc.joker.id]);
-        s.announce = note(`${mine.name} refuse avec un joker ! 🃏`);
+        s.announce = note(msg("{name} refuse avec un joker ! 🃏", { name: mine.name }));
         s.reaction = null; endTurn(s); return s;
       }
       if (move.choice === "plus") {
         const card = move.value === 4 ? rc.plus4 : rc.plus2;
-        if (!card) throw new Error(`Tu n'as pas de carte +${move.value}.`);
+        if (!card) throw err("Tu n'as pas de carte +{v}.", { v: move.value });
         const nt = idx(s, move.nextId);
-        if (nt < 0 || nt === me) throw new Error("Cible invalide.");
+        if (nt < 0 || nt === me) throw err("Cible invalide.");
         discardFrom(s, me, [card.id]);
         r.bonus += move.value;
         r.targetId = move.nextId;
         r.byId = myId; r.at = Date.now();
-        s.announce = note(`${mine.name} relance +${move.value} sur ${s.players[nt].name} ⏫`);
+        s.announce = note(msg("{name} relance +{v} sur {target} ⏫", { name: mine.name, v: move.value, target: s.players[nt].name }));
         return offerOrResolve(s);
       }
-      throw new Error("Choix invalide.");
+      throw err("Choix invalide.");
     }
     case "echange": {
       requireTurnPlay(s, myId);
       const card = handCard(mine, move.cardId, "echange");
       const t = idx(s, move.targetId);
-      if (t < 0 || t === me) throw new Error("Cible invalide.");
+      if (t < 0 || t === me) throw err("Cible invalide.");
       discardFrom(s, me, [card.id]);
       const tmp = s.players[me].hand;
       s.players[me].hand = s.players[t].hand;
       s.players[t].hand = tmp;
-      s.announce = note(`${mine.name} échange sa main avec ${s.players[t].name} 🔄`);
+      s.announce = note(msg("{name} échange sa main avec {target} 🔄", { name: mine.name, target: s.players[t].name }));
       endTurn(s);
       return s;
     }
@@ -455,26 +494,26 @@ export function applyMove(s0, move, myId) {
       const card = handCard(mine, move.cardId, "jeu");
       discardFrom(s, me, [card.id]);
       if (mine.hand.length === 0) {
-        s.announce = note(`${mine.name} pose sa dernière carte ! 🏆`);
+        s.announce = note(msg("{name} pose sa dernière carte ! 🏆", { name: mine.name }));
         s.status = "finished"; s.winnerId = myId; s.minigame = null;
         return s;
       }
       // Carte d'un mini-jeu retiré du jeu (ex. Mime) restée dans une partie en
       // cours : simple défausse, le tour passe.
       if (!game(card.gameId)) {
-        s.announce = note(`${mine.name} se débarrasse de « ${card.label} » (mini-jeu retiré) 🗑️`);
+        s.announce = note(msg("{name} se débarrasse de « {card} » (mini-jeu retiré) 🗑️", { name: mine.name, card: cardMsg(card) }));
         endTurn(s);
         return s;
       }
       s.minigame = initMinigame(s, card.gameId);
-      s.announce = note(`${mine.name} lance « ${card.label} » 🎲`);
+      s.announce = note(msg("{name} lance « {card} » 🎲", { name: mine.name, card: cardMsg(card) }));
       return s;
     }
     /* ---------- photo modifiée depuis la salle d'attente ---------- */
     case "setPhoto": {
       const ph = move.photo;
       if (ph != null && (typeof ph !== "string" || !ph.startsWith("data:image/") || ph.length > 200000))
-        throw new Error("Photo invalide.");
+        throw err("Photo invalide.");
       mine.photo = ph || null;
       return s;
     }
@@ -496,24 +535,24 @@ export function applyMove(s0, move, myId) {
     case "discardCard": {
       requireTurnPlay(s, myId);
       const card = mine.hand.find((c) => c.id === move.cardId);
-      if (!card) throw new Error("Carte introuvable.");
-      if (mine.hand.length <= 1) throw new Error("Tu ne peux pas défausser ta dernière carte.");
+      if (!card) throw err("Carte introuvable.");
+      if (mine.hand.length <= 1) throw err("Tu ne peux pas défausser ta dernière carte.");
       discardFrom(s, me, [card.id]);
-      s.announce = note(`${mine.name} défausse « ${card.label} » 🗑️`);
+      s.announce = note(msg("{name} défausse « {card} » 🗑️", { name: mine.name, card: cardMsg(card) }));
       endTurn(s);
       return s;
     }
 
     /* ---------- le gagnant distribue un cul sec ---------- */
     case "winnerSec": {
-      if (s.status !== "finished") throw new Error("La partie n'est pas terminée.");
-      if (myId !== s.winnerId) throw new Error("Seul le gagnant offre le cul sec.");
-      if (s.secTarget) throw new Error("Cul sec déjà distribué.");
+      if (s.status !== "finished") throw err("La partie n'est pas terminée.");
+      if (myId !== s.winnerId) throw err("Seul le gagnant offre le cul sec.");
+      if (s.secTarget) throw err("Cul sec déjà distribué.");
       const t = idx(s, move.targetId);
-      if (t < 0 || move.targetId === myId) throw new Error("Choisis un autre joueur.");
+      if (t < 0 || move.targetId === myId) throw err("Choisis un autre joueur.");
       s.secTarget = move.targetId;
       addDrink(s, move.targetId, 0, 1);
-      s.announce = note(`${mine.name} offre un cul sec à ${s.players[t].name} 🥃`, true);
+      s.announce = note(msg("{name} offre un cul sec à {target} 🥃", { name: mine.name, target: s.players[t].name }), true);
       return s;
     }
 
@@ -521,7 +560,7 @@ export function applyMove(s0, move, myId) {
     case "mgDicePick": {
       mgGuard(s, isLauncher);
       const o = idx(s, move.oppId);
-      if (o < 0 || o === launcher) throw new Error("Adversaire invalide.");
+      if (o < 0 || o === launcher) throw err("Adversaire invalide.");
       s.minigame.oppIdx = o;
       s.minigame.d1 = null; s.minigame.d2 = null;
       s.minigame.phase = "roll";
@@ -529,7 +568,7 @@ export function applyMove(s0, move, myId) {
     }
     case "mgDiceRoll": {
       if (!s.minigame || s.minigame.kind !== "inapp_dice" || s.minigame.phase !== "roll")
-        throw new Error("Pas de dé à lancer.");
+        throw err("Pas de dé à lancer.");
       const roll = 1 + Math.floor(Math.random() * 6);
       // Point d'atterrissage du dé (0..1, vu depuis le côté du lanceur du dé),
       // calculé par son téléphone d'après le geste : les autres le voient
@@ -538,9 +577,9 @@ export function applyMove(s0, move, myId) {
       const land = typeof l.x === "number" && typeof l.y === "number"
         ? { x: Math.max(0, Math.min(1, l.x)), y: Math.max(0, Math.min(1, l.y)) } : null;
       if (!s.minigame.d1 && !s.minigame.d2) s.minigame.first = me === launcher ? 1 : 2; // 2e dé : se pose à côté du 1er
-      if (me === launcher) { if (s.minigame.d1) throw new Error("Déjà lancé."); s.minigame.d1 = roll; s.minigame.l1 = land; }
-      else if (me === s.minigame.oppIdx) { if (s.minigame.d2) throw new Error("Déjà lancé."); s.minigame.d2 = roll; s.minigame.l2 = land; }
-      else throw new Error("Tu n'es pas dans ce duel.");
+      if (me === launcher) { if (s.minigame.d1) throw err("Déjà lancé."); s.minigame.d1 = roll; s.minigame.l1 = land; }
+      else if (me === s.minigame.oppIdx) { if (s.minigame.d2) throw err("Déjà lancé."); s.minigame.d2 = roll; s.minigame.l2 = land; }
+      else throw err("Tu n'es pas dans ce duel.");
       if (s.minigame.d1 && s.minigame.d2) {
         if (s.minigame.d1 === s.minigame.d2) {
           // égalité → on relance (on garde le dernier lancer pour l'afficher)
@@ -554,39 +593,39 @@ export function applyMove(s0, move, myId) {
       return s;
     }
     case "mgVote": {
-      if (!s.minigame || s.minigame.kind !== "inapp_vote") throw new Error("Pas de vote en cours.");
-      if (s.minigame.phase === "intro") throw new Error("La question n'est pas encore posée.");
-      if (s.minigame.phase === "result") throw new Error("Le vote est terminé.");
+      if (!s.minigame || s.minigame.kind !== "inapp_vote") throw err("Pas de vote en cours.");
+      if (s.minigame.phase === "intro") throw err("La question n'est pas encore posée.");
+      if (s.minigame.phase === "result") throw err("Le vote est terminé.");
       const t = idx(s, move.targetId);
-      if (t < 0) throw new Error("Vote invalide."); // on autorise le vote pour soi
+      if (t < 0) throw err("Vote invalide."); // on autorise le vote pour soi
       s.minigame.votes[myId] = move.targetId;
       if (Object.keys(s.minigame.votes).length >= s.players.length) voteResult(s);
       return s;
     }
     case "mgPbReroll": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "intro") throw new Error("Trop tard pour changer la lettre.");
+      if (s.minigame.phase !== "intro") throw err("Trop tard pour changer la lettre.");
       s.minigame.letter = randLetter();
       return s;
     }
     case "mgPbStart": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "intro") throw new Error("Déjà démarré.");
+      if (s.minigame.phase !== "intro") throw err("Déjà démarré.");
       s.minigame.phase = "play";
       s.minigame.startsAt = Date.now() + 1500; // petit "prêt ? 3,2,1" synchronisé
       s.minigame.endsAt = s.minigame.startsAt + PETITBAC_DURATION;
-      s.announce = note(`Petit bac : lettre « ${s.minigame.letter} » — top dans 1,5 s ! ⏱️`);
+      s.announce = note(msg("Petit bac : lettre « {letter} » — top dans 1,5 s ! ⏱️", { letter: s.minigame.letter }));
       return s;
     }
     case "mgAnswer": {
-      if (!s.minigame || s.minigame.kind !== "inapp_letter") throw new Error("Pas de petit bac en cours.");
+      if (!s.minigame || s.minigame.kind !== "inapp_letter") throw err("Pas de petit bac en cours.");
       s.minigame.answers[myId] = move.answers || {};
       // La 1re validation arrête tout : on révèle (les autres réponses en cours
       // sont auto-validées côté client) — inutile d'attendre la fin du chrono.
       if (!s.minigame.stoppedBy && s.minigame.phase === "play") {
         s.minigame.stoppedBy = myId;
         s.minigame.phase = "reveal";
-        s.announce = note(`${mine.name} a validé en premier — fin du petit bac ! ⏱️`);
+        s.announce = note(msg("{name} a validé en premier — fin du petit bac ! ⏱️", { name: mine.name }));
       }
       return s;
     }
@@ -597,9 +636,12 @@ export function applyMove(s0, move, myId) {
     }
     case "mgStartTimer": {
       mgGuard(s, isLauncher);
-      const label = move.label || game(s.minigame.gameId).name;
-      s.timers = [...(s.timers || []), { id: makeUid("t", 0), label, endsAt: Date.now() + TEN_MIN }];
-      s.announce = note(`Chrono lancé : ${label} (10 min) ⏳`);
+      // Libellé du chrono : nom du mini-jeu (clé FR) ou texte / message envoyé
+      // par le client (ex. msg("Mot interdit : {w}")). `label` reste une chaîne
+      // FR (anciennes versions) ; `labelMsg` = message à traduire à l'affichage.
+      const lm = timerLabel(move.label) || { t: game(s.minigame.gameId).name };
+      s.timers = [...(s.timers || []), { id: makeUid("t", 0), label: frText(lm), labelMsg: lm, endsAt: Date.now() + TEN_MIN }];
+      s.announce = note(msg("Chrono lancé : {label} (10 min) ⏳", { label: lm }));
       endTurn(s);
       return s;
     }
@@ -607,37 +649,37 @@ export function applyMove(s0, move, myId) {
     case "mgPromptReroll": {
       mgGuard(s, isLauncher);
       const pool = PROMPT_POOLS[s.minigame.kind];
-      if (!pool) throw new Error("Rien à changer ici.");
-      if (s.minigame.phase !== "intro") throw new Error("Le jeu a déjà démarré.");
+      if (!pool) throw err("Rien à changer ici.");
+      if (s.minigame.phase !== "intro") throw err("Le jeu a déjà démarré.");
       s.minigame.word = pickFrom(pool, s.minigame.word);
       return s;
     }
     case "mgPromptStart": {
       mgGuard(s, isLauncher);
       const kind = s.minigame.kind;
-      if (!PROMPT_POOLS[kind]) throw new Error("Rien à lancer ici.");
-      if (s.minigame.phase !== "intro") throw new Error("Le jeu a déjà démarré.");
+      if (!PROMPT_POOLS[kind]) throw err("Rien à lancer ici.");
+      if (s.minigame.phase !== "intro") throw err("Le jeu a déjà démarré.");
       const w = String(move.word || "").trim().slice(0, 140) || s.minigame.word;
       s.minigame.word = w;
       s.minigame.phase = PROMPT_START_PHASE[kind]; // le texte devient visible par tous
       s.announce = note(
-        kind === "inapp_categorie" ? `Catégorie : ${w} 🗂️`
-          : `Vote secret : ${w} 🗳️`);
+        kind === "inapp_categorie" ? msg("Catégorie : {w} 🗂️", { w: { t: w } })
+          : msg("Vote secret : {w} 🗳️", { w: { t: w } }));
       return s;
     }
     case "mgPearCut": {
-      if (!s.minigame || s.minigame.kind !== "inapp_pear") throw new Error("Pas de poire en cours.");
+      if (!s.minigame || s.minigame.kind !== "inapp_pear") throw err("Pas de poire en cours.");
       const cut = move.cut;
-      if (!cut || typeof cut.angle !== "number") throw new Error("Coupe invalide.");
-      if (s.minigame.phase === "result") throw new Error("Trop tard, les résultats sont affichés.");
+      if (!cut || typeof cut.angle !== "number") throw err("Coupe invalide.");
+      if (s.minigame.phase === "result") throw err("Trop tard, les résultats sont affichés.");
       s.minigame.cuts[myId] = cut;
       if (Object.keys(s.minigame.cuts).length >= s.players.length) pearResult(s);
       return s;
     }
     case "mgCityMark": {
-      if (!s.minigame || s.minigame.kind !== "inapp_city") throw new Error("Pas de carte en cours.");
-      if (typeof move.x !== "number" || typeof move.y !== "number") throw new Error("Position invalide.");
-      if (s.minigame.phase === "result") throw new Error("Trop tard, les résultats sont affichés.");
+      if (!s.minigame || s.minigame.kind !== "inapp_city") throw err("Pas de carte en cours.");
+      if (typeof move.x !== "number" || typeof move.y !== "number") throw err("Position invalide.");
+      if (s.minigame.phase === "result") throw err("Trop tard, les résultats sont affichés.");
       s.minigame.marks[myId] = { x: move.x, y: move.y };
       if (Object.keys(s.minigame.marks).length >= s.players.length) cityResult(s);
       return s;
@@ -651,20 +693,20 @@ export function applyMove(s0, move, myId) {
         inapp_pear: ["cuts", pearResult], inapp_city: ["marks", cityResult], inapp_vote: ["votes", voteResult],
         inapp_cupidon: ["votes", cupidResult], inapp_santa: ["gifts", santaDistribute],
       };
-      if (!PARTIAL[k]) throw new Error("Rien à arrêter ici.");
-      if (s.minigame.phase === "result" || s.minigame.phase === "open") throw new Error("Les résultats sont déjà affichés.");
-      if (s.minigame.phase === "intro") throw new Error("Le jeu n'a pas encore commencé.");
+      if (!PARTIAL[k]) throw err("Rien à arrêter ici.");
+      if (s.minigame.phase === "result" || s.minigame.phase === "open") throw err("Les résultats sont déjà affichés.");
+      if (s.minigame.phase === "intro") throw err("Le jeu n'a pas encore commencé.");
       const [field, resolve] = PARTIAL[k];
       const done = Object.keys(s.minigame[field] || {});
-      if (!done.length) throw new Error("Personne n'a encore joué.");
+      if (!done.length) throw err("Personne n'a encore joué.");
       s.minigame.partial = true;
       resolve(s);
-      s.announce = note(`Arrêt anticipé : résultats de ceux qui ont joué (${mine.name}) ⏭️`);
+      s.announce = note(msg("Arrêt anticipé : résultats de ceux qui ont joué ({name}) ⏭️", { name: mine.name }));
       return s;
     }
     case "mgRouletteSpin": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase === "result") throw new Error("La roue a déjà tourné.");
+      if (s.minigame.phase === "result") throw err("La roue a déjà tourné.");
       s.minigame.segment = Math.floor(Math.random() * ROULETTE.length);
       s.minigame.spinId = (s.minigame.spinId || 0) + 1;
       s.minigame.phase = "result";
@@ -672,9 +714,9 @@ export function applyMove(s0, move, myId) {
     }
     /* ---------- passer le tour d'un joueur absent (n'importe qui) ---------- */
     case "skipCurrent": {
-      if (s.minigame || s.reaction) throw new Error("Impossible pendant un mini-jeu ou une réaction.");
+      if (s.minigame || s.reaction) throw err("Impossible pendant un mini-jeu ou une réaction.");
       const skipped = s.players[s.current];
-      s.announce = note(`${skipped.name} est passé (absent) ⏭️`);
+      s.announce = note(msg("{name} est passé (absent) ⏭️", { name: skipped.name }));
       endTurn(s);
       return s;
     }
@@ -683,11 +725,11 @@ export function applyMove(s0, move, myId) {
        À utiliser quand quelqu'un a quitté la pièce sans quitter le jeu : il
        cessait de compter dans les mini-jeux/gorgées et bloquait la partie. */
     case "removePlayer": {
-      if (s.minigame || s.reaction) throw new Error("Impossible pendant un mini-jeu ou une réaction.");
+      if (s.minigame || s.reaction) throw err("Impossible pendant un mini-jeu ou une réaction.");
       const t = idx(s, move.targetId);
-      if (t < 0) throw new Error("Joueur introuvable.");
-      if (move.targetId === myId) throw new Error("Pour partir, utilise « Quitter la partie ».");
-      if (s.players.length <= 2) throw new Error("Il faut rester au moins 2 joueurs.");
+      if (t < 0) throw err("Joueur introuvable.");
+      if (move.targetId === myId) throw err("Pour partir, utilise « Quitter la partie ».");
+      if (s.players.length <= 2) throw err("Il faut rester au moins 2 joueurs.");
       const removed = s.players[t];
       // Ses cartes retournent dans la défausse (le paquet reste complet).
       if (removed.hand && removed.hand.length) s.discard = [...removed.hand, ...s.discard];
@@ -696,7 +738,7 @@ export function applyMove(s0, move, myId) {
       if (t < s.current) s.current -= 1;
       if (s.current >= s.players.length) s.current = 0;
       if (wasCurrent) s.turn = { drawn: false }; // le tour passe au joueur suivant
-      s.announce = note(`${removed.name} a été retiré du salon 🚪`, true);
+      s.announce = note(msg("{name} a été retiré du salon 🚪", { name: removed.name }), true);
       checkWinner(s);
       return s;
     }
@@ -705,7 +747,7 @@ export function applyMove(s0, move, myId) {
     case "mgDuelPick": {
       mgGuard(s, isLauncher);
       const o = idx(s, move.oppId);
-      if (o < 0 || o === launcher) throw new Error("Adversaire invalide.");
+      if (o < 0 || o === launcher) throw err("Adversaire invalide.");
       s.minigame.oppIdx = o;
       s.minigame.phase = "duel";
       return s;
@@ -713,11 +755,11 @@ export function applyMove(s0, move, myId) {
 
     /* ---------- C'est un 10 mais ---------- */
     case "mgDixGuess": {
-      if (!s.minigame || s.minigame.kind !== "inapp_dix") throw new Error("Pas de partie en cours.");
-      if (me === launcher) throw new Error("Le lanceur ne note pas.");
-      if (s.minigame.phase !== "guess") throw new Error("Trop tard pour noter.");
+      if (!s.minigame || s.minigame.kind !== "inapp_dix") throw err("Pas de partie en cours.");
+      if (me === launcher) throw err("Le lanceur ne note pas.");
+      if (s.minigame.phase !== "guess") throw err("Trop tard pour noter.");
       const v = move.value;
-      if (!Number.isInteger(v) || v < 1 || v > 9) throw new Error("Note invalide (1 à 9).");
+      if (!Number.isInteger(v) || v < 1 || v > 9) throw err("Note invalide (1 à 9).");
       s.minigame.guesses[myId] = v;
       // Dévoilement automatique dès que tous les autres joueurs ont noté.
       const guessers = s.players.length - 1; // tout le monde sauf le lanceur
@@ -726,8 +768,8 @@ export function applyMove(s0, move, myId) {
     }
     case "mgDixReroll": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "guess") throw new Error("Trop tard pour changer de carte.");
-      if (Object.keys(s.minigame.guesses || {}).length) throw new Error("Quelqu'un a déjà noté.");
+      if (s.minigame.phase !== "guess") throw err("Trop tard pour changer de carte.");
+      if (Object.keys(s.minigame.guesses || {}).length) throw err("Quelqu'un a déjà noté.");
       const old = s.minigame.value;
       let v;
       do { v = 1 + Math.floor(Math.random() * 9); } while (v === old);
@@ -744,7 +786,7 @@ export function applyMove(s0, move, myId) {
     /* ---------- Connexion ---------- */
     case "mgConnexionReroll": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "show") throw new Error("Trop tard pour changer la catégorie.");
+      if (s.minigame.phase !== "show") throw err("Trop tard pour changer la catégorie.");
       s.minigame.category = randCategory();
       return s;
     }
@@ -754,20 +796,20 @@ export function applyMove(s0, move, myId) {
       mgGuard(s, isLauncher);
       mgKind(s, "inapp_imposteur", "select");
       const ids = s.players.map((p) => p.id).filter((id) => (move.playerIds || []).includes(id));
-      if (ids.length < IMPOSTER_MIN) throw new Error(`Il faut au moins ${IMPOSTER_MIN} joueurs présents.`);
+      if (ids.length < IMPOSTER_MIN) throw err("Il faut au moins {n} joueurs présents.", { n: IMPOSTER_MIN });
       imposteurDeal(s.minigame, ids);
       return s;
     }
     case "mgImpStart": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "reveal") throw new Error("Déjà démarré.");
+      if (s.minigame.phase !== "reveal") throw err("Déjà démarré.");
       s.minigame.phase = "play"; s.minigame.speakerIdx = 0;
       s.minigame.speakOrder = imposteurSpeakOrder(s.minigame, s.players);
       return s;
     }
     case "mgImpNext": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "play") throw new Error("Pas en phase de parole.");
+      if (s.minigame.phase !== "play") throw err("Pas en phase de parole.");
       const order = s.minigame.speakOrder && s.minigame.speakOrder.length
         ? s.minigame.speakOrder
         : s.players.filter((p) => s.minigame.roles[p.id] && !s.minigame.eliminated.includes(p.id)).map((p) => p.id);
@@ -784,10 +826,10 @@ export function applyMove(s0, move, myId) {
     case "mgImpVote": {
       mgKind(s, "inapp_imposteur", "elim");
       const mg = s.minigame;
-      if (mg.lastElim || mg.tie) throw new Error("Le vote est terminé.");
+      if (mg.lastElim || mg.tie) throw err("Le vote est terminé.");
       const inGame = imposteurInGame(s);
-      if (!inGame.includes(myId)) throw new Error("Tu ne votes pas (absent ou éliminé).");
-      if (move.targetId === myId || !inGame.includes(move.targetId)) throw new Error("Vote invalide.");
+      if (!inGame.includes(myId)) throw err("Tu ne votes pas (absent ou éliminé).");
+      if (move.targetId === myId || !inGame.includes(move.targetId)) throw err("Vote invalide.");
       mg.votes = { ...(mg.votes || {}), [myId]: move.targetId };
       if (inGame.every((id) => mg.votes[id])) imposteurTally(s);
       return s;
@@ -796,27 +838,30 @@ export function applyMove(s0, move, myId) {
     case "mgImpTally": {
       mgGuard(s, isLauncher);
       mgKind(s, "inapp_imposteur", "elim");
-      if (s.minigame.lastElim || s.minigame.tie) throw new Error("Le vote est terminé.");
-      if (!Object.keys(s.minigame.votes || {}).length) throw new Error("Personne n'a encore voté.");
+      if (s.minigame.lastElim || s.minigame.tie) throw err("Le vote est terminé.");
+      if (!Object.keys(s.minigame.votes || {}).length) throw err("Personne n'a encore voté.");
       imposteurTally(s);
       return s;
     }
     /* Égalité : les joueurs tranchent à l'oral, le lanceur désigne l'éliminé. */
     case "mgImpEliminate": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "elim" || s.minigame.lastElim) throw new Error("Pas en phase d'élimination.");
-      if (!s.minigame.tie || !s.minigame.tie.includes(move.targetId)) throw new Error("Choisis parmi les joueurs à égalité.");
+      if (s.minigame.phase !== "elim" || s.minigame.lastElim) throw err("Pas en phase d'élimination.");
+      if (!s.minigame.tie || !s.minigame.tie.includes(move.targetId)) throw err("Choisis parmi les joueurs à égalité.");
       imposteurEliminate(s, move.targetId);
       return s;
     }
     case "mgImpWhiteGuess": {
-      if (!s.minigame || s.minigame.kind !== "inapp_imposteur" || s.minigame.phase !== "whiteguess") throw new Error("Pas de tentative en cours.");
-      if (!s.minigame.lastElim || s.minigame.lastElim.id !== myId) throw new Error("Ce n'est pas à toi de deviner.");
-      const guess = (move.guess || "").trim().toLowerCase();
-      const target = s.minigame.civilWord.trim().toLowerCase();
-      if (guess && guess === target) {
+      if (!s.minigame || s.minigame.kind !== "inapp_imposteur" || s.minigame.phase !== "whiteguess") throw err("Pas de tentative en cours.");
+      if (!s.minigame.lastElim || s.minigame.lastElim.id !== myId) throw err("Ce n'est pas à toi de deviner.");
+      // Le mot des civils est stocké en FR ; le téléphone de Mister White envoie
+      // aussi `alt` = ce mot traduit dans SA langue (accepté également).
+      const guess = normWord(move.guess);
+      const targets = [normWord(s.minigame.civilWord)];
+      if (typeof move.alt === "string" && move.alt.trim()) targets.push(normWord(move.alt));
+      if (guess && targets.includes(guess)) {
         s.minigame.result = "white"; s.minigame.phase = "over";
-        s.announce = note(`🎭 Mister White a deviné « ${s.minigame.civilWord} » et gagne la manche !`, true);
+        s.announce = note(msg("🎭 Mister White a deviné « {word} » et gagne la manche !", { word: { t: s.minigame.civilWord } }), true);
       } else {
         s.minigame.whiteGuessFailed = true;
         imposteurCheckOver(s);
@@ -826,7 +871,7 @@ export function applyMove(s0, move, myId) {
     }
     case "mgImpNextRound": {
       mgGuard(s, isLauncher);
-      if (s.minigame.phase !== "elim" || !s.minigame.lastElim) throw new Error("Rien à enchaîner.");
+      if (s.minigame.phase !== "elim" || !s.minigame.lastElim) throw err("Rien à enchaîner.");
       s.minigame.round += 1;
       s.minigame.speakerIdx = 0;
       s.minigame.speakOrder = imposteurSpeakOrder(s.minigame, s.players);
@@ -846,13 +891,13 @@ export function applyMove(s0, move, myId) {
       s.minigame.phase = "count";
       s.minigame.startsAt = Date.now() + NY_PREP;
       s.minigame.zeroAt = s.minigame.startsAt + NY_COUNT * 1000;
-      s.announce = note("Le compte à rebours commence ! 🎆");
+      s.announce = note(msg("Le compte à rebours commence ! 🎆"));
       return s;
     }
     case "mgNyClick": {
       mgKind(s, "inapp_newyear", "count");
-      if (typeof s.minigame.clicks[myId] === "number") throw new Error("Tu as déjà appuyé !");
-      if (typeof move.delta !== "number" || !Number.isFinite(move.delta)) throw new Error("Appui invalide.");
+      if (typeof s.minigame.clicks[myId] === "number") throw err("Tu as déjà appuyé !");
+      if (typeof move.delta !== "number" || !Number.isFinite(move.delta)) throw err("Appui invalide.");
       s.minigame.clicks[myId] = Math.round(Math.max(-NY_COUNT * 1000 - NY_PREP, Math.min(NY_GRACE, move.delta)));
       if (Object.keys(s.minigame.clicks).length >= s.players.length) newYearResult(s);
       return s;
@@ -860,7 +905,7 @@ export function applyMove(s0, move, myId) {
     case "mgNyEnd": {
       if (mgDone(s, "inapp_newyear")) return s;
       mgKind(s, "inapp_newyear", "count");
-      if (Date.now() < s.minigame.zeroAt + NY_GRACE - 1000) throw new Error("Le décompte n'est pas fini.");
+      if (Date.now() < s.minigame.zeroAt + NY_GRACE - 1000) throw err("Le décompte n'est pas fini.");
       newYearResult(s);
       return s;
     }
@@ -869,7 +914,7 @@ export function applyMove(s0, move, myId) {
     case "mgCupidVote": {
       mgKind(s, "inapp_cupidon", "vote");
       const t = idx(s, move.targetId);
-      if (t < 0 || move.targetId === myId) throw new Error("Choisis un autre joueur.");
+      if (t < 0 || move.targetId === myId) throw err("Choisis un autre joueur.");
       s.minigame.votes[myId] = move.targetId;
       if (Object.keys(s.minigame.votes).length >= s.players.length) cupidResult(s);
       return s;
@@ -882,7 +927,7 @@ export function applyMove(s0, move, myId) {
       s.minigame.phase = "play";
       s.minigame.startsAt = Date.now() + EGG_PREP;
       s.minigame.endsAt = s.minigame.startsAt + EGG_DURATION;
-      s.announce = note(`Chasse aux œufs : ${EGG_SCENES[s.minigame.scene].name.toLowerCase()} ! 🐣`);
+      s.announce = note(msg("Chasse aux œufs : {place} ! 🐣", { place: { t: EGG_SCENES[s.minigame.scene].name } }));
       return s;
     }
     case "mgEggDone": {
@@ -897,7 +942,7 @@ export function applyMove(s0, move, myId) {
     case "mgEggEnd": {
       if (mgDone(s, "inapp_eggs")) return s;
       mgKind(s, "inapp_eggs", "play");
-      if (Date.now() < s.minigame.endsAt + 1000) throw new Error("La chasse n'est pas finie.");
+      if (Date.now() < s.minigame.endsAt + 1000) throw err("La chasse n'est pas finie.");
       eggResult(s);
       return s;
     }
@@ -910,16 +955,16 @@ export function applyMove(s0, move, myId) {
       s.minigame.startsAt = Date.now() + SUN_PREP;
       s.minigame.duration = SUN_DURATION;
       s.minigame.burn = Math.round(SUN_DURATION * (SUN_BURN_MIN + Math.random() * (SUN_BURN_MAX - SUN_BURN_MIN)));
-      s.announce = note("Coup de soleil : tout le monde au soleil ! ☀️");
+      s.announce = note(msg("Coup de soleil : tout le monde au soleil ! ☀️"));
       return s;
     }
     case "mgSunShade": {
-      if (mgDone(s, "inapp_sun")) throw new Error("Trop tard : coup de soleil ! 🥵");
+      if (mgDone(s, "inapp_sun")) throw err("Trop tard : coup de soleil ! 🥵");
       mgKind(s, "inapp_sun", "play");
-      if (typeof s.minigame.shade[myId] === "number") throw new Error("Tu es déjà à l'ombre.");
+      if (typeof s.minigame.shade[myId] === "number") throw err("Tu es déjà à l'ombre.");
       const t = Number(move.t);
-      if (!Number.isFinite(t)) throw new Error("Temps invalide.");
-      if (t >= s.minigame.burn) throw new Error("Trop tard : coup de soleil ! 🥵");
+      if (!Number.isFinite(t)) throw err("Temps invalide.");
+      if (t >= s.minigame.burn) throw err("Trop tard : coup de soleil ! 🥵");
       s.minigame.shade[myId] = Math.max(0, Math.round(t));
       if (Object.keys(s.minigame.shade).length >= s.players.length) sunResult(s);
       return s;
@@ -927,7 +972,7 @@ export function applyMove(s0, move, myId) {
     case "mgSunEnd": {
       if (mgDone(s, "inapp_sun")) return s;
       mgKind(s, "inapp_sun", "play");
-      if (Date.now() < s.minigame.startsAt + s.minigame.burn - 800) throw new Error("Pas encore de coup de soleil.");
+      if (Date.now() < s.minigame.startsAt + s.minigame.burn - 800) throw err("Pas encore de coup de soleil.");
       sunResult(s);
       return s;
     }
@@ -937,17 +982,19 @@ export function applyMove(s0, move, myId) {
       mgGuard(s, isLauncher);
       mgKind(s, "inapp_interro", "choose");
       const q = s.minigame.options[move.idx];
-      if (!q) throw new Error("Question invalide.");
-      s.minigame.question = q.replace(/\{n\}/g, s.players[launcher].name);
+      if (!q) throw err("Question invalide.");
+      const qm = msg(q, { n: s.players[launcher].name });
+      s.minigame.question = qm.text; // rendu FR (anciennes versions)
+      s.minigame.questionMsg = qm;   // à afficher avec tr()
       s.minigame.phase = "answer";
-      s.announce = note(`Interro surprise 📝 : ${s.minigame.question}`);
+      s.announce = note(msg("Interro surprise 📝 : {q}", { q: qm }));
       return s;
     }
     case "mgInterroAnswer": {
       mgKind(s, "inapp_interro", "answer");
-      if (isLauncher) throw new Error("Le lanceur ne répond pas à sa propre question.");
+      if (isLauncher) throw err("Le lanceur ne répond pas à sa propre question.");
       const text = String(move.text || "").trim().slice(0, 120);
-      if (!text) throw new Error("Écris une réponse.");
+      if (!text) throw err("Écris une réponse.");
       s.minigame.answers[myId] = text;
       if (Object.keys(s.minigame.answers).length >= s.players.length - 1) s.minigame.phase = "judge";
       return s;
@@ -964,13 +1011,16 @@ export function applyMove(s0, move, myId) {
       const w = move.winnerId ? idx(s, move.winnerId) : -1;
       const l = move.loserId ? idx(s, move.loserId) : -1;
       if ((move.winnerId && (w < 0 || w === launcher)) || (move.loserId && (l < 0 || l === launcher)))
-        throw new Error("Joueur invalide.");
-      if (w < 0 && l < 0) throw new Error("Désigne au moins un gagnant ou un perdant.");
-      if (w >= 0 && w === l) throw new Error("Le gagnant et le perdant doivent être différents.");
-      const parts = [];
-      if (w >= 0) parts.push(`🏆 ${s.players[w].name} distribue 3 gorgées`);
-      if (l >= 0) { parts.push(`📝 ${s.players[l].name} boit 3 gorgées`); addDrink(s, move.loserId, 3); }
-      s.announce = note(`Interro surprise : ${parts.join(" · ")} 🍻`, true);
+        throw err("Joueur invalide.");
+      if (w < 0 && l < 0) throw err("Désigne au moins un gagnant ou un perdant.");
+      if (w >= 0 && w === l) throw err("Le gagnant et le perdant doivent être différents.");
+      const wn = w >= 0 ? s.players[w].name : null;
+      const ln = l >= 0 ? s.players[l].name : null;
+      if (l >= 0) addDrink(s, move.loserId, 3);
+      s.announce = note(
+        wn && ln ? msg("Interro surprise : 🏆 {winner} distribue 3 gorgées · 📝 {loser} boit 3 gorgées 🍻", { winner: wn, loser: ln })
+          : wn ? msg("Interro surprise : 🏆 {winner} distribue 3 gorgées 🍻", { winner: wn })
+            : msg("Interro surprise : 📝 {loser} boit 3 gorgées 🍻", { loser: ln }), true);
       endTurn(s);
       return s;
     }
@@ -981,20 +1031,20 @@ export function applyMove(s0, move, myId) {
       mgKind(s, "inapp_train", "intro");
       s.minigame.phase = "play";
       s.minigame.startsAt = Date.now() + TRAIN_PREP;
-      s.announce = note("Tout le monde à bord du train fantôme ! 🎃");
+      s.announce = note(msg("Tout le monde à bord du train fantôme ! 🎃"));
       return s;
     }
     case "mgTrainChoose": {
       mgKind(s, "inapp_train", "play");
       const f = move.fork;
-      if (!Number.isInteger(f) || f < 0 || f >= TRAIN_FORKS) throw new Error("Bifurcation invalide.");
-      if (move.side !== "L" && move.side !== "R") throw new Error("Choisis gauche ou droite.");
-      if (trainDeaths(s.minigame, [mine], f)[myId]) throw new Error("Un monstre t'a déjà attrapé 👻");
+      if (!Number.isInteger(f) || f < 0 || f >= TRAIN_FORKS) throw err("Bifurcation invalide.");
+      if (move.side !== "L" && move.side !== "R") throw err("Choisis gauche ou droite.");
+      if (trainDeaths(s.minigame, [mine], f)[myId]) throw err("Un monstre t'a déjà attrapé 👻");
       const mineChoices = (s.minigame.choices[myId] = s.minigame.choices[myId] || {});
-      if (mineChoices[f]) throw new Error("Tu as déjà choisi.");
+      if (mineChoices[f]) throw err("Tu as déjà choisi.");
       const w = trainFork(s.minigame, f);
       const now = Date.now();
-      if (now < w.choose - 1500 || now > w.reveal + 1500) throw new Error("Trop tard pour choisir !");
+      if (now < w.choose - 1500 || now > w.reveal + 1500) throw err("Trop tard pour choisir !");
       mineChoices[f] = move.side;
       return s;
     }
@@ -1004,7 +1054,7 @@ export function applyMove(s0, move, myId) {
       // Fin du parcours… ou plus personne en vie : on arrête le train.
       const revealed = trainRevealed(s.minigame, Date.now() + 1500);
       const allDead = Object.keys(trainDeaths(s.minigame, s.players, revealed)).length >= s.players.length;
-      if (!allDead && Date.now() < trainEnd(s.minigame) - 1000) throw new Error("Le train roule encore.");
+      if (!allDead && Date.now() < trainEnd(s.minigame) - 1000) throw err("Le train roule encore.");
       const deaths = trainDeaths(s.minigame, s.players, allDead ? revealed : TRAIN_FORKS);
       s.minigame.deaths = deaths;
       s.minigame.drinks = {};
@@ -1016,9 +1066,9 @@ export function applyMove(s0, move, myId) {
     /* ---------- Secret Santa ---------- */
     case "mgSantaGive": {
       mgKind(s, "inapp_santa", "give");
-      if (!s.minigame.santa[myId]) throw new Error("Tu n'as personne à qui offrir.");
+      if (!s.minigame.santa[myId]) throw err("Tu n'as personne à qui offrir.");
       const card = mine.hand.find((c) => c.id === move.cardId);
-      if (!card) throw new Error("Carte introuvable.");
+      if (!card) throw err("Carte introuvable.");
       s.minigame.gifts[myId] = card.id;
       if (Object.keys(s.minigame.gifts).length >= s.players.length) santaDistribute(s);
       return s;
@@ -1034,10 +1084,10 @@ export function applyMove(s0, move, myId) {
       mgKind(s, "inapp_bf");
       mgGuard(s, isLauncher);
       const t = idx(s, move.targetId);
-      if (t < 0 || t === me) throw new Error("Choisis un autre joueur.");
+      if (t < 0 || t === me) throw err("Choisis un autre joueur.");
       const label = `BF : ${mine.name} → ${s.players[t].name}`;
       s.timers = [...(s.timers || []), { id: makeUid("t", 0), label, endsAt: Date.now() + TEN_MIN }];
-      s.announce = note(`🛍️ Black Friday ! Pendant 10 min, dès que ${mine.name} boit, ${s.players[t].name} boit aussi.`, true);
+      s.announce = note(msg("🛍️ Black Friday ! Pendant 10 min, dès que {name} boit, {target} boit aussi.", { name: mine.name, target: s.players[t].name }), true);
       endTurn(s);
       return s;
     }
@@ -1046,12 +1096,12 @@ export function applyMove(s0, move, myId) {
     case "mgAdventOpen": {
       mgKind(s, "inapp_advent", "open");
       const mg = s.minigame;
-      if (mg.picks[myId]) throw new Error("Tu as déjà ouvert ta case.");
+      if (mg.picks[myId]) throw err("Tu as déjà ouvert ta case.");
       const n = Number(move.cell);
-      if (!Number.isInteger(n) || n < 1 || n > ADVENT_CELLS) throw new Error("Case invalide.");
+      if (!Number.isInteger(n) || n < 1 || n > ADVENT_CELLS) throw err("Case invalide.");
       if (!s.advent) s.advent = { cells: adventDraw(shuffle), opened: {} };
       const mineOpened = s.advent.opened[myId] || [];
-      if (mineOpened.includes(n)) throw new Error("Tu as déjà ouvert cette case.");
+      if (mineOpened.includes(n)) throw err("Tu as déjà ouvert cette case.");
       s.advent.opened[myId] = [...mineOpened, n];
       mg.picks[myId] = n;
       const c = adventChallenge(s.advent.cells[n - 1]);
@@ -1071,16 +1121,16 @@ export function applyMove(s0, move, myId) {
        Utile si le LANCEUR lui-même est absent (lui seul a les boutons de fin)
        ou si un participant déconnecté bloque une phase collective. */
     case "mgAbort": {
-      if (!s.minigame) throw new Error("Aucun mini-jeu en cours.");
+      if (!s.minigame) throw err("Aucun mini-jeu en cours.");
       const ids = move.loserIds && move.loserIds.length ? move.loserIds : (move.loserId ? [move.loserId] : []);
       if (ids.length) {
         const n = move.sips || sipsFor(mode, s.premium);
-        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw new Error("Perdant invalide."); return s.players[i].name; }).join(", ");
+        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw err("Perdant invalide."); return s.players[i].name; }).join(", ");
         const many = ids.length > 1;
-        s.announce = note(`${names} ${many ? "perdent et boivent" : "perd et boit"} ${n} gorgée${n > 1 ? "s" : ""} 🍻`, true);
+        s.announce = note(loseMsg(names, many, n), true);
         ids.forEach((id) => addDrink(s, id, n));
       } else {
-        s.announce = note(`« ${game(s.minigame.gameId).name} » terminé (débloqué) ⏭️`);
+        s.announce = note(msg("« {game} » terminé (débloqué) ⏭️", { game: { t: game(s.minigame.gameId).name } }));
         countMgDrinks(s); // résultats déjà calculés (mini-jeux éphémères)
       }
       endTurn(s);
@@ -1098,45 +1148,45 @@ export function applyMove(s0, move, myId) {
         countFinishDrinks(s, move);
       } else if (g.drawLoser && ids.length) {
         // ex. duel de sec : le perdant pioche une carte (rien à boire).
-        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw new Error("Perdant invalide."); draw(s, i, 1); return s.players[i].name; }).join(", ");
+        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw err("Perdant invalide."); draw(s, i, 1); return s.players[i].name; }).join(", ");
         const many = ids.length > 1;
-        s.announce = note(`${names} ${many ? "piochent" : "pioche"} une carte 🃏`);
+        s.announce = note(many ? msg("{names} piochent une carte 🃏", { names }) : msg("{names} pioche une carte 🃏", { names }));
       } else if (ids.length) {
-        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw new Error("Perdant invalide."); return s.players[i].name; }).join(", ");
+        const names = ids.map((id) => { const i = idx(s, id); if (i < 0) throw err("Perdant invalide."); return s.players[i].name; }).join(", ");
         const many = ids.length > 1;
-        s.announce = note(`${names} ${many ? "perdent et boivent" : "perd et boit"} ${n} gorgée${n > 1 ? "s" : ""} 🍻`, true);
+        s.announce = note(loseMsg(names, many, n), true);
         ids.forEach((id) => addDrink(s, id, n));
       } else {
-        s.announce = note("Le perdant boit ! 🍻", true);
+        s.announce = note(msg("Le perdant boit ! 🍻"), true);
       }
       endTurn(s);
       return s;
     }
 
     default:
-      throw new Error("Action inconnue.");
+      throw err("Action inconnue.");
   }
 }
 
 /* -------------------------------- gardes -------------------------------- */
 
 function requireTurn(s, id) {
-  if (s.minigame) throw new Error("Un mini-jeu est en cours.");
-  if (s.reaction) throw new Error("On attend une réaction.");
-  if (!isTurn(s, id)) throw new Error("Ce n'est pas ton tour.");
+  if (s.minigame) throw err("Un mini-jeu est en cours.");
+  if (s.reaction) throw err("On attend une réaction.");
+  if (!isTurn(s, id)) throw err("Ce n'est pas ton tour.");
 }
 function requireTurnPlay(s, id) {
   requireTurn(s, id);
-  if (!s.turn.drawn) throw new Error("Tu dois d'abord piocher une carte.");
+  if (!s.turn.drawn) throw err("Tu dois d'abord piocher une carte.");
 }
 function mgGuard(s, isLauncher) {
-  if (!s.minigame) throw new Error("Aucun mini-jeu en cours.");
-  if (!isLauncher) throw new Error("Seul le lanceur peut faire ça.");
+  if (!s.minigame) throw err("Aucun mini-jeu en cours.");
+  if (!isLauncher) throw err("Seul le lanceur peut faire ça.");
 }
 /* Vérifie le type (et éventuellement la phase) du mini-jeu en cours. */
 function mgKind(s, kind, phase) {
-  if (!s.minigame || s.minigame.kind !== kind) throw new Error("Ce mini-jeu n'est plus en cours.");
-  if (phase && s.minigame.phase !== phase) throw new Error("Trop tard (ou trop tôt) pour ça.");
+  if (!s.minigame || s.minigame.kind !== kind) throw err("Ce mini-jeu n'est plus en cours.");
+  if (phase && s.minigame.phase !== phase) throw err("Trop tard (ou trop tôt) pour ça.");
 }
 /* Mini-jeu de ce type déjà terminé (résultats affichés) ? Les coups « fin de
    chrono », envoyés par plusieurs téléphones, deviennent alors sans effet. */
@@ -1144,8 +1194,9 @@ function mgDone(s, kind) {
   return !!(s.minigame && s.minigame.kind === kind && s.minigame.phase === "result");
 }
 
+/* Nom du rôle : clé FR (afficher avec t(roleLabel(r))). */
 export function roleLabel(role) {
-  return role === "imposteur" ? "Undercover" : role === "white" ? "Mister White" : "Civil";
+  return role === "imposteur" ? "Undercover" : role === "white" ? "Mister White" : N_("Civil");
 }
 function activeRoles(s) {
   const mg = s.minigame;
@@ -1171,18 +1222,18 @@ function imposteurTally(s) {
   if (top.length === 1) imposteurEliminate(s, top[0]);
   else {
     mg.tie = top.length ? top : inGame;
-    s.announce = note(`🗳️ Égalité entre ${mg.tie.map((id) => s.players[idx(s, id)].name).join(", ")} — tranchez à l'oral !`, true);
+    s.announce = note(msg("🗳️ Égalité entre {names} — tranchez à l'oral !", { names: mg.tie.map((id) => s.players[idx(s, id)].name).join(", ") }), true);
   }
 }
 function imposteurEliminate(s, id) {
   const mg = s.minigame;
   const t = idx(s, id);
-  if (t < 0 || !mg.roles[id] || mg.eliminated.includes(id)) throw new Error("Joueur invalide.");
+  if (t < 0 || !mg.roles[id] || mg.eliminated.includes(id)) throw err("Joueur invalide.");
   const role = mg.roles[id];
   mg.eliminated.push(id);
   mg.lastElim = { id, role };
   mg.tie = null;
-  s.announce = note(`${s.players[t].name} est éliminé — ${roleLabel(role)} — et boit 1 gorgée 🍻`, true);
+  s.announce = note(msg("{name} est éliminé — {role} — et boit 1 gorgée 🍻", { name: s.players[t].name, role: { t: roleLabel(role) } }), true);
   addDrink(s, id, 1);
   if (role === "white") mg.phase = "whiteguess"; // Mister White tente de deviner
   else imposteurCheckOver(s);
@@ -1325,15 +1376,15 @@ function countFinishDrinks(s, move) {
 }
 function handCard(player, cardId, type) {
   const c = player.hand.find((x) => x.id === cardId);
-  if (!c || c.type !== type) throw new Error("Carte introuvable.");
+  if (!c || c.type !== type) throw err("Carte introuvable.");
   return c;
 }
 /* Valide un empilement de cartes action : au moins une, toutes identiques. */
 function stackedActions(player, cardIds) {
-  if (!cardIds || cardIds.length === 0) throw new Error("Aucune carte sélectionnée.");
+  if (!cardIds || cardIds.length === 0) throw err("Aucune carte sélectionnée.");
   const cards = cardIds.map((id) => handCard(player, id, "action"));
   const first = cards[0];
   if (!cards.every((c) => c.sips === first.sips && c.unit === first.unit))
-    throw new Error("Tu ne peux empiler que des cartes identiques.");
+    throw err("Tu ne peux empiler que des cartes identiques.");
   return cards;
 }
