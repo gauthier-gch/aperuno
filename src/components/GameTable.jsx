@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MYID } from "../me.js";
 import { ProfileChip } from "./Account.jsx";
+import { LangChip } from "./LangChip.jsx";
 import { CARD_INFO, GAMES, actionLabel, cardMeta } from "../game/constants.js";
 import { seasonDates } from "../game/seasons.js";
 import { CardFace } from "./CardFace.jsx";
@@ -275,6 +276,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
         <div className="row" style={{ alignItems: "center", gap: 8 }}>
           <button className="chip code-chip auto" onClick={copyCode} title="Copier le code">🔑 {room.code}</button>
           <button className="btn btn-ghost auto quit-btn" onClick={requestLeave}>Quitter la partie</button>
+          <LangChip inline />
           {onProfile && <ProfileChip inline onClick={onProfile} />}
         </div>
       </div>

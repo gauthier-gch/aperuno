@@ -12,6 +12,7 @@ import {
   CONNEXION_CATS, CATEGORIE_CATS, VOTE_QUESTIONS, sanitizePremium, INTERRO_QUESTIONS,
 } from "./constants.js";
 import { buildDeck, shuffle, makeUid } from "./deck.js";
+import { msg, msgn, err, frText } from "../i18n/msg.js";
 import { placesOf, unproject, distanceKm } from "./cities.js";
 import {
   NY_PREP, NY_COUNT, NY_GRACE, newYearRanking, cupidCouples,
@@ -158,7 +159,14 @@ export function canRecover(c) { return !recoverError(c); }
 function clone(s) { return JSON.parse(JSON.stringify(s)); }
 /* long = true → l'annonce reste affichée longtemps (messages « X boit … »).
    Les autres (pioche, lance un jeu, échange…) disparaissent vite. */
-function note(text, long = false) { return { text, ts: Date.now() + Math.random(), long }; }
+/* Annonce partagée. `m` : message traduisible msg(modèle, params) ou texte
+   brut. On garde `text` (rendu FR) pour les anciennes versions de l'app ;
+   chaque téléphone affiche le message dans sa langue (tr()). */
+function note(m, long = false) {
+  const a = { text: frText(m), ts: Date.now() + Math.random(), long };
+  if (m && typeof m === "object" && "t" in m) { a.t = m.t; if (m.p) a.p = m.p; }
+  return a;
+}
 function idx(s, id) { return s.players.findIndex((p) => p.id === id); }
 function isTurn(s, id) { return s.players[s.current] && s.players[s.current].id === id; }
 

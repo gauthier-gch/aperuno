@@ -14,6 +14,8 @@ import { Win } from "./components/Win.jsx";
 import { Profile, ProfileChip } from "./components/Account.jsx";
 import { useGameLog } from "./account.js";
 import { splashReady } from "./components/Splash.jsx";
+import { LangChip } from "./components/LangChip.jsx";
+import { useLang, tr, errText } from "./i18n.js";
 
 /* Coups DÉTERMINISTES (résultat identique en local et côté serveur) → on peut
    les afficher en optimiste. On EXCLUT tout ce qui tire de l'aléatoire (lancer
@@ -25,6 +27,7 @@ const OPTIMISTIC_MOVES = new Set([
 ]);
 
 export default function App() {
+  useLang(); // re-rend toute l'app au changement de langue
   const [authed, setAuthed] = useState(false);
   const [authErr, setAuthErr] = useState(null);
   const [screen, setScreen] = useState("home");
@@ -89,7 +92,7 @@ export default function App() {
   const lastTs = useRef(0);
   useEffect(() => {
     const a = serverRoom && serverRoom.announce;
-    if (a && a.ts !== lastTs.current) { lastTs.current = a.ts; showAnnounce(a.text, a.long ? 7000 : 2200); }
+    if (a && a.ts !== lastTs.current) { lastTs.current = a.ts; showAnnounce(a, a.long ? 7000 : 2200); }
   }, [serverRoom && serverRoom.announce && serverRoom.announce.ts]);
 
   // Resynchronisation : dès que le serveur a rattrapé (ou dépassé) notre coup
@@ -119,7 +122,7 @@ export default function App() {
     if (canOpt) {
       let next;
       try { next = applyMove(serverRoom, m, MYID); }
-      catch (e) { flash(e.message); return; } // invalide en local → on n'envoie rien
+      catch (e) { flash(errText(e)); return; } // invalide en local → on n'envoie rien
       setOptimistic({ room: next, expectedRev: (serverRoom.rev || 0) + 1 });
       // Filet de sécurité : si la resynchro n'arrive jamais, on débloque.
       clearTimeout(optTimer.current);
@@ -130,7 +133,7 @@ export default function App() {
       .then(() => { if (!canOpt) { busyRef.current = false; setBusy(false); } })
       .catch((e) => {
         if (canOpt) { clearTimeout(optTimer.current); setOptimistic(null); }
-        busyRef.current = false; setBusy(false); flash(e.message);
+        busyRef.current = false; setBusy(false); flash(errText(e));
       });
   };
   const leave = () => { clearTimeout(optTimer.current); setOptimistic(null); busyRef.current = false; setBusy(false); setCode(null); setScreen("home"); };
@@ -175,11 +178,11 @@ export default function App() {
     if (!room) return <Shell><div className="center-col"><p className="muted">Chargement du salon…</p></div>{!adult && <AgeGate onConfirm={confirmAdult} />}</Shell>;
     return (
       <Shell timers={room.timers}>
-        {room.status !== "playing" && <ProfileChip onClick={openProfile} />}
+        {room.status !== "playing" && <><LangChip /><ProfileChip onClick={openProfile} /></>}
         {room.status === "lobby" && <Lobby room={room} onStart={beginGame} leave={leave} online={online} act={act} />}
         {room.status === "playing" && <GameTable room={room} act={act} flash={flash} leave={leave} busy={busy} online={online} onProfile={openProfile} />}
         {room.status === "finished" && <Win room={room} onReplay={(i) => startGame(code, i)} leave={leave} act={act} busy={busy} />}
-        {announce && <div className="announce-banner pop" onClick={() => setAnnounce(null)}>{announce}</div>}
+        {announce && <div className="announce-banner pop" onClick={() => setAnnounce(null)}>{tr(announce)}</div>}
         {profile}
         {toast && <div className="toast pop">{toast}</div>}
         {!adult && <AgeGate onConfirm={confirmAdult} />}
@@ -189,6 +192,7 @@ export default function App() {
 
   return (
     <Shell>
+      <LangChip />
       <ProfileChip onClick={openProfile} />
       {screen === "home" && <Home go={setScreen} />}
       {screen === "rules" && <Rules back={() => setScreen("home")} />}
