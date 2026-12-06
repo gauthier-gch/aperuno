@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 
 function Question({ text }) {
   return (
@@ -44,7 +44,7 @@ export function InterroGame({ room, mg, isLauncher, launcher, act, busy }) {
           <Question text={mg.question} />
           <p className="muted mb">Les copies arrivent ({nAns}/{others.length}) :</p>
           <AnswerList room={room} answers={answers} />
-          <button className="btn btn-primary mt" disabled={busy || !nAns} onClick={() => act({ type: "mgInterroClose" })}>Ramasser les copies ✋</button>
+          <MgCta><button className="btn btn-primary mt" disabled={busy || !nAns} onClick={() => act({ type: "mgInterroClose" })}>Ramasser les copies ✋</button></MgCta>
         </div>
       );
     }

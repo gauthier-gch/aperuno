@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 
 function PlayCard({ value, suit, red }) {
@@ -55,7 +56,7 @@ export function DixGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
           </div>
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« C'est un 10 mais » : ${launcher.name} boit ${launcherSips} gorgée${launcherSips > 1 ? "s" : ""} (moyenne des écarts) 🍻` })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« C'est un 10 mais » : ${launcher.name} boit ${launcherSips} gorgée${launcherSips > 1 ? "s" : ""} (moyenne des écarts) 🍻` })}>Terminer le tour</button></MgCta>
           : waiting}
       </div>
     );
@@ -72,7 +73,7 @@ export function DixGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
           <button className="btn btn-ghost btn-sm auto dim mt" disabled={busy} onClick={() => act({ type: "mgDixReroll" })}>🔁 Autre carte</button>
         )}
         <p className="muted mt">{Object.keys(mg.guesses || {}).length}/{guessers.length} joueurs ont noté</p>
-        <button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgDixReveal" })}>Montrer la carte 👀</button>
+        <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgDixReveal" })}>Montrer la carte 👀</button></MgCta>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import React from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 
 /* Cupidon (Love Season) : chacun choisit secrètement un autre joueur ; les
    choix réciproques forment des couples, qui distribuent 3 gorgées chacun. */
@@ -65,11 +65,11 @@ export function CupidonGame({ room, mg, isLauncher, act, busy, waiting }) {
         </>
       )}
       {isLauncher
-        ? <button className="btn btn-primary mt" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: couples.length ? `Cupidon 💘 : ${names} distribuent 3 gorgées chacun 🍻` : "Cupidon 💔 : aucun couple cette fois !",
             long: couples.length > 0,
-          })}>Terminer le tour</button>
+          })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 import { placesOf, project, FRANCE_PATH, CORSICA_PATH, RIVER_PATHS } from "../game/cities.js";
 
@@ -23,9 +24,14 @@ function FranceMap({ z = 1 }) {
 
 /* Zoom (pincer / ＋ －) + déplacement de la carte, utilisé pendant le
    placement ET sur les résultats. Le déplacement est borné pour que la carte
-   ne sorte jamais du cadre ; le pincement zoome autour des doigts. */
+   ne sorte jamais du cadre ; le pincement zoome autour des doigts.
+   Le cadre est suivi par une ref « callback » : au passage placement →
+   résultats, React recrée le cadre ; les écouteurs tactiles doivent alors
+   être rebranchés sur le nouveau (sinon le pincement ne marche plus). */
 function useMapZoom(viewRef, active, busyRef) {
   const [view, setViewState] = useState({ z: 1, x: 0, y: 0 });
+  const [el, setEl] = useState(null);
+  const bindView = useCallback((node) => { viewRef.current = node; setEl(node); }, []);
   const ref = useRef(view);
   const mouse = useRef(null);
 
@@ -49,7 +55,6 @@ function useMapZoom(viewRef, active, busyRef) {
      - carte zoomée : un doigt déplace la carte, sauf s'il part du 📍 ;
      - carte non zoomée : un doigt fait défiler la page (touch-action:pan-y). */
   useEffect(() => {
-    const el = viewRef.current;
     if (!el || !active) return;
     let g = null;
     const rel = (cx, cy) => { const r = el.getBoundingClientRect(); return { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2 }; };
@@ -95,7 +100,7 @@ function useMapZoom(viewRef, active, busyRef) {
       el.removeEventListener("touchend", end);
       el.removeEventListener("touchcancel", end);
     };
-  }, [active]);
+  }, [el, active]);
 
   // Souris (ordinateur) : glisser pour déplacer la carte zoomée (hors 📍).
   const mouseHandlers = {
@@ -118,7 +123,8 @@ function useMapZoom(viewRef, active, busyRef) {
       <button type="button" onClick={() => zoomAt(+(view.z - 0.75).toFixed(2))}>－</button>
     </div>
   );
-  return { view, mouseHandlers, controls };
+  const reset = () => setView(1, 0, 0);
+  return { view, mouseHandlers, controls, bindView, reset };
 }
 
 /* Les marqueurs gardent leur taille à l'écran quel que soit le zoom. */
@@ -135,7 +141,9 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   const before = useRef(null);
   const city = placesOf(mg.places)[mg.cityIdx]; // ville ou station balnéaire (Place la plage)
   const submitted = mg.marks && mg.marks[MYID] != null;
-  const { view, mouseHandlers, controls } = useMapZoom(viewRef, true, placing);
+  const { view, mouseHandlers, controls, bindView, reset } = useMapZoom(viewRef, true, placing);
+  // Arrivée sur les résultats : carte entière, pour voir tous les marqueurs.
+  useEffect(() => { if (mg.phase === "result") reset(); }, [mg.phase]);
   const z = view.z;
   const zoomStyle = { transform: `translate(${view.x}px,${view.y}px) scale(${z})` };
 
@@ -190,7 +198,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   }
 
   const viewport = (children, stageProps = {}) => (
-    <div className="map-viewport map-square" ref={viewRef} style={{ touchAction: z > 1 ? "none" : "pan-y" }} {...mouseHandlers}>
+    <div className="map-viewport map-square" ref={bindView} style={{ touchAction: z > 1 ? "none" : "pan-y" }} {...mouseHandlers}>
       <div className="map-zoom" style={zoomStyle}>
         <div className="map-stage" ref={stageRef} {...stageProps}>
           <FranceMap z={z} />
@@ -231,7 +239,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
           ))}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button></MgCta>
           : waiting}
       </div>
     );

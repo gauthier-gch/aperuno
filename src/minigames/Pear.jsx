@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 
 function Pear() {
@@ -95,7 +96,7 @@ export function PearGame({ room, mg, isLauncher, act, busy, waiting }) {
             ))}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button></MgCta>
           : waiting}
       </div>
     );

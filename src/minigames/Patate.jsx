@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Overlay } from "../components/common.jsx";
+import { Overlay, MgCta } from "../components/common.jsx";
 
 const PIPS = {
   1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
@@ -278,7 +278,7 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
         <div style={{ fontSize: 64 }}>💥🥔</div>
         <p className="b" style={{ fontSize: 22 }}>DROP ! Tu tiens le téléphone → cul sec 🥃</p>
         <p className="muted mb">Celui qui a l'appareil finit son verre !</p>
-        <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Patate chaude : celui qui tenait le téléphone finit son verre cul sec 🥃" })}>Terminer le tour</button>
+        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Patate chaude : celui qui tenait le téléphone finit son verre cul sec 🥃" })}>Terminer le tour</button></MgCta>
       </div>
     );
   }

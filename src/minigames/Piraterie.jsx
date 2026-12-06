@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 
 const CHEST_COUNT = 20;
 
@@ -147,12 +148,12 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
         <div style={{ fontSize: 64 }}>💥💣</div>
         <p className="b" style={{ fontSize: 22 }}>BOUM ! Tu tiens le téléphone → cul sec 🥃</p>
         <p className="muted mb">Celui qui a déterré la bombe finit son verre !</p>
-        <button
+        <MgCta><button
           className="btn btn-primary"
           disabled={busy}
           onClick={() => act({ type: "mgFinish", text: "La Piraterie : celui qui a déterré la bombe finit son verre cul sec 🥃" })}>
           Terminer le tour
-        </button>
+        </button></MgCta>
       </div>
     );
   }

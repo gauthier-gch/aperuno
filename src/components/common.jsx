@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function Shell({ children, timers }) {
   const active = (timers || []).filter((t) => t.endsAt > Date.now());
@@ -82,6 +83,18 @@ export function Overlay({ children, className = "", onClose }) {
       </div>
     </div>
   );
+}
+
+/* Bouton de fin / d'étape d'un mini-jeu, toujours visible en bas de la
+   fenêtre. Un `position:sticky` ne peut pas sortir de son parent : niché dans
+   le corps du mini-jeu (souvent sous une longue règle), le bouton restait
+   hors écran. On le téléporte donc dans un pied de page collant, enfant
+   direct de la fenêtre (voir <Minigame>). Hors mini-jeu : rendu sur place. */
+export const MgFooterCtx = createContext(undefined);
+export function MgCta({ children }) {
+  const el = useContext(MgFooterCtx);
+  if (el === undefined) return children;
+  return el ? createPortal(children, el) : null;
 }
 
 /* Échappatoire universelle si un joueur (ou le lanceur lui-même) a quitté la

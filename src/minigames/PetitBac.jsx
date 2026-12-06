@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MYID } from "../me.js";
 import { PETITBAC_CATS } from "../game/constants.js";
-import { DesignateLoser } from "../components/common.jsx";
+import { DesignateLoser, MgCta } from "../components/common.jsx";
 
 export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waiting }) {
   const [answers, setAnswers] = useState({});
@@ -49,7 +49,7 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
           <div className="apr-logo"><span className="a" style={{ fontSize: 54 }}>{mg.letter}</span></div>
           <p className="muted mt">Temps écoulé !</p>
           {isLauncher
-            ? <button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgReveal" })}>Voir les réponses</button>
+            ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgReveal" })}>Voir les réponses</button></MgCta>
             : waiting}
         </div>
       );

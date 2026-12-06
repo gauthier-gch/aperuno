@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ROULETTE } from "../game/constants.js";
-import { DesignateLoser } from "../components/common.jsx";
+import { DesignateLoser, MgCta } from "../components/common.jsx";
 
 const N = ROULETTE.length;
 const SEG = 360 / N;
@@ -49,7 +49,7 @@ export function RouletteGame({ room, mg, isLauncher, launcher, act, busy, waitin
 
       {mg.phase !== "result" && (
         isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgRouletteSpin" })}>Lancer la roue 🎡</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgRouletteSpin" })}>Lancer la roue 🎡</button></MgCta>
           : waiting
       )}
 
@@ -68,8 +68,8 @@ export function RouletteGame({ room, mg, isLauncher, launcher, act, busy, waitin
                 act({ type: "mgFinish", targetId: id, text: seg.offer ? `🎡 ${launcher.name} ${seg.offer} ${target.name} 🥃` : `🎡 ${target.name} ${seg.give}` });
               }} />
           ) : (
-            <button className="btn btn-primary" disabled={busy}
-              onClick={() => act({ type: "mgFinish", text: `🎡 ${launcher.name} ${seg.self}` })}>Terminer le tour</button>
+            <MgCta><button className="btn btn-primary" disabled={busy}
+              onClick={() => act({ type: "mgFinish", text: `🎡 ${launcher.name} ${seg.self}` })}>Terminer le tour</button></MgCta>
           )}
         </>
       )}

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 import { SUN_BURN_SIPS, SUN_BRONZE_GIVE } from "../game/seasonal.js";
 import { useClock, useRetrySend } from "./hooks.js";
 
@@ -160,13 +160,13 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
       </div>
       <p className="dim mb">Le coup de soleil est tombé à {(mg.burn / 1000).toFixed(1).replace(".", ",")} s.</p>
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: [
               bronze ? `😎 ${bronze.name} est le ${BRONZE} et distribue ${SUN_BRONZE_GIVE} gorgées` : null,
               burnt.length ? `🥵 ${burnt.map((p) => p.name).join(", ")} ${burnt.length > 1 ? "boivent" : "boit"} ${SUN_BURN_SIPS} gorgées` : null,
             ].filter(Boolean).join(" · ") || "Coup de soleil terminé ☀️",
-          })}>Terminer le tour</button>
+          })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

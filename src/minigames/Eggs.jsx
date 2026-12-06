@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 import {
   EGG_SCENES, EGG_COUNT, EGG_SHAKE_AT, EGG_GIVE, eggLayout, eggClutter,
 } from "../game/seasonal.js";
@@ -212,12 +212,12 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
       </div>
       {rows.length < room.players.length && <p className="dim mb">Les joueurs absents ne sont pas comptés.</p>}
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: winners.length
               ? `Chasse aux œufs 🐣 : ${winners.map((p) => p.name).join(", ")} ${winners.length > 1 ? "distribuent" : "distribue"} ${EGG_GIVE} gorgées, les autres boivent les œufs manquants 🍻`
               : "Chasse aux œufs 🐣 : chacun boit le nombre d'œufs manquants 🍻",
-          })}>Terminer le tour</button>
+          })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

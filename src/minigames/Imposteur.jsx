@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { MYID } from "../me.js";
 import { roleLabel, IMPOSTER_MIN } from "../game/engine.js";
-import { DesignateLoser, Ava } from "../components/common.jsx";
+import { DesignateLoser, Ava, MgCta } from "../components/common.jsx";
 
 export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiting }) {
   const [guess, setGuess] = useState("");
@@ -19,7 +19,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
       <div className="center-col">
         <p className="muted mb">Il faut au moins {IMPOSTER_MIN} joueurs pour Undercover.</p>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Undercover annulé (pas assez de joueurs)", long: false })}>Terminer</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Undercover annulé (pas assez de joueurs)", long: false })}>Terminer</button></MgCta>
           : waiting}
       </div>
     );
@@ -46,7 +46,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
         {ids.length < IMPOSTER_MIN ? (
           <>
             <p className="muted mb">Il faut au moins {IMPOSTER_MIN} joueurs présents pour jouer.</p>
-            <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Undercover annulé (pas assez de joueurs présents)", long: false })}>Annuler l'Undercover</button>
+            <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Undercover annulé (pas assez de joueurs présents)", long: false })}>Annuler l'Undercover</button></MgCta>
           </>
         ) : (
           <>
@@ -104,7 +104,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
           ))}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: title, long: false })}>Terminer le tour</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: title, long: false })}>Terminer le tour</button></MgCta>
           : waiting}
       </div>
     );
@@ -149,7 +149,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
           <p className="dim mb">Éliminés : {mg.eliminated.map((id) => (room.players.find((p) => p.id === id) || {}).name).filter(Boolean).join(", ")}</p>
         )}
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgImpToVote" })}>Tout le monde a parlé → heure de l'élimination 🗳️</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgImpToVote" })}>Tout le monde a parlé → heure de l'élimination 🗳️</button></MgCta>
           : <p className="muted dim">Quand tout le monde a parlé, {launcher.name} lance l'élimination.</p>}
       </div>
     );
@@ -226,7 +226,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
         <Tally />
         {mg.whiteGuessFailed && <p className="muted mb">Mister White n'a pas trouvé le mot.</p>}
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgImpNextRound" })}>Manche suivante ▶</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgImpNextRound" })}>Manche suivante ▶</button></MgCta>
           : waiting}
       </div>
     );

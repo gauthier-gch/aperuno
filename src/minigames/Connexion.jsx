@@ -1,4 +1,5 @@
 import React from "react";
+import { MgCta } from "../components/common.jsx";
 import { sipsFor } from "../game/constants.js";
 
 /* « Connexion » : une catégorie simple est affichée. Le décompte et les mots
@@ -18,10 +19,10 @@ export function ConnexionGame({ room, mg, isLauncher, launcher, act, busy }) {
       {isLauncher ? (
         <>
           <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => act({ type: "mgConnexionReroll" })}>🔁 Changer de catégorie</button>
-          <button className="btn btn-primary mt" disabled={busy} onClick={() => act({
+          <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: `Connexion 🔗 : les joueurs connectés boivent ${sips} gorgée${sips > 1 ? "s" : ""} 🍻`,
-          })}>Terminer le jeu</button>
+          })}>Terminer le jeu</button></MgCta>
         </>
       ) : (
         <p className="muted mt">En attente que {launcher.name} termine…</p>

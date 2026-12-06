@@ -265,6 +265,12 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .mg-sheet .btn-primary, .mg-sheet .btn-blue:not(.btn-sm) { box-shadow:0 -10px 24px rgba(20,14,44,.9), 0 12px 30px rgba(177,91,255,.4); }
 .mg-sheet .btn-primary:disabled, .mg-sheet .btn-blue:disabled { opacity:1; filter:grayscale(.7) brightness(.6); }
 .mg-sheet .sticky-cta { justify-content:center; width:100%; padding:10px 0 2px; background:linear-gradient(180deg,rgba(20,14,44,0),#140e2c 30%); }
+/* Pied de page collant des mini-jeux (boutons « Terminer », étape suivante) :
+   enfant direct de la fenêtre, donc visible sans défiler quelle que soit la
+   longueur de la règle. Il recouvre la marge basse de la fenêtre (-22px). */
+.mg-footer { position:sticky; bottom:-22px; z-index:4; margin:12px -22px -22px; padding:12px 22px 22px; display:flex; flex-direction:column; gap:8px; background:linear-gradient(180deg,rgba(20,14,44,0),#140e2c 16px); }
+.mg-footer:empty { display:none; }
+.mg-sheet .mg-footer .btn-primary { position:static; box-shadow:0 12px 30px rgba(177,91,255,.4); }
 
 /* ---- poire ---- */
 /* zone de coupe pleine largeur : on peut commencer/finir le trait hors de la poire */

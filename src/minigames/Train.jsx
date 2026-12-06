@@ -1,6 +1,6 @@
 import React from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 import {
   TRAIN_FORKS, TRAIN_MONSTERS, TRAIN_WALLS, TRAIN_SIPS, TRAIN_GIVE,
   trainFork, trainEnd, trainStage, trainDeaths, trainRevealed,
@@ -179,13 +179,13 @@ export function TrainGame({ room, mg, isLauncher, launcher, act, busy, waiting }
         ))}
       </div>
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: [
               survivors.length ? `✨ ${survivors.map((p) => p.name).join(", ")} ${survivors.length > 1 ? "distribuent" : "distribue"} ${TRAIN_GIVE} gorgées` : null,
               dead.length ? `👻 ${dead.map((p) => p.name).join(", ")} ${dead.length > 1 ? "boivent" : "boit"} ${TRAIN_SIPS} gorgées` : null,
             ].filter(Boolean).join(" · "),
-          })}>Terminer le tour</button>
+          })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

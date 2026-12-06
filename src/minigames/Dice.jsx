@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 
 /* =========================================================================
@@ -327,7 +328,7 @@ export function DiceGame({ room, mg, isLauncher, launcher, others, act, busy, wa
         <>
           <p className="b mb">{loser.name} a le plus bas ({Math.min(mg.d1, mg.d2)} contre {Math.max(mg.d1, mg.d2)}) → boit {diff} gorgée{diff > 1 ? "s" : ""} 🍻</p>
           {isLauncher ? (
-            <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips: diff })}>Terminer le tour</button>
+            <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips: diff })}>Terminer le tour</button></MgCta>
           ) : waiting}
         </>
       )}

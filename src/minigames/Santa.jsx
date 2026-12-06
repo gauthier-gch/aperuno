@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 import { cardMeta } from "../game/constants.js";
 import { CardFace } from "../components/CardFace.jsx";
@@ -77,9 +78,9 @@ export function SantaGame({ room, mg, isLauncher, act, busy, waiting }) {
         </>
       )}
       {isLauncher
-        ? <button className="btn btn-primary mt" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({
             type: "mgFinish", text: "Secret Santa 🎅 : joyeux Noël, les cadeaux sont dans vos mains ! 🎁", long: false,
-          })}>Terminer le tour <span className="dim">({nOpen}/{nGifts} ouverts)</span></button>
+          })}>Terminer le tour <span className="dim">({nOpen}/{nGifts} ouverts)</span></button></MgCta>
         : waiting}
     </div>
   );

@@ -1,6 +1,6 @@
 import React from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 import { PromptChooser } from "./PromptChooser.jsx";
 
 function Question({ text }) {
@@ -50,7 +50,7 @@ export function VoteGame({ room, mg, isLauncher, launcher, act, busy, waiting })
       {mg.partial && <p className="dim mb">Arrêt anticipé : seuls {Object.keys(mg.votes).length}/{room.players.length} joueurs ont voté.</p>}
       <p className="b mb">🏆 {many ? "Égalité ! " : ""}{names} {many ? "boivent" : "boit"} !</p>
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserIds: mg.loserIds })}>Terminer le tour</button>
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserIds: mg.loserIds })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

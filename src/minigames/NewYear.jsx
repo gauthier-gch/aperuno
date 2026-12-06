@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { MYID } from "../me.js";
-import { Ava } from "../components/common.jsx";
+import { Ava, MgCta } from "../components/common.jsx";
 import { NY_COUNT, NY_HIDE_BELOW, NY_GRACE } from "../game/seasonal.js";
 import { useClock, useRetrySend } from "./hooks.js";
 
@@ -88,10 +88,10 @@ export function NewYearGame({ room, mg, isLauncher, launcher, act, busy, waiting
         })}
       </div>
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: best ? `Compte à rebours 🎆 : ${best.name} est le plus précis ! Les retardataires boivent 🍻` : "Compte à rebours 🎆 : personne n'a appuyé, tout le monde boit 🍻",
-          })}>Terminer le tour</button>
+          })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { makeSfx } from "./hooks.js";
 
 /* Seuil d'explosion (nombre de coups d'arrosoir), tiré au lancement. */
@@ -79,10 +80,10 @@ export function FleurGame({ room, isLauncher, launcher, act, busy }) {
         </div>
         <p className="b" style={{ fontSize: 22 }}>BOUM ! La fleur a explosé 💥</p>
         <p className="muted mb">Celui qui tient le téléphone {penalty}</p>
-        <button className="btn btn-primary" disabled={busy} onClick={() => act({
+        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
           type: "mgFinish",
           text: `Arrose la fleur 🌷 : celui qui l'a fait exploser ${penalty}`,
-        })}>Terminer le tour</button>
+        })}>Terminer le tour</button></MgCta>
       </div>
     );
   }

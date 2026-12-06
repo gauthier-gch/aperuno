@@ -1,4 +1,5 @@
 import React from "react";
+import { MgCta } from "../components/common.jsx";
 
 /* Le regard : pas de décompte dans l'appli, le lanceur le fait à voix haute. */
 export function RegardGame({ isLauncher, launcher, act, busy, waiting }) {
@@ -10,7 +11,7 @@ export function RegardGame({ isLauncher, launcher, act, busy, waiting }) {
       </p>
       <p className="muted mb">Les joueurs qui se sont regardés boivent une gorgée !</p>
       {isLauncher
-        ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "👀 Les regards croisés boivent 🍻" })}>Terminer le tour</button>
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "👀 Les regards croisés boivent 🍻" })}>Terminer le tour</button></MgCta>
         : waiting}
     </div>
   );

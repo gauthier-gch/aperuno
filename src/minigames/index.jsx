@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { MYID } from "../me.js";
 import { game } from "../game/constants.js";
-import { Overlay, DesignateLoser, ManualEscape, PartialEscape, PARTIAL_KINDS, RichText } from "../components/common.jsx";
+import { Overlay, DesignateLoser, ManualEscape, PartialEscape, PARTIAL_KINDS, RichText, MgCta, MgFooterCtx } from "../components/common.jsx";
 import { SEASONS } from "../game/seasons.js";
 import { DiceGame } from "./Dice.jsx";
 import { VoteGame } from "./Vote.jsx";
@@ -47,6 +47,7 @@ export function Minigame({ room, act, busy, leave }) {
   const isLauncher = launcher && launcher.id === MYID;
   const others = room.players.map((p, i) => ({ p, i })).filter((x) => x.p.id !== launcher.id);
   const waiting = <div className="center-col"><p className="muted">En attente de {launcher.name}…</p></div>;
+  const [footer, setFooter] = useState(null); // pied de page collant (boutons de fin)
   const shared = { room, mg, g, isLauncher, launcher, others, act, busy, waiting };
 
   let body = null;
@@ -82,7 +83,7 @@ export function Minigame({ room, act, busy, leave }) {
       } else if (g.noLoser) {
         // pas de perdant à désigner (cascade, shot russe, enchère) : juste finir.
         body = isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« ${g.name} » terminé 🍻`, long: false })}>Terminer le jeu</button>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« ${g.name} » terminé 🍻`, long: false })}>Terminer le jeu</button></MgCta>
           : waiting;
       } else {
         // le lanceur désigne le perdant qui boit.
@@ -93,6 +94,7 @@ export function Minigame({ room, act, busy, leave }) {
   }
 
   return (
+    <MgFooterCtx.Provider value={footer}>
     <Overlay className="mg-sheet">
       <div className="space mb">
         {season
@@ -115,6 +117,8 @@ export function Minigame({ room, act, busy, leave }) {
           onPick={(id) => act({ type: "mgAbort", loserId: id })}
           onClose={() => act({ type: "mgAbort" })} />
       )}
+      <div className="mg-footer" ref={setFooter} />
     </Overlay>
+    </MgFooterCtx.Provider>
   );
 }

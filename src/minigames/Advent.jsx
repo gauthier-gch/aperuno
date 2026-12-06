@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
 import { ADVENT_LAYOUT, adventChallenge, adventText } from "../game/seasonal.js";
 
@@ -38,9 +39,9 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
           })}
         </div>
         {isLauncher
-          ? <button className="btn btn-primary" disabled={busy} onClick={() => act({
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
               type: "mgFinish", text: "Calendrier de l'avent 🎄 : à demain pour la prochaine case ! 🎁", long: false,
-            })}>Terminer le tour</button>
+            })}>Terminer le tour</button></MgCta>
           : waiting}
       </div>
     );
@@ -87,8 +88,8 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
       )}
 
       {isLauncher
-        ? <button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgAdventRecap" })}>
-            Voir le récap <span className="dim">({nDone}/{room.players.length} ouvertes)</span></button>
+        ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgAdventRecap" })}>
+            Voir le récap <span className="dim">({nDone}/{room.players.length} ouvertes)</span></button></MgCta>
         : waiting}
     </div>
   );
