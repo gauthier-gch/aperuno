@@ -1,6 +1,7 @@
 import React from "react";
 import { MYID } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
+import { t, msg, msgn } from "../i18n.js";
 import {
   TRAIN_FORKS, TRAIN_MONSTERS, TRAIN_WALLS, TRAIN_SIPS, TRAIN_GIVE,
   trainFork, trainEnd, trainStage, trainDeaths, trainRevealed,
@@ -53,10 +54,10 @@ export function TrainGame({ room, mg, isLauncher, launcher, act, busy, waiting }
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🎃🚃👻</div>
-        <p className="muted">3 bifurcations, 5 secondes pour choisir à chaque fois. Un des deux chemins cache un monstre… et si tu ne choisis pas, c'est le mur !</p>
+        <p className="muted">{t("3 bifurcations, 5 secondes pour choisir à chaque fois. Un des deux chemins cache un monstre… et si tu ne choisis pas, c'est le mur !")}</p>
         {isLauncher
-          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgTrainStart" })}>En voiture ! 🚃</button>
-          : <p className="muted mt">En attente que {launcher.name} fasse partir le train…</p>}
+          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgTrainStart" })}>{t("En voiture ! 🚃")}</button>
+          : <p className="muted mt">{t("En attente que {name} fasse partir le train…", { name: launcher.name })}</p>}
       </div>
     );
   }
@@ -81,7 +82,7 @@ export function TrainGame({ room, mg, isLauncher, launcher, act, busy, waiting }
         <div className={"train-stage" + (rolling ? " rolling" : "")}>
           <div className="train-rails" />
           <Passengers room={room} deaths={deaths} />
-          <div className="train-fork-no">Bifurcation {Math.min(f + 1, TRAIN_FORKS)}/{TRAIN_FORKS}</div>
+          <div className="train-fork-no">{t("Bifurcation {a}/{b}", { a: Math.min(f + 1, TRAIN_FORKS), b: TRAIN_FORKS })}</div>
           {showFork && (
             <div className="train-fork">
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="train-branches">
@@ -131,27 +132,29 @@ export function TrainGame({ room, mg, isLauncher, launcher, act, busy, waiting }
           {st.step === "choose" && !deadBefore && (
             <div className="train-choice">
               <button className={"btn train-btn" + (myChoice === "L" ? " on" : "")} disabled={busy || !!myChoice}
-                onClick={() => act({ type: "mgTrainChoose", fork: f, side: "L" })}>⬅️<br />Gauche</button>
+                onClick={() => act({ type: "mgTrainChoose", fork: f, side: "L" })}>⬅️<br />{t("Gauche")}</button>
               <span className="train-timer">{secLeft}</span>
               <button className={"btn train-btn" + (myChoice === "R" ? " on" : "")} disabled={busy || !!myChoice}
-                onClick={() => act({ type: "mgTrainChoose", fork: f, side: "R" })}>➡️<br />Droite</button>
+                onClick={() => act({ type: "mgTrainChoose", fork: f, side: "R" })}>➡️<br />{t("Droite")}</button>
             </div>
           )}
         </div>
 
-        {st.step === "prep" && <p className="b">Attachez vos ceintures… 🎢</p>}
+        {st.step === "prep" && <p className="b">{t("Attachez vos ceintures… 🎢")}</p>}
         {deadBefore ? (
-          <p className="muted">{deaths[MYID].ic} {cap(deaths[MYID].name)} t'a attrapé : bois {TRAIN_SIPS} gorgées et regarde la suite 👀</p>
+          <p className="muted">{deaths[MYID].ic} {t("{monster} t'a attrapé : bois {n} gorgées et regarde la suite 👀", { monster: cap(t(deaths[MYID].name)), n: TRAIN_SIPS })}</p>
         ) : st.step === "choose" ? (
-          <p className="b">{myChoice ? `Tu pars à ${myChoice === "L" ? "gauche" : "droite"}… 🤞` : "Gauche ou droite ? Vite ! ⏱️"}</p>
+          <p className="b">{myChoice ? (myChoice === "L" ? t("Tu pars à gauche… 🤞") : t("Tu pars à droite… 🤞")) : t("Gauche ou droite ? Vite ! ⏱️")}</p>
         ) : revealing ? (
           diedHere
-            ? <p className="b">{deaths[MYID].ic} {cap(deaths[MYID].name)} t'a attrapé{deaths[MYID].wall ? " dans le mur" : ""} ! Bois {TRAIN_SIPS} gorgées 🍻</p>
-            : <p className="b">Ouf, tu t'en sors ! ✨</p>
+            ? <p className="b">{deaths[MYID].ic} {deaths[MYID].wall
+                ? t("{monster} t'a attrapé dans le mur ! Bois {n} gorgées 🍻", { monster: cap(t(deaths[MYID].name)), n: TRAIN_SIPS })
+                : t("{monster} t'a attrapé ! Bois {n} gorgées 🍻", { monster: cap(t(deaths[MYID].name)), n: TRAIN_SIPS })}</p>
+            : <p className="b">{t("Ouf, tu t'en sors ! ✨")}</p>
         ) : st.step === "ride" ? (
-          <p className="muted">Le train fonce dans le noir… 🌑</p>
+          <p className="muted">{t("Le train fonce dans le noir… 🌑")}</p>
         ) : (
-          <p className="muted">Fin du parcours… 🏁</p>
+          <p className="muted">{t("Fin du parcours… 🏁")}</p>
         )}
       </div>
     );
@@ -168,27 +171,36 @@ export function TrainGame({ room, mg, isLauncher, launcher, act, busy, waiting }
         {survivors.map((p) => (
           <div className="pb-row space" key={p.id}>
             <span className="row" style={{ alignItems: "center", gap: 8 }}><Ava p={p} size={24} /> <b style={{ margin: 0 }}>{p.name}</b></span>
-            <b className="w">✨ distribue {TRAIN_GIVE}</b>
+            <b className="w">{t("✨ distribue {n}", { n: TRAIN_GIVE })}</b>
           </div>
         ))}
         {dead.map((p) => (
           <div className="pb-row space" key={p.id}>
             <span className="row" style={{ alignItems: "center", gap: 8 }}><Ava p={p} size={24} /> <b style={{ margin: 0 }}>{p.name}</b></span>
-            <span className="muted" style={{ textAlign: "right" }}>{deaths[p.id].ic} bifurcation {deaths[p.id].fork + 1}<br /><b className="w">boit {TRAIN_SIPS} 🍻</b></span>
+            <span className="muted" style={{ textAlign: "right" }}>{deaths[p.id].ic} {t("bifurcation {n}", { n: deaths[p.id].fork + 1 })}<br /><b className="w">{t("boit {n} 🍻", { n: TRAIN_SIPS })}</b></span>
           </div>
         ))}
       </div>
       {isLauncher
         ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
-            text: [
-              survivors.length ? `✨ ${survivors.map((p) => p.name).join(", ")} ${survivors.length > 1 ? "distribuent" : "distribue"} ${TRAIN_GIVE} gorgées` : null,
-              dead.length ? `👻 ${dead.map((p) => p.name).join(", ")} ${dead.length > 1 ? "boivent" : "boit"} ${TRAIN_SIPS} gorgées` : null,
-            ].filter(Boolean).join(" · "),
-          })}>Terminer le tour</button></MgCta>
+            text: trainSummary(survivors, dead),
+          })}>{t("Terminer le tour")}</button></MgCta>
         : waiting}
     </div>
   );
+}
+
+/* Annonce de fin (message partagé, traduit sur chaque téléphone). */
+function trainSummary(survivors, dead) {
+  const a = survivors.length
+    ? msgn(survivors.length, "✨ {names} distribue {give} gorgées", "✨ {names} distribuent {give} gorgées", { names: survivors.map((p) => p.name).join(", "), give: TRAIN_GIVE })
+    : null;
+  const b = dead.length
+    ? msgn(dead.length, "👻 {names} boit {sips} gorgées", "👻 {names} boivent {sips} gorgées", { names: dead.map((p) => p.name).join(", "), sips: TRAIN_SIPS })
+    : null;
+  if (a && b) return msg("{a} · {b}", { a, b });
+  return a || b || msg("Fin du parcours… 🏁");
 }
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

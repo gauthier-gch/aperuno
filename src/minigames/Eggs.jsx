@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { MYID } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
+import { t, msg, msgn } from "../i18n.js";
 import {
   EGG_SCENES, EGG_COUNT, EGG_SHAKE_AT, EGG_GIVE, eggLayout, eggClutter,
 } from "../game/seasonal.js";
@@ -96,7 +97,7 @@ function Scene({ mg, found, onFind, shake, hideEggs }) {
             )}
             <span className="egg-obj" style={{ fontSize: sp.size, transform: sp.flip ? "scaleX(-1)" : undefined }}>{sp.emoji}</span>
             {hasEgg && !got && (
-              <button className="egg-hit" aria-label="Œuf"
+              <button className="egg-hit" aria-label={t("Œuf")}
                 style={{ width: eggW + 12, height: eggH + 12, left: `calc(50% + ${sp.ex * sp.size}px)`, top: `${sp.ey * 100}%` }}
                 onClick={() => onFind(k)} />
             )}
@@ -143,11 +144,11 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>{sc.emoji}🥚</div>
-        <p className="muted">Lieu de la chasse : <b className="w">{sc.name}</b></p>
-        <p className="muted">10 œufs cachés, 20 secondes. Pince l'écran pour zoomer 🔍</p>
+        <p className="muted">{t("Lieu de la chasse :")} <b className="w">{t(sc.name)}</b></p>
+        <p className="muted">{t("10 œufs cachés, 20 secondes. Pince l'écran pour zoomer 🔍")}</p>
         {isLauncher
-          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgEggStart" })}>Lancer la chasse 🐣</button>
-          : <p className="muted mt">En attente que {launcher.name} lance la chasse…</p>}
+          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgEggStart" })}>{t("Lancer la chasse 🐣")}</button>
+          : <p className="muted mt">{t("En attente que {name} lance la chasse…", { name: launcher.name })}</p>}
       </div>
     );
   }
@@ -160,7 +161,7 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
     return (
       <div className="center-col">
         <div className="space" style={{ width: "100%" }}>
-          <b>{sc.emoji} {sc.name}</b>
+          <b>{sc.emoji} {t(sc.name)}</b>
           <b className="egg-count">🥚 {found.size}/{EGG_COUNT}</b>
         </div>
         <div className="egg-timer"><span style={{ width: `${pct * 100}%` }} /></div>
@@ -168,11 +169,11 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
           <div className="egg-zoom" style={{ transform: `translate(${pan.x}px,${pan.y}px) scale(${zoom})` }}>
             <Scene mg={mg} found={found} onFind={onFind} shake={shake} hideEggs={!started} />
           </div>
-          {!started && <div className="egg-ready">Prêts ? 🐣</div>}
+          {!started && <div className="egg-ready">{t("Prêts ? 🐣")}</div>}
           {(finished || submitted) && (
             <div className="egg-ready small">
-              {found.size >= EGG_COUNT ? "🎉 Tous trouvés !" : "⏰ Temps écoulé !"}
-              <span className="muted">En attente des autres… ({n}/{room.players.length})</span>
+              {found.size >= EGG_COUNT ? t("🎉 Tous trouvés !") : t("⏰ Temps écoulé !")}
+              <span className="muted">{t("En attente des autres… ({a}/{b})", { a: n, b: room.players.length })}</span>
             </div>
           )}
           <div className="map-zoom-ctrl">
@@ -181,7 +182,7 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
             <button onClick={zoomOut}>－</button>
           </div>
         </div>
-        <p className="dim">{shake ? "Les œufs tremblent… vite ! 😱" : "Pince pour zoomer, touche un œuf pour le ramasser."}</p>
+        <p className="dim">{shake ? t("Les œufs tremblent… vite ! 😱") : t("Pince pour zoomer, touche un œuf pour le ramasser.")}</p>
       </div>
     );
   }
@@ -204,20 +205,20 @@ export function EggsGame({ room, mg, isLauncher, launcher, act, busy, waiting })
               </span>
               <span className="muted" style={{ textAlign: "right" }}>
                 🥚 {f}/{EGG_COUNT}<br />
-                <b className="w">{f >= EGG_COUNT ? `distribue ${EGG_GIVE} 🎁` : `boit ${EGG_COUNT - f} 🍻`}</b>
+                <b className="w">{f >= EGG_COUNT ? t("distribue {n} 🎁", { n: EGG_GIVE }) : t("boit {n} 🍻", { n: EGG_COUNT - f })}</b>
               </span>
             </div>
           );
         })}
       </div>
-      {rows.length < room.players.length && <p className="dim mb">Les joueurs absents ne sont pas comptés.</p>}
+      {rows.length < room.players.length && <p className="dim mb">{t("Les joueurs absents ne sont pas comptés.")}</p>}
       {isLauncher
         ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
             text: winners.length
-              ? `Chasse aux œufs 🐣 : ${winners.map((p) => p.name).join(", ")} ${winners.length > 1 ? "distribuent" : "distribue"} ${EGG_GIVE} gorgées, les autres boivent les œufs manquants 🍻`
-              : "Chasse aux œufs 🐣 : chacun boit le nombre d'œufs manquants 🍻",
-          })}>Terminer le tour</button></MgCta>
+              ? msgn(winners.length, "Chasse aux œufs 🐣 : {names} distribue {give} gorgées, les autres boivent les œufs manquants 🍻", "Chasse aux œufs 🐣 : {names} distribuent {give} gorgées, les autres boivent les œufs manquants 🍻", { names: winners.map((p) => p.name).join(", "), give: EGG_GIVE })
+              : msg("Chasse aux œufs 🐣 : chacun boit le nombre d'œufs manquants 🍻"),
+          })}>{t("Terminer le tour")}</button></MgCta>
         : waiting}
     </div>
   );

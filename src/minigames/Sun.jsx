@@ -3,14 +3,17 @@ import { MYID } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { SUN_BURN_SIPS, SUN_BRONZE_GIVE } from "../game/seasonal.js";
 import { useClock, useRetrySend } from "./hooks.js";
+import { t, msg, msgn, getLang } from "../i18n.js";
 
-const BRONZE = "Bronzé Mamacita Caramielo";
+const BRONZE = "Bronzé Mamacita Caramielo"; // titre comique : non traduit
+/* Secondes avec une décimale (virgule en FR / ES, point en EN). */
+const secs = (ms) => { const v = (ms / 1000).toFixed(1); return getLang() === "en" ? v : v.replace(".", ","); };
 
 /* Thermomètre NON gradué : le mercure monte avec la chaleur. */
 function Thermometer({ pct, burnt }) {
   const h = 172 * Math.min(1, Math.max(0, pct));
   return (
-    <svg className={"sun-thermo" + (burnt ? " burnt" : "")} viewBox="0 0 44 240" aria-label="Thermomètre">
+    <svg className={"sun-thermo" + (burnt ? " burnt" : "")} viewBox="0 0 44 240" aria-label={t("Thermomètre")}>
       <defs>
         <linearGradient id="merc" x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor="#ff9b2f" /><stop offset="1" stopColor="#ff2d55" />
@@ -37,7 +40,7 @@ function skinColor(tan, burnt) {
 function Bather({ tan, burnt, shaded }) {
   const skin = skinColor(tan, burnt);
   return (
-    <svg className="sun-bather" viewBox="0 0 60 112" aria-label="Bonhomme">
+    <svg className="sun-bather" viewBox="0 0 60 112" aria-label={t("Bonhomme")}>
       <line x1="22" y1="40" x2="10" y2="62" stroke={skin} strokeWidth="6" strokeLinecap="round" />
       <line x1="38" y1="40" x2="50" y2="62" stroke={skin} strokeWidth="6" strokeLinecap="round" />
       <line x1="25" y1="70" x2="22" y2="104" stroke={skin} strokeWidth="7" strokeLinecap="round" />
@@ -66,8 +69,8 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
   const [local, setLocal] = useState(null);
   const shade = mg.shade || {};
   const stored = typeof shade[MYID] === "number";
-  const t = playing ? now - mg.startsAt : 0;
-  const burntNow = playing && t >= mg.burn;
+  const el = playing ? now - mg.startsAt : 0; // temps écoulé (ms)
+  const burntNow = playing && el >= mg.burn;
 
   useRetrySend(playing && local != null && !stored && local < mg.burn, () => act({ type: "mgSunShade", t: local }));
   useRetrySend(playing && burntNow, () => act({ type: "mgSunEnd" }), isLauncher ? 300 : 2500);
@@ -76,22 +79,22 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>☀️🏖️</div>
-        <p className="muted">La chaleur va monter petit à petit. Va à l'ombre quand tu veux… mais pas trop tôt : le dernier à partir sans brûler devient le <b className="w">{BRONZE}</b> 😎</p>
+        <p className="muted">{t("La chaleur va monter petit à petit. Va à l'ombre quand tu veux… mais pas trop tôt : le dernier à partir sans brûler devient le {title} 😎").split("{title}").map((part, i) => (i ? [<b key={i} className="w">{BRONZE}</b>, part] : part))}</p>
         {isLauncher
-          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgSunStart" })}>Tout le monde au soleil ☀️</button>
-          : <p className="muted mt">En attente que {launcher.name} lance la séance bronzage…</p>}
+          ? <button className="btn btn-blue mt" disabled={busy} onClick={() => act({ type: "mgSunStart" })}>{t("Tout le monde au soleil ☀️")}</button>
+          : <p className="muted mt">{t("En attente que {name} lance la séance bronzage…", { name: launcher.name })}</p>}
       </div>
     );
   }
 
   if (playing) {
-    const started = t >= 0;
-    const pct = Math.max(0, t) / mg.duration;
+    const started = el >= 0;
+    const pct = Math.max(0, el) / mg.duration;
     const inShade = stored || (local != null && local < mg.burn);
     // Bronzage figé au moment où l'on part à l'ombre.
     const shadeAt = stored ? shade[MYID] : local;
     // (rapporté à la durée totale, pas au coup de soleil : rien ne trahit son moment)
-    const tan = (inShade ? shadeAt : Math.max(0, t)) / (mg.duration * 0.9);
+    const tan = (inShade ? shadeAt : Math.max(0, el)) / (mg.duration * 0.9);
     return (
       <div className="center-col">
         <div className="sun-row">
@@ -104,9 +107,9 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
             </div>
           </div>
         </div>
-        {!started ? <p className="b">Prêts ? Crème solaire… 🧴</p>
-          : burntNow ? <p className="b sun-burn">🔥 COUP DE SOLEIL ! 🔥</p>
-          : <p className="muted">La chaleur monte… 🌡️</p>}
+        {!started ? <p className="b">{t("Prêts ? Crème solaire… 🧴")}</p>
+          : burntNow ? <p className="b sun-burn">{t("🔥 COUP DE SOLEIL ! 🔥")}</p>
+          : <p className="muted">{t("La chaleur monte… 🌡️")}</p>}
         <div className="wrap" style={{ justifyContent: "center", margin: "6px 0 10px" }}>
           {room.players.map((p) => (
             <span key={p.id} className={"sun-chip" + (typeof shade[p.id] === "number" ? " shade" : "")}>
@@ -115,11 +118,11 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
           ))}
         </div>
         {inShade
-          ? <p className="muted">⛱️ Tu es à l'ombre. Les autres osent rester…</p>
+          ? <p className="muted">{t("⛱️ Tu es à l'ombre. Les autres osent rester…")}</p>
           : (
             <button className="btn btn-blue" disabled={!started || burntNow}
               onClick={() => { const v = Date.now() - mg.startsAt; setLocal(v); act({ type: "mgSunShade", t: v }); }}>
-              Aller à l'ombre ⛱️
+              {t("Aller à l'ombre ⛱️")}
             </button>
           )}
       </div>
@@ -135,39 +138,48 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
       {bronze ? (
         <>
           <div className="sun-winner"><Ava p={bronze} size={84} /></div>
-          <p className="b" style={{ fontSize: 18 }}>{bronze.name} est le {BRONZE} 😎</p>
-          <p className="muted mb">Il/elle distribue <b className="w">{SUN_BRONZE_GIVE} gorgées</b> et garde ses lunettes jusqu'au prochain coup de soleil.</p>
+          <p className="b" style={{ fontSize: 18 }}>{t("{name} est le {title} 😎", { name: bronze.name, title: BRONZE })}</p>
+          <p className="muted mb">{t("Il/elle distribue {sips} et garde ses lunettes jusqu'au prochain coup de soleil.").split("{sips}").map((part, i) => (i ? [<b key={i} className="w">{t("{n} gorgées", { n: SUN_BRONZE_GIVE })}</b>, part] : part))}</p>
         </>
       ) : (
         <>
           <div style={{ fontSize: 52 }}>🥵</div>
-          <p className="b mb">Personne n'est allé à l'ombre à temps !</p>
+          <p className="b mb">{t("Personne n'est allé à l'ombre à temps !")}</p>
         </>
       )}
       <div className="pb-table" style={{ width: "100%" }}>
         {order.map((p, i) => (
           <div className="pb-row space" key={p.id}>
             <span className="row" style={{ alignItems: "center", gap: 8 }}><b style={{ margin: 0 }}>{i === 0 ? "😎" : "⛱️"}</b> {p.name}</span>
-            <span className="muted">à l'ombre après {(shade[p.id] / 1000).toFixed(1).replace(".", ",")} s</span>
+            <span className="muted">{t("à l'ombre après {s} s", { s: secs(shade[p.id]) })}</span>
           </div>
         ))}
         {burnt.map((p) => (
           <div className="pb-row space" key={p.id}>
             <span className="row" style={{ alignItems: "center", gap: 8 }}><b style={{ margin: 0 }}>🥵</b> {p.name}</span>
-            <b className="w">coup de soleil : boit {SUN_BURN_SIPS} 🍻</b>
+            <b className="w">{t("coup de soleil : boit {n} 🍻", { n: SUN_BURN_SIPS })}</b>
           </div>
         ))}
       </div>
-      <p className="dim mb">Le coup de soleil est tombé à {(mg.burn / 1000).toFixed(1).replace(".", ",")} s.</p>
+      <p className="dim mb">{t("Le coup de soleil est tombé à {s} s.", { s: secs(mg.burn) })}</p>
       {isLauncher
         ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
             type: "mgFinish",
-            text: [
-              bronze ? `😎 ${bronze.name} est le ${BRONZE} et distribue ${SUN_BRONZE_GIVE} gorgées` : null,
-              burnt.length ? `🥵 ${burnt.map((p) => p.name).join(", ")} ${burnt.length > 1 ? "boivent" : "boit"} ${SUN_BURN_SIPS} gorgées` : null,
-            ].filter(Boolean).join(" · ") || "Coup de soleil terminé ☀️",
-          })}>Terminer le tour</button></MgCta>
+            text: sunSummary(bronze, burnt),
+          })}>{t("Terminer le tour")}</button></MgCta>
         : waiting}
     </div>
   );
+}
+
+/* Annonce de fin (message partagé, traduit sur chaque téléphone). */
+function sunSummary(bronze, burnt) {
+  const a = bronze
+    ? msg("😎 {name} est le {title} et distribue {give} gorgées", { name: bronze.name, title: BRONZE, give: SUN_BRONZE_GIVE })
+    : null;
+  const b = burnt.length
+    ? msgn(burnt.length, "🥵 {names} boit {sips} gorgées", "🥵 {names} boivent {sips} gorgées", { names: burnt.map((p) => p.name).join(", "), sips: SUN_BURN_SIPS })
+    : null;
+  if (a && b) return msg("{a} · {b}", { a, b });
+  return a || b || msg("Coup de soleil terminé ☀️");
 }

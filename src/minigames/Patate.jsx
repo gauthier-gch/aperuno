@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Overlay, MgCta } from "../components/common.jsx";
+import { t, msg } from "../i18n.js";
 
 const PIPS = {
   1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
@@ -162,8 +163,8 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🥔🔥</div>
-        <p className="muted">Patate chaude sur le téléphone de <b className="w">{launcher.name}</b>.</p>
-        <p className="muted">Passez-vous l'appareil dès qu'un 6 tombe. Celui qui l'a au drop finit son verre 🥃 !</p>
+        <p className="muted">{t("Patate chaude sur le téléphone de {name}.").split("{name}").map((part, i) => (i ? [<b key={i} className="w">{launcher.name}</b>, part] : part))}</p>
+        <p className="muted">{t("Passez-vous l'appareil dès qu'un 6 tombe. Celui qui l'a au drop finit son verre 🥃 !")}</p>
       </div>
     );
   }
@@ -251,21 +252,21 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 56 }}>🥔🔥</div>
-        <button className="btn btn-primary mt" disabled={busy} onClick={() => setChecklist(true)}>C'est parti 🥔🔥</button>
+        <button className="btn btn-primary mt" disabled={busy} onClick={() => setChecklist(true)}>{t("C'est parti 🥔🔥")}</button>
         {checklist && (
           <Overlay onClose={() => setChecklist(false)}>
-            <h3 className="h-title">Avant de lancer 🔊</h3>
+            <h3 className="h-title">{t("Avant de lancer 🔊")}</h3>
             <div className="col-gap mb">
               <label className="check-row">
                 <input type="checkbox" checked={soundOn} onChange={(e) => setSoundOn(e.target.checked)} />
-                <span>Mets ton tel en mode son<span className="muted dim check-sub">Sur iPhone, le petit switch « silencieux » peut bloquer le son</span></span>
+                <span>{t("Mets ton tel en mode son")}<span className="muted dim check-sub">{t("Sur iPhone, le petit switch « silencieux » peut bloquer le son")}</span></span>
               </label>
               <label className="check-row">
                 <input type="checkbox" checked={volumeUp} onChange={(e) => setVolumeUp(e.target.checked)} />
-                <span>Augmente le volume de ton tel</span>
+                <span>{t("Augmente le volume de ton tel")}</span>
               </label>
             </div>
-            <button className="btn btn-primary" disabled={busy} onClick={() => { setChecklist(false); startGame(); }}>Lancer la patate chaude 🥔🔥</button>
+            <button className="btn btn-primary" disabled={busy} onClick={() => { setChecklist(false); startGame(); }}>{t("Lancer la patate chaude 🥔🔥")}</button>
           </Overlay>
         )}
       </div>
@@ -276,9 +277,9 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col pop">
         <div style={{ fontSize: 64 }}>💥🥔</div>
-        <p className="b" style={{ fontSize: 22 }}>DROP ! Tu tiens le téléphone → cul sec 🥃</p>
-        <p className="muted mb">Celui qui a l'appareil finit son verre !</p>
-        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: "Patate chaude : celui qui tenait le téléphone finit son verre cul sec 🥃" })}>Terminer le tour</button></MgCta>
+        <p className="b" style={{ fontSize: 22 }}>{t("DROP ! Tu tiens le téléphone → cul sec 🥃")}</p>
+        <p className="muted mb">{t("Celui qui a l'appareil finit son verre !")}</p>
+        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: msg("Patate chaude : celui qui tenait le téléphone finit son verre cul sec 🥃") })}>{t("Terminer le tour")}</button></MgCta>
       </div>
     );
   }
@@ -289,9 +290,9 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
     <div className="center-col">
       <div className="dice-row"><div className="dice-col"><Die value={value} rolling={rolling} /></div></div>
       {isSix && !rolling
-        ? <p className="b" style={{ color: "var(--gold)", fontSize: 18 }}>6 ! 👉 Passe le téléphone (garde le 6 affiché) !</p>
-        : <p className="muted">{rolling ? "…" : "Fais 6 pour pouvoir passer le téléphone."}</p>}
-      <button className="btn btn-blue mt" disabled={rolling} onClick={rollDie}>Lancer le dé 🎲</button>
+        ? <p className="b" style={{ color: "var(--gold)", fontSize: 18 }}>{t("6 ! 👉 Passe le téléphone (garde le 6 affiché) !")}</p>
+        : <p className="muted">{rolling ? "…" : t("Fais 6 pour pouvoir passer le téléphone.")}</p>}
+      <button className="btn btn-blue mt" disabled={rolling} onClick={rollDie}>{t("Lancer le dé 🎲")}</button>
     </div>
   );
 }
