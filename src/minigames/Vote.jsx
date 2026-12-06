@@ -2,11 +2,12 @@ import React from "react";
 import { MYID } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { PromptChooser } from "./PromptChooser.jsx";
+import { t } from "../i18n.js";
 
 function Question({ text }) {
   return (
     <div className="panel mb" style={{ width: "100%", textAlign: "center" }}>
-      <b className="apr-serif" style={{ fontSize: 20 }}>{text}</b>
+      <b className="apr-serif" style={{ fontSize: 20 }}>{t(text)}</b>
     </div>
   );
 }
@@ -14,8 +15,10 @@ function Question({ text }) {
 export function VoteGame({ room, mg, isLauncher, launcher, act, busy, waiting }) {
   /* ---- intro : le lanceur choisit la question (suggestion ou la sienne) ---- */
   if (mg.phase === "intro") {
-    return <PromptChooser mg={mg} isLauncher={isLauncher} launcher={launcher} act={act} busy={busy}
-      what="la question" placeholder="Écris ta propre question…" startLabel="Lancer le vote 🗳️" />;
+    return <PromptChooser mg={mg} isLauncher={isLauncher} act={act} busy={busy}
+      waitLabel={t("{name} choisit la question…", { name: launcher.name })}
+      chooseLabel={t("Choisis la question (suggestion ou la tienne) :")}
+      placeholder={t("Écris ta propre question…")} startLabel={t("Lancer le vote 🗳️")} />;
   }
 
   if (mg.phase !== "result") {
@@ -23,18 +26,18 @@ export function VoteGame({ room, mg, isLauncher, launcher, act, busy, waiting })
       return (
         <div className="center-col">
           <Question text={mg.word} />
-          <p className="muted">✅ Vote enregistré. En attente des autres… ({Object.keys(mg.votes).length}/{room.players.length})</p>
+          <p className="muted">{t("✅ Vote enregistré. En attente des autres… ({done}/{total})", { done: Object.keys(mg.votes).length, total: room.players.length })}</p>
         </div>
       );
     }
     return (
       <div>
         <Question text={mg.word} />
-        <p className="muted mb">Vote en secret (tu peux voter pour toi) — le plus voté boit :</p>
+        <p className="muted mb">{t("Vote en secret (tu peux voter pour toi) — le plus voté boit :")}</p>
         <div className="wrap">
           {room.players.map((p) => (
             <button key={p.id} className="btn btn-ghost btn-sm auto" disabled={busy} onClick={() => act({ type: "mgVote", targetId: p.id })}>
-              <Ava p={p} size={20} /> {p.name}{p.id === MYID ? " (moi)" : ""}
+              <Ava p={p} size={20} /> {p.name}{p.id === MYID ? " " + t("(moi)") : ""}
             </button>
           ))}
         </div>
@@ -47,10 +50,10 @@ export function VoteGame({ room, mg, isLauncher, launcher, act, busy, waiting })
   return (
     <div className="pop center">
       {mg.word && <Question text={mg.word} />}
-      {mg.partial && <p className="dim mb">Arrêt anticipé : seuls {Object.keys(mg.votes).length}/{room.players.length} joueurs ont voté.</p>}
-      <p className="b mb">🏆 {many ? "Égalité ! " : ""}{names} {many ? "boivent" : "boit"} !</p>
+      {mg.partial && <p className="dim mb">{t("Arrêt anticipé : seuls {done}/{total} joueurs ont voté.", { done: Object.keys(mg.votes).length, total: room.players.length })}</p>}
+      <p className="b mb">{many ? t("🏆 Égalité ! {names} boivent !", { names }) : t("🏆 {names} boit !", { names })}</p>
       {isLauncher
-        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserIds: mg.loserIds })}>Terminer le tour</button></MgCta>
+        ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserIds: mg.loserIds })}>{t("Terminer le tour")}</button></MgCta>
         : waiting}
     </div>
   );

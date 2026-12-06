@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t, tr, msg } from "../i18n.js";
 import { ADVENT_LAYOUT, adventChallenge, adventText } from "../game/seasonal.js";
 
 /* Calendrier de l'avent (décembre) : une maison de Noël à 24 cases. Chaque
@@ -25,23 +26,23 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
     return (
       <div className="center-col">
         <div style={{ fontSize: 44 }}>🎄</div>
-        <p className="muted mb">Récap du calendrier : à chacun son défi !</p>
+        <p className="muted mb">{t("Récap du calendrier : à chacun son défi !")}</p>
         <div className="pb-table" style={{ width: "100%" }}>
           {room.players.map((p) => {
             const n = picks[p.id];
             const c = n ? challengeAt(n) : null;
             return (
               <div className={"pb-row adv-recap-row" + (p.id === MYID ? " me" : "")} key={p.id}>
-                <b>{p.name} {n && <span className="dim">· case {n}</span>}</b>
-                <span className="muted">{c ? <>{c.ic} {adventText(c, room.mode)}</> : "n'a pas ouvert de case"}</span>
+                <b>{p.name} {n && <span className="dim">{t("· case {n}", { n })}</span>}</b>
+                <span className="muted">{c ? <>{c.ic} {tr(adventText(c, room.mode))}</> : t("n'a pas ouvert de case")}</span>
               </div>
             );
           })}
         </div>
         {isLauncher
           ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({
-              type: "mgFinish", text: "Calendrier de l'avent 🎄 : à demain pour la prochaine case ! 🎁", long: false,
-            })}>Terminer le tour</button></MgCta>
+              type: "mgFinish", text: msg("Calendrier de l'avent 🎄 : à demain pour la prochaine case ! 🎁"), long: false,
+            })}>{t("Terminer le tour")}</button></MgCta>
           : waiting}
       </div>
     );
@@ -52,18 +53,18 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
       {/* Une fois la case ouverte, le défi passe au-dessus de la maison
           (sinon il serait caché sous le bouton « Terminer » collant). */}
       {full ? (
-        <p className="muted">Ton calendrier est terminé : toutes les cases sont ouvertes 🎉</p>
+        <p className="muted">{t("Ton calendrier est terminé : toutes les cases sont ouvertes 🎉")}</p>
       ) : !myPick ? (
-        <p className="b">Choisis une case et ouvre-la ! 🎁</p>
+        <p className="b">{t("Choisis une case et ouvre-la ! 🎁")}</p>
       ) : mine && (
         <div className="adv-reveal">
           <span className="ic">{mine.ic}</span>
-          <p className="dim">Case {myPick}</p>
-          <b>{adventText(mine, room.mode)}</b>
+          <p className="dim">{t("Case {n}", { n: myPick })}</p>
+          <b>{tr(adventText(mine, room.mode))}</b>
           {mine.info && (
             <>
-              <button className="adv-info" aria-label="Explication" onClick={() => setInfo((x) => !x)}>i</button>
-              {info && <p className="muted adv-info-txt">{mine.info}</p>}
+              <button className="adv-info" aria-label={t("Explication")} onClick={() => setInfo((x) => !x)}>i</button>
+              {info && <p className="muted adv-info-txt">{t(mine.info)}</p>}
             </>
           )}
         </div>
@@ -80,7 +81,7 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
             const c = challengeAt(picks[p.id]);
             return (
               <p key={p.id} className="muted">
-                <b className="w">{p.name}</b> · case {picks[p.id]} : {c ? <>{c.ic} {adventText(c, room.mode)}</> : "…"}
+                <b className="w">{p.name}</b> · {t("case {n}", { n: picks[p.id] })} : {c ? <>{c.ic} {tr(adventText(c, room.mode))}</> : "…"}
               </p>
             );
           })}
@@ -89,7 +90,7 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
 
       {isLauncher
         ? <MgCta><button className="btn btn-primary mt" disabled={busy} onClick={() => act({ type: "mgAdventRecap" })}>
-            Voir le récap <span className="dim">({nDone}/{room.players.length} ouvertes)</span></button></MgCta>
+            {t("Voir le récap")} <span className="dim">{t("({done}/{total} ouvertes)", { done: nDone, total: room.players.length })}</span></button></MgCta>
         : waiting}
     </div>
   );
@@ -111,7 +112,7 @@ function AdventHouse({ opened, current, challengeAt, disabled, onOpen }) {
           return (
             <button key={n} type="button"
               className={"adv-cell" + (isOpen ? " open" : "") + (current === n ? " now" : "") + (n % 3 === 0 ? " alt" : "")}
-              disabled={disabled || isOpen} aria-label={`Case ${n}`}
+              disabled={disabled || isOpen} aria-label={t("Case {n}", { n })}
               onClick={() => onOpen(n)}>
               <span className="adv-back">{c ? c.ic : ""}</span>
               <span className="adv-door"><span>{n}</span></span>

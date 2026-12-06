@@ -3,6 +3,8 @@ import { MYID } from "../me.js";
 import { game } from "../game/constants.js";
 import { Overlay, DesignateLoser, ManualEscape, PartialEscape, PARTIAL_KINDS, RichText, MgCta, MgFooterCtx } from "../components/common.jsx";
 import { SEASONS } from "../game/seasons.js";
+import { t, msg } from "../i18n.js";
+import { gameName, gameRule } from "../i18n/labels.js";
 import { DiceGame } from "./Dice.jsx";
 import { VoteGame } from "./Vote.jsx";
 import { PetitBacGame } from "./PetitBac.jsx";
@@ -46,7 +48,7 @@ export function Minigame({ room, act, busy, leave }) {
   const launcher = room.players[mg.launcherIdx];
   const isLauncher = launcher && launcher.id === MYID;
   const others = room.players.map((p, i) => ({ p, i })).filter((x) => x.p.id !== launcher.id);
-  const waiting = <div className="center-col"><p className="muted">En attente de {launcher.name}…</p></div>;
+  const waiting = <div className="center-col"><p className="muted">{t("En attente de {name}…", { name: launcher.name })}</p></div>;
   const [footer, setFooter] = useState(null); // pied de page collant (boutons de fin)
   const shared = { room, mg, g, isLauncher, launcher, others, act, busy, waiting };
 
@@ -83,12 +85,12 @@ export function Minigame({ room, act, busy, leave }) {
       } else if (g.noLoser) {
         // pas de perdant à désigner (cascade, shot russe, enchère) : juste finir.
         body = isLauncher
-          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: `« ${g.name} » terminé 🍻`, long: false })}>Terminer le jeu</button></MgCta>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: msg("« {game} » terminé 🍻", { game: { t: g.name } }), long: false })}>{t("Terminer le jeu")}</button></MgCta>
           : waiting;
       } else {
         // le lanceur désigne le perdant qui boit.
         body = isLauncher
-          ? <DesignateLoser players={room.players} onPick={(id) => act({ type: "mgFinish", loserId: id })} label={g.loserLabel || "Le perdant boit :"} />
+          ? <DesignateLoser players={room.players} onPick={(id) => act({ type: "mgFinish", loserId: id })} label={g.loserLabel ? t(g.loserLabel) : t("Le perdant boit :")} />
           : waiting;
       }
   }
@@ -98,13 +100,13 @@ export function Minigame({ room, act, busy, leave }) {
     <Overlay className="mg-sheet">
       <div className="space mb">
         {season
-          ? <span className="chip season-chip">{season.emoji} Mini-jeu éphémère</span>
-          : <span className="chip">🎲 Carte jeu</span>}
-        <button className="btn btn-ghost auto quit-btn" onClick={leave}>Quitter la partie</button>
+          ? <span className="chip season-chip">{season.emoji} {t("Mini-jeu éphémère")}</span>
+          : <span className="chip">{t("🎲 Carte jeu")}</span>}
+        <button className="btn btn-ghost auto quit-btn" onClick={leave}>{t("Quitter la partie")}</button>
       </div>
-      <h3 className="h-title">{g.name}</h3>
+      <h3 className="h-title">{gameName(g)}</h3>
       {/* Jeux en temps réel : la règle laisse la place à l'action une fois lancés. */}
-      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && <RichText className="muted mb" text={g.rule} />}
+      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && <RichText className="muted mb" text={gameRule(g)} />}
       {body}
       {/* Débloquer un mini-jeu quand quelqu'un (y compris le lanceur) est absent :
           accessible à TOUS, car seul le lanceur a les boutons de fin.

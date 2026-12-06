@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MgCta } from "../components/common.jsx";
 import { MYID } from "../me.js";
+import { t } from "../i18n.js";
+import { B, withBold } from "./hooks.js";
 import { placesOf, project, FRANCE_PATH, CORSICA_PATH, RIVER_PATHS } from "../game/cities.js";
 
 const ZMAX = 5;
@@ -219,8 +221,8 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
 
     return (
       <div className="center-col">
-        <p className="muted mb">📍 {city.name} était ici :</p>
-        {mg.partial && <p className="dim mb">Arrêt anticipé : seuls {ranked.length}/{room.players.length} joueurs ont placé leur marqueur.</p>}
+        <p className="muted mb">{t("📍 {city} était ici :", { city: city.name })}</p>
+        {mg.partial && <p className="dim mb">{t("Arrêt anticipé : seuls {done}/{total} joueurs ont placé leur marqueur.", { done: ranked.length, total: room.players.length })}</p>}
         {viewport(<>
           <div className="marker" style={{ left: `${real.x * 100}%`, top: `${real.y * 100}%`, ...mk }}>📍<small>{city.name}</small></div>
           {ranked.map((p) => {
@@ -229,7 +231,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
               {p.id === mg.loserId ? "❌" : "•"}<small>{p.name}</small></div>;
           })}
         </>)}
-        <p className="dim mb">Pince à deux doigts pour zoomer, puis glisse pour déplacer la carte.</p>
+        <p className="dim mb">{t("Pince à deux doigts pour zoomer, puis glisse pour déplacer la carte.")}</p>
         <div className="pb-table" style={{ width: "100%" }}>
           {ranked.map((p, i) => (
             <div className="pb-row space" key={p.id}>
@@ -239,7 +241,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
           ))}
         </div>
         {isLauncher
-          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>Terminer le tour</button></MgCta>
+          ? <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: mg.loserId })}>{t("Terminer le tour")}</button></MgCta>
           : waiting}
       </div>
     );
@@ -249,7 +251,7 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
   const shown = submitted ? mg.marks[MYID] : mark;
   return (
     <div className="center-col">
-      <p className="muted mb">Place <b className="w">{city.name}</b> sur la carte :</p>
+      <p className="muted mb">{withBold(t("Place {city} sur la carte :", { city: B("city") }), { city: city.name })}</p>
       {viewport(<>
         {shown && (
           <div className="marker" style={{ left: `${shown.x * 100}%`, top: `${shown.y * 100}%`, ...unzoom(z, "translate(-50%,-100%)") }}>📍</div>
@@ -257,13 +259,13 @@ export function CityGame({ room, mg, isLauncher, act, busy, waiting }) {
         {mark && !submitted && <div className="pin-hit" style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, ...unzoom(z, "translate(-50%,-70%)") }} />}
       </>, { style: { touchAction: mark || submitted ? "pan-y" : "none" }, onPointerDown: pickDown, onPointerMove: pickMove, onPointerUp: pickUp, onPointerCancel: pickCancel })}
       <p className="dim mb">
-        {submitted ? "Pince pour zoomer sur la carte."
-          : mark ? "Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince à deux doigts pour zoomer."
-          : "Pose ton 📍 du doigt — pince à deux doigts pour zoomer."}
+        {submitted ? t("Pince pour zoomer sur la carte.")
+          : mark ? t("Glisse le 📍 pour l'ajuster, ou touche ailleurs pour le replacer. Pince à deux doigts pour zoomer.")
+          : t("Pose ton 📍 du doigt — pince à deux doigts pour zoomer.")}
       </p>
       {submitted
-        ? <p className="muted">✅ Marqueur posé. En attente des autres… ({Object.keys(mg.marks).length}/{room.players.length})</p>
-        : <button className="btn btn-blue" disabled={busy || !mark} onClick={() => act({ type: "mgCityMark", x: mark.x, y: mark.y })}>Valider ma position</button>}
+        ? <p className="muted">{t("✅ Marqueur posé. En attente des autres… ({done}/{total})", { done: Object.keys(mg.marks).length, total: room.players.length })}</p>
+        : <button className="btn btn-blue" disabled={busy || !mark} onClick={() => act({ type: "mgCityMark", x: mark.x, y: mark.y })}>{t("Valider ma position")}</button>}
     </div>
   );
 }
