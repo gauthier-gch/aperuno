@@ -95,7 +95,7 @@ const PATATE = [
   { ms: 1700, cap: N_("6 ! G passe le téléphone"), p: ps({}, { [G_]: { hl: true, say: "6 !" } }), phone: { at: G_, die: 6 }, center: { notes: true } },
   { ms: 1400, cap: N_("Ju récupère le téléphone et lance"), p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, roll: true }, center: { notes: true } },
   { ms: 1300, cap: N_("2…"), p: ps({}, { [JU]: { hl: true } }), phone: { at: JU, die: 2 }, center: { notes: true } },
-  { ms: 3200, cap: N_("Ça explose ! Ju tient le téléphone : verre cul sec 🥃"), p: ps({ dim: true }, { [JU]: { lose: true, mark: "🥃", dim: false } }), phone: { at: JU, boom: true } },
+  { ms: 3200, cap: N_("Ça explose ! Ju tient le téléphone : c'est lui qui boit 🥃"), p: ps({ dim: true }, { [JU]: { lose: true, mark: "🥃", dim: false } }), phone: { at: JU, boom: true } },
 ];
 
 /* ---------------- Shot russe ---------------- */

@@ -47,7 +47,7 @@ function doPost(e) {
   sheet.appendRow([
     new Date(d.at),                 // Date + heure
     d.code,                          // Code du salon
-    d.mode,                          // chill / harr / premium
+    d.mode,                          // chill / bar / harr / premium
     d.playerCount,                   // Nombre de joueurs
     (d.players || []).join(', '),    // Pseudos (pas de photo — RGPD)
     d.id || '',                      // ID du salon (= colonne ID de « Parties »)

@@ -21,7 +21,7 @@ export function logGameStart(room) {
       code: room.code,
       id: `${room.code}-${room.createdAt}`,  // même ID que l'onglet « Parties »
       at: new Date().toISOString(),          // date + heure (ISO 8601)
-      mode: room.mode,                        // chill / harr / premium
+      mode: room.mode,                        // chill / bar / harr / premium
       playerCount: room.players.length,       // nombre de joueurs
       players: room.players.map((p) => p.name), // pseudos uniquement — PAS de photo (RGPD)
       accounts: room.players.filter((p) => p.account).length, // joueurs connectés à un compte

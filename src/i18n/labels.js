@@ -10,4 +10,10 @@ export function cardLabel(c) { return tr(cardMsg(c)); }
 
 /* Nom / règle d'un mini-jeu (objet de GAMES). */
 export function gameName(g) { return g ? t(g.name) : ""; }
-export function gameRule(g) { return g ? t(g.rule) : ""; }
+/* Règle d'un mini-jeu. Avec `mode` (en partie), la version propre au mode si
+   elle existe (premium = Harr) ; sans mode (page Règles), la version générale. */
+export function gameRule(g, mode) {
+  if (!g) return "";
+  const m = mode === "premium" ? "harr" : mode;
+  return t((m && g.ruleByMode && g.ruleByMode[m]) || g.rule);
+}

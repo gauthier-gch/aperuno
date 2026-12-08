@@ -165,18 +165,23 @@ ${body}
 `;
 }
 
+/* Modes dont le paquet contient ce mini-jeu (« 😎 Chill · 🍺 Bar »). */
+const MODE_KEYS = ["chill", "bar", "harr"];
+const gameModes = (g, emoji = true) => MODE_KEYS.filter((k) => g[k] > 0)
+  .map((k) => (emoji ? MODE_INFO[k].emoji + " " : "") + MODE_INFO[k].name).join(" · ");
+
 const playCta = (label = "🎴 Jouer gratuitement sur apéruno") => `<a class="cta" href="/">${label}</a>`;
 
 function gameGrid(list) {
-  return `<ul class="grid">${list.map((g) => `<li><a href="/mini-jeux/${g.slug}/"><b>${esc(g.name)}</b><span>${g.harrOnly ? "🔥 Mode Harr" : "Chill & Harr"} · ${g.horsApp ? "à l'oral / physique" : "piloté par l'appli"}</span></a></li>`).join("")}</ul>`;
+  return `<ul class="grid">${list.map((g) => `<li><a href="/mini-jeux/${g.slug}/"><b>${esc(g.name)}</b><span>${gameModes(g, false)} · ${g.horsApp ? "à l'oral / physique" : "piloté par l'appli"}</span></a></li>`).join("")}</ul>`;
 }
 
 function rulesPage() {
-  const modes = ["chill", "harr", "premium"].map((k) => MODE_INFO[k]);
+  const modes = ["chill", "bar", "harr", "premium"].map((k) => MODE_INFO[k]);
   return layout({
     path: "/regles/",
     title: "Règles d'apéruno — le jeu à boire multijoueur en ligne",
-    description: "Les règles complètes d'apéruno, le jeu de cartes à boire multijoueur en ligne : déroulé d'un tour, cartes spéciales, modes Chill, Harr et Premium et mini-jeux.",
+    description: "Les règles complètes d'apéruno, le jeu de cartes à boire multijoueur en ligne : déroulé d'un tour, cartes spéciales, modes Chill, Bar, Harr et Premium et mini-jeux.",
     crumbs: [{ name: "Règles", path: "/regles/" }],
     body: `
 <h1>Règles d'apéruno, le jeu à boire en ligne</h1>
@@ -202,7 +207,7 @@ ${playCta()}
 <h2>🎲 Les cartes Jeu</h2>
 <div class="panel"><p>Les cartes Jeu lancent un <a href="/mini-jeux/">mini-jeu</a>. En général, le <strong>perdant du mini-jeu boit</strong>.</p></div>
 
-<h2>🎮 Les 3 modes de jeu</h2>
+<h2>🎮 Les 4 modes de jeu</h2>
 ${modes.map((m) => `<div class="panel"><p><strong>${m.emoji} ${esc(m.name)}</strong> — ${esc(m.blurb)}</p></div>`).join("\n")}
 <div class="panel"><p>En <strong>Premium</strong>, l'hôte règle le nombre de Jokers, +2 et +4 (jusqu'à 5× la quantité habituelle), le nombre de chaque mini-jeu (0 à 10) et les gorgées infligées au perdant d'un mini-jeu.</p></div>
 
@@ -253,7 +258,7 @@ function gamePage(g, i) {
     body: `
 <h1>${esc(g.name)} — règles du jeu à boire</h1>
 <div class="chips">
-  <span class="chip${g.harrOnly ? " harr" : ""}">${g.harrOnly ? "🔥 Mode Harr uniquement" : "😎 Chill & 🔥 Harr"}</span>
+  <span class="chip${g.harrOnly ? " harr" : ""}">${g.harrOnly ? "🔥 Mode Harr uniquement" : gameModes(g)}</span>
   <span class="chip">${g.horsApp ? "🗣️ Se joue à l'oral / physiquement" : "📱 Piloté par l'appli"}</span>
   ${g.duel ? `<span class="chip">⚔️ Duel</span>` : ""}
 </div>

@@ -51,7 +51,7 @@ function PremiumConfig({ cfg, setCfg }) {
   const total = buildDeck("premium", cfg).length;
   return (
     <div className="panel premium-panel">
-      <p className="muted mb-sm">{t("Compose ton paquet 💎")} <span className="dim">{t("(défaut = mode Harr)")}</span></p>
+      <p className="muted mb-sm">{t("Compose ton paquet 💎")} <span className="dim">{t("(défaut : tous les mini-jeux)")}</span></p>
       {PREMIUM_CARD_SCALES.map((c) => (
         <Scale key={c.key} ic={c.ic} label={t(c.label)} value={cfg[c.key]}
           max={c.classic * PREMIUM_MAX_MULT}
@@ -146,6 +146,7 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
       <p className="muted mt mb">{t("Mode")}</p>
       <div className="seg">
         <button className={"chill " + (mode === "chill" ? "on" : "")} onClick={() => selectMode("chill")}>😎 Chill</button>
+        <button className={"bar " + (mode === "bar" ? "on" : "")} onClick={() => selectMode("bar")}>🍺 Bar</button>
         <button className={"harr " + (mode === "harr" ? "on" : "")} onClick={() => selectMode("harr")}>🔥 Harr</button>
         <button className={"premium " + (mode === "premium" ? "on" : "")} onClick={() => selectMode("premium")}>💎 Premium</button>
       </div>

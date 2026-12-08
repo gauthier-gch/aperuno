@@ -456,6 +456,10 @@ export function Rules({ back }) {
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.chill.emoji} {MODE_INFO.chill.name}</b>
           <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.chill.blurb)}</p>
         </div>
+        <div className="panel bar-mini" style={{ padding: 14 }}>
+          <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.bar.emoji} {MODE_INFO.bar.name}</b>
+          <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.bar.blurb)}</p>
+        </div>
         <div className="panel harr-mini" style={{ padding: 14 }}>
           <b className="apr-serif" style={{ fontSize: 18 }}>{MODE_INFO.harr.emoji} {MODE_INFO.harr.name}</b>
           <p className="muted" style={{ marginTop: 6 }}>{t(MODE_INFO.harr.blurb)}</p>

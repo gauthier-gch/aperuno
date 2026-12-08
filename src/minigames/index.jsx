@@ -106,7 +106,7 @@ export function Minigame({ room, act, busy, leave }) {
       </div>
       <h3 className="h-title">{gameName(g)}</h3>
       {/* Jeux en temps réel : la règle laisse la place à l'action une fois lancés. */}
-      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && <RichText className="muted mb" text={gameRule(g)} />}
+      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && <RichText className="muted mb" text={gameRule(g, room.mode)} />}
       {body}
       {/* Débloquer un mini-jeu quand quelqu'un (y compris le lanceur) est absent :
           accessible à TOUS, car seul le lanceur a les boutons de fin.

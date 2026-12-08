@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Overlay, MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
+import { bombPenalty } from "../game/constants.js";
 
 const PIPS = {
   1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
@@ -129,7 +130,7 @@ function makeAudio() {
   return { ctx, start, blip, drop, stop };
 }
 
-export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
+export function PatateGame({ room, mg, isLauncher, launcher, act, busy }) {
   const [phase, setPhase] = useState("intro"); // intro (avertissement son) | playing | dropped
   const [checklist, setChecklist] = useState(false); // modale « mode son + volume »
   const [soundOn, setSoundOn] = useState(false);
@@ -277,9 +278,9 @@ export function PatateGame({ mg, isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col pop">
         <div style={{ fontSize: 64 }}>💥🥔</div>
-        <p className="b" style={{ fontSize: 22 }}>{t("DROP ! Tu tiens le téléphone → cul sec 🥃")}</p>
-        <p className="muted mb">{t("Celui qui a l'appareil finit son verre !")}</p>
-        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: msg("Patate chaude : celui qui tenait le téléphone finit son verre cul sec 🥃") })}>{t("Terminer le tour")}</button></MgCta>
+        <p className="b" style={{ fontSize: 22 }}>{t("DROP ! 💥")}</p>
+        <p className="muted mb">{t("Celui qui tient le téléphone {penalty} !", { penalty: bombPenalty(room.mode) })}</p>
+        <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", text: msg("Patate chaude : celui qui tenait le téléphone {penalty}", { penalty: bombPenalty(room.mode) }) })}>{t("Terminer le tour")}</button></MgCta>
       </div>
     );
   }

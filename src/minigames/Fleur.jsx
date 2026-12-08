@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MgCta } from "../components/common.jsx";
 import { makeSfx } from "./hooks.js";
 import { t, msg } from "../i18n.js";
+import { bombPenalty } from "../game/constants.js";
 
 /* Seuil d'explosion (nombre de coups d'arrosoir), tiré au lancement. */
 const MIN_WATER = 8, MAX_WATER = 34;
@@ -11,8 +12,7 @@ const PETALS = ["🌸", "🌷", "🌼", "💮", "🌸", "🌺", "🌷", "🌼"];
    téléphone qu'on se passe. La fleur grossit à chaque arrosage… jusqu'à
    exploser. Tout est local au téléphone du lanceur. */
 export function FleurGame({ room, isLauncher, launcher, act, busy }) {
-  const harr = room.mode !== "chill";
-  const penalty = harr ? msg("finit son verre cul sec 🥃") : msg("boit 5 gorgées 🍻"); // message (traduit à l'affichage)
+  const penalty = bombPenalty(room.mode); // message (traduit à l'affichage)
   const [phase, setPhase] = useState("intro"); // intro | playing | boom
   const [water, setWater] = useState(0);
   const [drops, setDrops] = useState([]);
