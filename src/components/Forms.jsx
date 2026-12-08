@@ -146,6 +146,7 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
       <p className="muted mt mb">{t("Mode")}</p>
       <div className="seg">
         <button className={"chill " + (mode === "chill" ? "on" : "")} onClick={() => selectMode("chill")}>😎 Chill</button>
+        <button className={"bar " + (mode === "bar" ? "on" : "")} onClick={() => selectMode("bar")}>🍺 Bar</button>
         <button className={"harr " + (mode === "harr" ? "on" : "")} onClick={() => selectMode("harr")}>🔥 Harr</button>
         <button className={"premium " + (mode === "premium" ? "on" : "")} onClick={() => selectMode("premium")}>💎 Premium</button>
       </div>

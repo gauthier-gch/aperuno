@@ -13,7 +13,7 @@ export function Lobby({ room, onStart, leave, online = {}, act }) {
       <div className="center-col" style={{ marginBottom: 18 }}>
         <p className="muted">{t("Code du salon — partage-le !")}</p>
         <div className="code-big">{room.code}</div>
-        <span className="chip">{room.mode === "chill" ? "😎 Chill" : room.mode === "premium" ? "💎 Premium" : "🔥 Harr"}</span>
+        <span className="chip">{room.mode === "chill" ? "😎 Chill" : room.mode === "bar" ? "🍺 Bar" : room.mode === "premium" ? "💎 Premium" : "🔥 Harr"}</span>
       </div>
       <p className="muted mb">{t("Joueurs connectés ({n}/15)", { n: room.players.length })}</p>
       <div className="players-grid">

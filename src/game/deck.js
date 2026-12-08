@@ -2,7 +2,7 @@
    Construction et mélange du paquet + génération du code de salon.
    ========================================================================= */
 
-import { ACTION_CARDS, CLASSIC_COUNTS, GAMES, actionLabelFr, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
+import { ACTION_CARDS, MODE_COUNTS, GAMES, actionLabelFr, actionDrink, sanitizePremium, isGameAvailable } from "./constants.js";
 import { N_ } from "../i18n/msg.js";
 
 export function makeUid(prefix, i) {
@@ -19,7 +19,7 @@ export function shuffle(arr) {
 }
 
 /* Construit le paquet.
-   - mode "chill" | "harr" : composition figée par les constantes.
+   - mode "chill" | "bar" | "harr" : composition figée par les constantes.
    - mode "premium" : `premium` fournit le nombre de chaque carte spéciale et
      de chaque mini-jeu. Les gorgées/shots et les Échanges gardent les valeurs
      Harr (non réglables). */
@@ -31,7 +31,7 @@ export function buildDeck(mode, premium) {
   // Gorgées/shots : figées sur Harr en premium (non réglables).
   const actionMode = isPremium ? "harr" : mode;
   ACTION_CARDS.forEach((a) => {
-    for (let i = 0; i < a[actionMode]; i++)
+    for (let i = 0; i < (a[actionMode] || 0); i++)
       deck.push({
         id: makeUid("a", n++), type: "action",
         sips: a.sips, unit: a.unit,
@@ -42,16 +42,15 @@ export function buildDeck(mode, premium) {
     // Mini-jeux éphémères : seulement pendant leur période (voir seasons.js).
     if (!isGameAvailable(g)) return;
     // En premium, tous les mini-jeux (Harr-only inclus) sont réglables.
-    if (g.harrOnly && !isPremium && mode !== "harr") return;
-    const count = isPremium ? cfg.games[g.id] : g[mode];
+    // Sinon : nombre propre au mode (0 = absent, ex. jeux Harr-only).
+    const count = isPremium ? cfg.games[g.id] : (g[mode] || 0);
     for (let i = 0; i < count; i++)
       deck.push({ id: makeUid("j", n++), type: "jeu", gameId: g.id, label: g.name });
   });
   // `label` : nom FRANÇAIS de la carte = clé de traduction (cf. cardMsg / cardLabel).
   // (Les Diables ont été retirés : chaque carte gorgée vise un autre joueur.)
-  const joker = isPremium ? cfg.joker : CLASSIC_COUNTS.joker;
-  const plus2 = isPremium ? cfg.plus2 : CLASSIC_COUNTS.plus2;
-  const plus4 = isPremium ? cfg.plus4 : CLASSIC_COUNTS.plus4;
+  const counts = isPremium ? cfg : (MODE_COUNTS[mode] || MODE_COUNTS.harr);
+  const { joker, plus2, plus4 } = counts;
   for (let i = 0; i < joker; i++) deck.push({ id: makeUid("k", n++), type: "joker", label: N_("Joker") });
   for (let i = 0; i < plus2; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 2, label: "+2" });
   for (let i = 0; i < plus4; i++) deck.push({ id: makeUid("p", n++), type: "plus", value: 4, label: "+4" });

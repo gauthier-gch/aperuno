@@ -102,6 +102,7 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .seg button { flex:1; border:none; background:transparent; color:#ccc; padding:11px; border-radius:10px; font-weight:700; font-family:'Montserrat'; font-size:14px; }
 .seg button.on { color:#fff; }
 .seg button.on.chill { background:linear-gradient(135deg,#37a6ff,#27d17c); }
+.seg button.on.bar { background:linear-gradient(135deg,#f4c95d,#ff9b2f); }
 .seg button.on.harr { background:linear-gradient(135deg,#ff3b5c,#b15bff); }
 .seg button.on.premium { background:linear-gradient(135deg,#f4c95d,#b15bff); }
 
@@ -329,6 +330,7 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .foot-link { color:var(--gold); text-decoration:underline; cursor:pointer; }
 
 /* ---- mini-jeux réservés au mode Harr (liste) ---- */
+.bar-mini { background:rgba(255,155,47,.1); border-color:rgba(255,155,47,.38); }
 .harr-mini { background:rgba(255,59,92,.1); border-color:rgba(255,59,92,.38); }
 .harr-chip { background:rgba(255,59,92,.18); border-color:rgba(255,59,92,.5); }
 

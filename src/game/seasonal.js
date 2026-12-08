@@ -222,7 +222,7 @@ export function santaDraw(ids, shuffle) {
 
 /* ------------------------- Calendrier de l'avent ------------------------- */
 /* 24 défis (avec leur nombre d'exemplaires : 2+2+3+3+3+1+3+3+2+1+1 = 24).
-   `chill` / `harr` : texte selon le mode (premium = Harr). `drink` : ce que
+   `chill` / `harr` : texte selon le mode (bar = Chill, premium = Harr). `drink` : ce que
    boit celui qui ouvre la case (stats de partie : { sips, secs }).
    `info` : explication affichée derrière un petit (i). */
 export const ADVENT_CELLS = 24;
@@ -244,11 +244,13 @@ export const ADVENT_CHALLENGES = [
 export function adventChallenge(id) { return ADVENT_CHALLENGES.find((c) => c.id === id); }
 /* Texte d'un défi selon le mode de jeu : MESSAGE traduisible → afficher avec tr().
    (`info` reste une clé N_ : afficher avec t(c.info).) */
+/* Pas de cul sec en Chill ni en Bar : seuls Harr et Premium prennent la version `harr`. */
+const softMode = (mode) => mode === "chill" || mode === "bar";
 export function adventText(c, mode) {
-  return { t: mode === "chill" ? c.chill : c.harr || c.chill };
+  return { t: softMode(mode) ? c.chill : c.harr || c.chill };
 }
 export function adventDrink(c, mode) {
-  return (mode === "chill" ? c.drink : c.drinkHarr || c.drink) || null;
+  return (softMode(mode) ? c.drink : c.drinkHarr || c.drink) || null;
 }
 /* Tirage d'un calendrier : tableau de 24 ids de défis (case n → cells[n-1]). */
 export function adventDraw(shuffle) {

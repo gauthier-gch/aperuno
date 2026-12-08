@@ -25,7 +25,7 @@ export const INTROS = {
   duelregard: "Le duel de regard est un défi en face-à-face : le premier qui rit ou détourne les yeux a perdu.",
   enchere: "L'enchère des secs est un jeu de bluff réservé au mode Harr : on surenchérit sur le temps pour finir son verre, jusqu'à ce que quelqu'un crie « menteur ! ».",
   roulette: "La roulette Harr est une roue de sorts à faire tourner dans l'appli, réservée au mode Harr : ce qui tombe s'applique, sans discussion.",
-  patate: "La patate chaude version apéruno, réservée au mode Harr : le téléphone passe de main en main au rythme de la musique, et celui qui le tient au drop boit cul sec.",
+  patate: "La patate chaude version apéruno : le téléphone passe de main en main au rythme de la musique, et celui qui le tient au drop boit (5 gorgées en Chill, un quart de verre en Bar, cul sec en Harr).",
   buffalo: "Le Buffalo est une règle de soirée bien connue, réservée au mode Harr : pendant 10 minutes, interdit de boire avec sa main dominante.",
-  piraterie: "La piraterie est un jeu de tension réservé au mode Harr : vingt coffres, une seule bombe, et chacun ouvre autant de coffres qu'il ose sur le téléphone.",
+  piraterie: "La piraterie est un jeu de tension : vingt coffres, une seule bombe, et chacun ouvre autant de coffres qu'il ose sur le téléphone avant de le passer au voisin.",
 };

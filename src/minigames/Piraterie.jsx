@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
+import { bombPenalty } from "../game/constants.js";
 
 const CHEST_COUNT = 20;
 
@@ -74,7 +75,7 @@ function makeAudio() {
   return { ctx, click, boom, stop };
 }
 
-export function PiraterieGame({ isLauncher, launcher, act, busy }) {
+export function PiraterieGame({ room, isLauncher, launcher, act, busy }) {
   const [phase, setPhase] = useState("intro");   // intro | playing | boom
   const [opened, setOpened] = useState([]);        // index des coffres ouverts (vides)
   const [turnOpened, setTurnOpened] = useState(0); // coffres ouverts par le joueur en cours
@@ -147,12 +148,12 @@ export function PiraterieGame({ isLauncher, launcher, act, busy }) {
     return (
       <div className="center-col pop">
         <div style={{ fontSize: 64 }}>💥💣</div>
-        <p className="b" style={{ fontSize: 22 }}>{t("BOUM ! Tu tiens le téléphone → cul sec 🥃")}</p>
-        <p className="muted mb">{t("Celui qui a déterré la bombe finit son verre !")}</p>
+        <p className="b" style={{ fontSize: 22 }}>{t("BOUM ! 💥")}</p>
+        <p className="muted mb">{t("Celui qui a déterré la bombe {penalty} !", { penalty: bombPenalty(room.mode) })}</p>
         <MgCta><button
           className="btn btn-primary"
           disabled={busy}
-          onClick={() => act({ type: "mgFinish", text: msg("La Piraterie : celui qui a déterré la bombe finit son verre cul sec 🥃") })}>
+          onClick={() => act({ type: "mgFinish", text: msg("La Piraterie : celui qui a déterré la bombe {penalty}", { penalty: bombPenalty(room.mode) }) })}>
           {t("Terminer le tour")}
         </button></MgCta>
       </div>

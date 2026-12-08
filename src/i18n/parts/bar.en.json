@@ -1,0 +1,15 @@
+{
+ "Ça explose ! Ju tient le téléphone : c'est lui qui boit 🥃": "Boom! Ju is holding the phone: Ju drinks 🥃",
+ "boit un quart de son verre 🍺": "drinks a quarter of their glass 🍺",
+ "Tu veux juste chiller avec tes potes : on boit peu et on enchaîne des mini-jeux à la cool, sans stress !": "You just want to chill with your friends: light drinking and laid-back mini-games, no stress!",
+ "T'as bien soif, mais pas envie de culs secs ni de shots : des grosses gorgées, idéal pour une soirée en bar ou en terrasse !": "You're pretty thirsty, but you don't want down-its or shots: big sips, perfect for a night at the bar or out on a terrace!",
+ "La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !": "The music builds… Roll the die:\n- as soon as you roll a **6**, pass the phone *(with the 6 showing!)* to your neighbour, who rolls next;\n- and so on until the **drop**.\n\nWhoever is holding the phone when the beat drops drinks:\n- **5 sips** in Chill;\n- **a quarter of their glass** in Bar;\n- their whole drink **in one go** 🥃 in Harr!",
+ "**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !": "**20 pirate chests**, only one hides a **bomb** 💣.\nOn the launcher's phone, everyone takes turns opening as many chests as they dare, then passes the phone to their neighbour.\n\nWhoever digs up the bomb drinks:\n- **5 sips** in Chill;\n- **a quarter of their glass** in Bar;\n- their whole drink **in one go** 🥃 in Harr!",
+ "Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **5 gorgées** *(un quart de son verre en mode Bar, cul sec en mode Harr)*.": "On the launcher's phone, a **flower** 🌷 grows with every splash of the watering can.\nEveryone takes turns watering as much as they dare, then passes the phone to their neighbour.\n\nBut at some point, it gets **too big and explodes** 💥: whoever made it explode drinks **5 sips** *(a quarter of their glass in Bar mode, downs their drink in Harr mode)*.",
+ "DROP ! 💥": "DROP! 💥",
+ "Celui qui tient le téléphone {penalty} !": "Whoever's holding the phone {penalty}!",
+ "Patate chaude : celui qui tenait le téléphone {penalty}": "Hot Potato: whoever was holding the phone {penalty}",
+ "BOUM ! 💥": "BOOM! 💥",
+ "Celui qui a déterré la bombe {penalty} !": "Whoever dug up the bomb {penalty}!",
+ "La Piraterie : celui qui a déterré la bombe {penalty}": "Pirate's Chest: whoever dug up the bomb {penalty}"
+}

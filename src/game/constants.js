@@ -1,6 +1,7 @@
 /* =========================================================================
    Constantes de contenu (cartes, mini-jeux, métadonnées d'affichage).
-   Mode de jeu : "chill" | "harr".  (anciennement "hard" → renommé "Harr")
+   Mode de jeu : "chill" | "bar" | "harr" (+ "premium").
+   (anciennement "hard" → renommé "Harr" ; « Bar » = mode intermédiaire)
    ========================================================================= */
 
 import { SEASONS, isSeasonActive } from "./seasons.js";
@@ -8,12 +9,14 @@ import { N_, msg, drinkMsg } from "../i18n/msg.js";
 
 /* Cartes Action : on stocke une valeur numérique `sips` + une `unit`, ce qui
    permet d'empiler plusieurs cartes identiques (2 × « 2 gorgées » = 4). */
+/* 45 cartes dans chaque mode ; seule l'intensité change :
+   Chill ≈ 93 gorgées · Bar ≈ 112 gorgées (pas de shot) · Harr ≈ 121 gorgées + 3 shots. */
 export const ACTION_CARDS = [
-  { sips: 1, unit: "gorgée", chill: 18, harr: 8 },
-  { sips: 2, unit: "gorgée", chill: 14, harr: 11 },
-  { sips: 3, unit: "gorgée", chill: 9, harr: 12 },
-  { sips: 5, unit: "gorgée", chill: 4, harr: 11 },
-  { sips: 1, unit: "shot", chill: 0, harr: 3 },
+  { sips: 1, unit: "gorgée", chill: 18, bar: 13, harr: 8 },
+  { sips: 2, unit: "gorgée", chill: 14, bar: 13, harr: 11 },
+  { sips: 3, unit: "gorgée", chill: 9, bar: 11, harr: 12 },
+  { sips: 5, unit: "gorgée", chill: 4, bar: 8, harr: 11 },
+  { sips: 1, unit: "shot", chill: 0, bar: 0, harr: 3 },
 ];
 
 /* Libellé affiché (« 3 gorgées ») : MESSAGE traduisible → afficher avec tr(). */
@@ -34,7 +37,16 @@ export function actionDrink(sips, unit) {
    En premium, la valeur est réglable par l'hôte (défaut 2, comme Harr). */
 export function sipsFor(mode, premium) {
   if (mode === "premium") return (premium && premium.mgSips) || 2;
-  return mode === "harr" ? 2 : 1;
+  return mode === "chill" ? 1 : 2; // Bar et Harr : 2
+}
+
+/* Punition des jeux « à bombe » (Patate chaude, La Piraterie, Arrose la fleur) :
+   Chill = 5 gorgées · Bar = un quart de son verre · Harr / Premium = cul sec.
+   MESSAGE (verbe à la 3e personne) → afficher avec tr(). */
+export function bombPenalty(mode) {
+  if (mode === "chill") return msg("boit 5 gorgées 🍻");
+  if (mode === "bar") return msg("boit un quart de son verre 🍺");
+  return msg("finit son verre cul sec 🥃");
 }
 
 /* -------------------------------------------------------------------------
@@ -50,6 +62,14 @@ export function sipsFor(mode, premium) {
    joueur. Pour compenser (le Diable aidait à vider sa main, et les attaques
    sont presque deux fois plus nombreuses), jokers et relances sont renforcés. */
 export const CLASSIC_COUNTS = { joker: 12, plus2: 12, plus4: 6 };
+/* Jokers / relances par mode : toujours 30 cartes (autant de cartes pour
+   vider sa main), mais plus de +4 quand le mode est plus intense.
+   Premium : défaut = Harr, réglettes calées sur CLASSIC_COUNTS. */
+export const MODE_COUNTS = {
+  chill: { joker: 12, plus2: 14, plus4: 4 },
+  bar: { joker: 12, plus2: 12, plus4: 6 },
+  harr: { joker: 12, plus2: 10, plus4: 8 },
+};
 export const PREMIUM_MAX_MULT = 5; // scale « de 0 à 5× le nombre classique »
 export const PREMIUM_GAME_MAX = 10; // scale des mini-jeux « de 0 à 10 »
 export const PREMIUM_SIPS_MAX = 3; // scale des gorgées perdant mini-jeu
@@ -65,7 +85,11 @@ export const PREMIUM_CARD_SCALES = [
 export const MODE_INFO = {
   chill: {
     emoji: "😎", name: "Chill",
-    blurb: N_("Ce mode se marie très bien avec une soirée en bar ou en terrasse !"),
+    blurb: N_("Tu veux juste chiller avec tes potes : on boit peu et on enchaîne des mini-jeux à la cool, sans stress !"),
+  },
+  bar: {
+    emoji: "🍺", name: "Bar",
+    blurb: N_("T'as bien soif, mais pas envie de culs secs ni de shots : des grosses gorgées, idéal pour une soirée en bar ou en terrasse !"),
   },
   harr: {
     emoji: "🔥", name: "Harr",
@@ -120,9 +144,9 @@ export function defaultPremium() {
   const games = {};
   GAMES.forEach((g) => { games[g.id] = g.harr; });
   return {
-    joker: CLASSIC_COUNTS.joker,
-    plus2: CLASSIC_COUNTS.plus2,
-    plus4: CLASSIC_COUNTS.plus4,
+    joker: MODE_COUNTS.harr.joker,
+    plus2: MODE_COUNTS.harr.plus2,
+    plus4: MODE_COUNTS.harr.plus4,
     games,
     mgSips: 2,
   };
@@ -153,88 +177,89 @@ export function sanitizePremium(p) {
           inapp_newyear | inapp_cupidon | inapp_fleur | inapp_eggs | inapp_sun |
           inapp_interro | inapp_train | inapp_santa | inapp_bf | inapp_advent |
           facilitator | offapp
-   harrOnly : carte présente uniquement dans le deck du mode Harr. */
+   chill / bar / harr : nombre de cartes dans le paquet de ce mode (0 = absente).
+   harrOnly : jeu « hard » (culs secs, shots…) présent uniquement en mode Harr. */
 export const GAMES = [
-  { id: "21", name: N_("Le 21"), chill: 3, harr: 1, kind: "offapp",
+  { id: "21", name: N_("Le 21"), chill: 2, bar: 2, harr: 1, kind: "offapp",
     rule: N_("À tour de rôle, chacun dit **1, 2 ou 3 chiffres** qui se suivent.\n- Interdit de dire *le même nombre de chiffres* que le joueur précédent.\n- On compte ainsi jusqu'à 21.\n\nCelui qui tombe sur **21** perd et boit.") },
-  { id: "valise", name: N_("La valise"), chill: 2, harr: 2, kind: "offapp",
+  { id: "valise", name: N_("La valise"), chill: 2, bar: 2, harr: 0, kind: "offapp",
     rule: N_("Le premier joueur dit : « Dans ma valise, il y a… » et un objet.\nChacun **répète toute la liste** puis ajoute son objet.\n\nCelui qui se trompe ou oublie un objet perd et boit.") },
-  { id: "de", name: N_("Défi de dé"), chill: 3, harr: 2, kind: "inapp_dice",
+  { id: "de", name: N_("Défi de dé"), chill: 2, bar: 2, harr: 1, kind: "inapp_dice",
     rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.") },
-  { id: "categorie", name: N_("Catégorie"), chill: 2, harr: 2, kind: "inapp_categorie",
+  { id: "categorie", name: N_("Catégorie"), chill: 2, bar: 2, harr: 1, kind: "inapp_categorie",
     rule: N_("Le lanceur choisit une catégorie *(une suggestion de l'app ou la sienne)*.\nChacun donne un item à tour de rôle, **sans répéter**.\n\nLe premier qui sèche perd et boit.") },
-  { id: "chanteur", name: N_("Le chanteur"), chill: 2, harr: 2, kind: "offapp",
+  { id: "chanteur", name: N_("Le chanteur"), chill: 2, bar: 1, harr: 0, kind: "offapp",
     rule: N_("Le lanceur propose un **chanteur ou un groupe** connu.\nÀ tour de rôle, chacun cite une chanson de cet artiste, *sans répéter*.\n\nLe premier qui sèche perd et boit.") },
-  { id: "connexion", name: N_("Connexion"), chill: 2, harr: 2, kind: "inapp_connexion",
+  { id: "connexion", name: N_("Connexion"), chill: 2, bar: 2, harr: 1, kind: "inapp_connexion",
     rule: N_("Une catégorie simple est tirée *(couleur, fruit, fast-food…)*.\nAu décompte, chacun **dit un mot** de cette catégorie en même temps.\n\nTous ceux qui ont dit **le même mot** sont connectés et boivent !") },
-  { id: "petitbac", name: N_("Petit bac"), chill: 4, harr: 2, kind: "inapp_letter",
+  { id: "petitbac", name: N_("Petit bac"), chill: 2, bar: 2, harr: 1, kind: "inapp_letter",
     rule: N_("Une **lettre** est tirée.\nChacun écrit un mot par catégorie commençant par cette lettre, *avant la fin du chrono*.\n\nLe lanceur du petit bac désigne le perdant, qui boit.") },
-  { id: "nioui", name: N_("Ni oui ni non"), chill: 1, harr: 1, kind: "inapp_timer",
+  { id: "nioui", name: N_("Ni oui ni non"), chill: 2, bar: 2, harr: 2, kind: "inapp_timer",
     rule: N_("Pendant **10 minutes**, interdit de dire « __oui__ » ou « __non__ ».\n\nChaque personne qui se fait avoir boit **une gorgée**.") },
-  { id: "motinterdit", name: N_("Mot interdit"), chill: 2, harr: 2, kind: "inapp_timer",
+  { id: "motinterdit", name: N_("Mot interdit"), chill: 2, bar: 2, harr: 2, kind: "inapp_timer",
     rule: N_("Le joueur choisit un **mot interdit** pour les **10 prochaines minutes**.\n\nChaque personne qui le prononce boit **une gorgée**.") },
-  { id: "comptez", name: N_("Comptez-vous"), chill: 2, harr: 2, kind: "facilitator",
+  { id: "comptez", name: N_("Comptez-vous"), chill: 2, bar: 2, harr: 1, kind: "facilitator",
     loserLabel: N_("Qui a dit le dernier chiffre ? (il/elle boit)"),
     rule: N_("Tous ensemble, comptez **à voix haute de 1 jusqu'au nombre de joueurs** : chacun dit **un seul** chiffre, *dans n'importe quel ordre* et sans se concerter.\n- Exemple à 5 : Léa dit « 1 », puis Hugo dit « 2 », puis Sarah dit « 3 »… jusqu'à ce que chacun ait parlé.\n- Si **deux joueurs** disent un chiffre en même temps : ils boivent **une gorgée** et on **recommence à 1**.\n\nQuand vous arrivez au bout sans collision, le joueur qui a dit **le dernier chiffre** perd et boit 🍻") },
-  { id: "regard", name: N_("Le regard"), chill: 3, harr: 2, kind: "regard",
+  { id: "regard", name: N_("Le regard"), chill: 2, bar: 2, harr: 1, kind: "regard",
     rule: N_("Tout le monde fixe la table.\nLe lanceur fait le décompte **à voix haute** *(3, 2, 1… top !)*. Au **top**, chacun lève les yeux vers quelqu'un.\n\nSi deux personnes **se regardent** : elles boivent une gorgée.") },
-  { id: "vote", name: N_("Vote secret"), chill: 4, harr: 2, kind: "inapp_vote",
+  { id: "vote", name: N_("Vote secret"), chill: 3, bar: 2, harr: 2, kind: "inapp_vote",
     rule: N_("Le lanceur choisit une question *(une suggestion de l'app ou la sienne)*.\nChacun vote **en secret**.\n\nLe (ou les) plus voté perd et boit.") },
-  { id: "doigt", name: N_("Jeu du doigt"), chill: 2, harr: 2, kind: "facilitator",
+  { id: "doigt", name: N_("Jeu du doigt"), chill: 2, bar: 2, harr: 2, kind: "facilitator",
     rule: N_("Chaque joueur pose **un doigt sur le verre**.\n- Le lanceur compte *1, 2, 3* puis annonce combien de doigts resteront.\n- Les autres retirent ou non leur doigt.\n- Si le lanceur devine juste, il retire **définitivement** son doigt.\n\nLe dernier à pouvoir retirer son doigt perd et boit.\n__Attention__ : si tu célèbres ta réussite en retirant ton doigt, tu dois le remettre en jeu !") },
-  { id: "poire", name: N_("Coupe la poire"), chill: 2, harr: 2, kind: "inapp_pear",
+  { id: "poire", name: N_("Coupe la poire"), chill: 2, bar: 2, harr: 1, kind: "inapp_pear",
     rule: N_("Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.") },
-  { id: "ville", name: N_("Place la ville"), chill: 2, harr: 2, kind: "inapp_city",
+  { id: "ville", name: N_("Place la ville"), chill: 3, bar: 2, harr: 1, kind: "inapp_city",
     rule: N_("Une **ville française** est tirée.\nChacun place un marqueur sur la carte.\n\nLe plus éloigné de la vraie position perd et boit.") },
-  { id: "imposteur", name: N_("Undercover"), chill: 2, harr: 2, kind: "inapp_imposteur",
+  { id: "imposteur", name: N_("Undercover"), chill: 2, bar: 2, harr: 2, kind: "inapp_imposteur",
     rule: N_("Chacun reçoit un **mot secret**, sauf :\n- l'**undercover**, qui a un mot différent mais proche ;\n- **Mister White**, qui n'a *aucun mot*.\n\nÀ tour de rôle *(dans l'ordre affiché)*, décrivez votre mot **sans le dire**. Puis vient l'**heure de l'élimination** : chaque joueur en jeu **vote en secret** ; le plus voté est éliminé *(en cas d'égalité, tranchez à l'oral et le lanceur désigne l'éliminé)*.\n\nLes civils gagnent si l'undercover et Mister White sont éliminés. **Les éliminés boivent.**") },
-  { id: "dix", name: N_("C'est un 10 mais"), chill: 2, harr: 2, kind: "inapp_dix",
+  { id: "dix", name: N_("C'est un 10 mais"), chill: 2, bar: 2, harr: 2, kind: "inapp_dix",
     rule: N_("Le lanceur voit une carte *(1 à 9)* et lance un « **c'est un 10 mais…** » à l'oral.\nChacun note de 1 à 9.\n\nAu dévoilement de la carte :\n- chacun boit **l'écart** entre sa note et la carte ;\n- le lanceur boit **la moyenne** des écarts.") },
-  { id: "cascade", name: N_("Cascade"), chill: 0, harr: 2, kind: "facilitator", noLoser: true, harrOnly: true,
+  { id: "cascade", name: N_("Cascade"), chill: 0, bar: 0, harr: 2, kind: "facilitator", noLoser: true, harrOnly: true,
     rule: N_("Tout le monde **commence à boire** en même temps.\n- Le lanceur pose son verre quand il veut.\n- Un joueur ne peut reposer son verre qu'**après** le joueur précédent.\n\nSi un joueur finit son verre avant que le précédent n'ait reposé le sien, ce dernier doit finir son verre **cul sec** 🥃.") },
-  { id: "russe", name: N_("Shot russe"), chill: 0, harr: 3, kind: "facilitator", noLoser: true, harrOnly: true,
+  { id: "russe", name: N_("Shot russe"), chill: 0, bar: 0, harr: 4, kind: "facilitator", noLoser: true, harrOnly: true,
     rule: N_("Le joueur prépare plusieurs shots : **un seul** contient de l'alcool.\nChacun en prend un à tour de rôle, *en pokerface* 😐. Le lanceur choisit son shot **en dernier**.\n\nÀ vous de découvrir qui avait le shot alcoolisé !") },
-  { id: "duelsec", name: N_("Duel de sec"), chill: 0, harr: 1, kind: "facilitator", drawLoser: true, duel: true, harrOnly: true,
+  { id: "duelsec", name: N_("Duel de sec"), chill: 0, bar: 0, harr: 2, kind: "facilitator", drawLoser: true, duel: true, harrOnly: true,
     rule: N_("Le joueur défie un adversaire à un **cul-sec**.\nLes deux verres doivent avoir un *volume similaire*.\n\nLe perdant **pioche une carte**.") },
-  { id: "duelregard", name: N_("Duel de regard"), chill: 1, harr: 1, kind: "facilitator", duel: true,
+  { id: "duelregard", name: N_("Duel de regard"), chill: 1, bar: 1, harr: 1, kind: "facilitator", duel: true,
     rule: N_("Le joueur défie un adversaire : ils se **fixent dans les yeux**.\n\nLe premier qui *rit* ou *détourne le regard* perd et boit.") },
-  { id: "enchere", name: N_("L'enchère des secs"), chill: 0, harr: 2, kind: "offapp", noLoser: true, harrOnly: true,
+  { id: "enchere", name: N_("L'enchère des secs"), chill: 0, bar: 0, harr: 3, kind: "offapp", noLoser: true, harrOnly: true,
     rule: N_("Le joueur déclare finir son verre en moins de **X secondes**.\nLe suivant **surenchérit** ou crie « **menteur !** ».\n- Si le bluffeur finit dans les temps : celui qui a crié « menteur » finit aussi son verre.\n- Sinon : c'est le bluffeur qui finit son verre.") },
-  { id: "roulette", name: N_("Roulette Harr"), chill: 0, harr: 2, kind: "inapp_roulette", harrOnly: true,
+  { id: "roulette", name: N_("Roulette Harr"), chill: 0, bar: 0, harr: 2, kind: "inapp_roulette", harrOnly: true,
     rule: N_("*Réservée au mode Harr.*\n\nLance la roue et **applique le sort** qui tombe !") },
-  { id: "patate", name: N_("Patate chaude"), chill: 0, harr: 2, kind: "inapp_patate", harrOnly: true, noLoser: true,
-    rule: N_("*Réservée au mode Harr.*\n\nLa musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop finit son verre **cul sec** 🥃 !") },
-  { id: "buffalo", name: N_("Le Buffalo"), chill: 0, harr: 2, kind: "inapp_timer", harrOnly: true,
+  { id: "patate", name: N_("Patate chaude"), chill: 1, bar: 2, harr: 2, kind: "inapp_patate", noLoser: true,
+    rule: N_("La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !") },
+  { id: "buffalo", name: N_("Le Buffalo"), chill: 0, bar: 0, harr: 2, kind: "inapp_timer", harrOnly: true,
     rule: N_("*Réservée au mode Harr.*\n\nUn chrono de **10 minutes** est lancé. Pendant toute la durée, interdit de boire de sa __bonne main__ *(la droite pour les droitiers, la gauche pour les gauchers)*.\n\nQui se fait repérer finit son verre **cul sec** 🥃 !") },
-  { id: "piraterie", name: N_("La Piraterie"), chill: 0, harr: 2, kind: "inapp_piraterie", harrOnly: true, noLoser: true,
-    rule: N_("*Réservée au mode Harr.*\n\n**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe finit son verre **cul sec** 🥃 !") },
+  { id: "piraterie", name: N_("La Piraterie"), chill: 1, bar: 2, harr: 2, kind: "inapp_piraterie", noLoser: true,
+    rule: N_("**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !") },
   /* ------------------------------------------------------------------
      Mini-jeux ÉPHÉMÈRES : `seasonal` = id de période (voir seasons.js).
      Présents dans le paquet uniquement pendant leur période (4 cartes,
      sauf l'été : 2 « Coup de soleil » + 2 « Place la plage », Black Friday :
      3 cartes, décembre : 2 « Calendrier de l'avent » + 2 « Secret Santa »).
      ------------------------------------------------------------------ */
-  { id: "rebours", name: N_("Le compte à rebours"), chill: 4, harr: 4, kind: "inapp_newyear", seasonal: "newyear",
+  { id: "rebours", name: N_("Le compte à rebours"), chill: 4, bar: 4, harr: 4, kind: "inapp_newyear", seasonal: "newyear",
     rule: N_("Un **décompte** démarre sur tous les écrans *(10, 9, 8…)*. À partir de 5, les chiffres **disparaissent** !\nAppuie sur **« Bonne année ! 🎉 »** pile au moment où le **zéro** tombe.\n\nClassement du plus précis au moins précis :\n- ceux qui n'ont pas appuyé boivent **5 gorgées** ;\n- puis les 3 derniers boivent **3, 2 et 1 gorgée**.") },
-  { id: "cupidon", name: N_("Cupidon"), chill: 4, harr: 4, kind: "inapp_cupidon", seasonal: "love",
+  { id: "cupidon", name: N_("Cupidon"), chill: 4, bar: 4, harr: 4, kind: "inapp_cupidon", seasonal: "love",
     rule: N_("Chacun choisit **en secret** un autre joueur 💘.\n\nQuand tout le monde a choisi, les **couples** *(choix réciproques)* sont révélés : chaque membre d'un couple **distribue 3 gorgées**.") },
-  { id: "fleur", name: N_("Arrose la fleur"), chill: 4, harr: 4, kind: "inapp_fleur", seasonal: "spring",
-    rule: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **5 gorgées** *(finit son verre en mode Harr)*.") },
-  { id: "oeufs", name: N_("Chasse aux œufs"), chill: 4, harr: 4, kind: "inapp_eggs", seasonal: "easter",
+  { id: "fleur", name: N_("Arrose la fleur"), chill: 4, bar: 4, harr: 4, kind: "inapp_fleur", seasonal: "spring",
+    rule: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **5 gorgées** *(un quart de son verre en mode Bar, cul sec en mode Harr)*.") },
+  { id: "oeufs", name: N_("Chasse aux œufs"), chill: 4, bar: 4, harr: 4, kind: "inapp_eggs", seasonal: "easter",
     rule: N_("Un **lieu** s'affiche chez tout le monde, avec **10 œufs** cachés parmi 20 cachettes 🥚.\nTrouve-les tous en **20 secondes** *(pince pour zoomer)* — au bout de 15 s, les œufs se mettent à **trembler**.\n\n- Tu n'as pas tout trouvé : bois **la différence** *(œufs manquants)*.\n- Tu as tout trouvé : **distribue 3 gorgées**.") },
-  { id: "soleil", name: N_("Coup de soleil"), chill: 2, harr: 2, kind: "inapp_sun", seasonal: "summer",
+  { id: "soleil", name: N_("Coup de soleil"), chill: 2, bar: 2, harr: 2, kind: "inapp_sun", seasonal: "summer",
     rule: N_("La **jauge de chaleur** monte petit à petit ☀️ *(elle n'est pas graduée)*.\nAppuie sur **« Aller à l'ombre »** quand tu veux… mais à un moment, les joueurs encore au soleil attrapent un **coup de soleil** et boivent **3 gorgées** 🥵.\n\nCelui qui est resté le plus longtemps sans brûler devient le **Bronzé Mamacita Caramielo** 😎 : il **distribue 5 gorgées** et garde ses lunettes de soleil jusqu'au prochain coup de soleil.") },
-  { id: "plage", name: N_("Place la plage"), chill: 2, harr: 2, kind: "inapp_city", places: "beach", seasonal: "summer",
+  { id: "plage", name: N_("Place la plage"), chill: 2, bar: 2, harr: 2, kind: "inapp_city", places: "beach", seasonal: "summer",
     rule: N_("Une **station balnéaire** française est tirée 🏖️.\nChacun place un marqueur sur la carte.\n\nLe plus éloigné de la vraie position perd et boit.") },
-  { id: "interro", name: N_("Interro surprise"), chill: 4, harr: 4, kind: "inapp_interro", seasonal: "school",
+  { id: "interro", name: N_("Interro surprise"), chill: 4, bar: 4, harr: 4, kind: "inapp_interro", seasonal: "school",
     rule: N_("Le lanceur choisit **une question parmi 3** sur lui-même *(couleur préférée, job, bodycount…)* 📝.\nChacun y répond sur son téléphone, les réponses arrivent chez le lanceur.\n\nLe lanceur désigne ensuite :\n- le **gagnant**, qui distribue **3 gorgées** ;\n- le **perdant**, qui boit **3 gorgées**.") },
-  { id: "train", name: N_("Évite les monstres"), chill: 4, harr: 4, kind: "inapp_train", seasonal: "spooky",
+  { id: "train", name: N_("Évite les monstres"), chill: 4, bar: 4, harr: 4, kind: "inapp_train", seasonal: "spooky",
     rule: N_("Tout le monde monte dans le **train fantôme** 🎢.\nÀ chaque **bifurcation** *(3 au total)*, tu as **5 secondes** pour choisir **gauche** ou **droite** : un des deux chemins cache un **monstre** 🐺🧛🧙. Si tu ne choisis pas, tu fonces tout droit dans le mur… et son monstre 🐍🧟👻 !\n\n- Tu rencontres un monstre : tu bois **3 gorgées** *(et tu regardes la suite)*.\n- Tu évites tous les monstres : tu **distribues 5 gorgées**.") },
-  { id: "blackfriday", name: N_("Black Friday"), chill: 3, harr: 3, kind: "inapp_bf", seasonal: "blackfriday",
+  { id: "blackfriday", name: N_("Black Friday"), chill: 3, bar: 3, harr: 3, kind: "inapp_bf", seasonal: "blackfriday",
     rule: N_("**1 acheté = 1 offert !** 🛍️\nChoisis un joueur : pendant **10 minutes**, dès que tu bois, **ce joueur boit également**.\n\nUn chrono apparaît en haut de l'écran pour que personne n'oublie l'offre 😏") },
-  { id: "avent", name: N_("Calendrier de l'avent"), chill: 2, harr: 2, kind: "inapp_advent", seasonal: "advent",
+  { id: "avent", name: N_("Calendrier de l'avent"), chill: 2, bar: 2, harr: 2, kind: "inapp_advent", seasonal: "advent",
     rule: N_("Une **maison de Noël** 🏠 avec **24 cases** apparaît sur ton téléphone.\nChoisis une case et ouvre-la : un **défi** t'attend derrière la porte 🎁\n\nLes défis sont tirés au sort en début de partie et sont **les mêmes pour tous** les joueurs. Une case ouverte reste ouverte jusqu'à la fin de la partie.") },
-  { id: "santa", name: N_("Secret Santa"), chill: 2, harr: 2, kind: "inapp_santa", seasonal: "xmas",
+  { id: "santa", name: N_("Secret Santa"), chill: 2, bar: 2, harr: 2, kind: "inapp_santa", seasonal: "xmas",
     rule: N_("Un joueur secret 🎅 est tiré au sort pour chacun.\nChoisis **une carte de ta main** à lui offrir : chacun **donne une carte** et **en reçoit une**.\n\nTon cadeau arrive dans un **papier cadeau** 🎁 : ouvre-le pour découvrir ta nouvelle carte… sans savoir qui te l'a offerte 🤫") },
 ];
 
