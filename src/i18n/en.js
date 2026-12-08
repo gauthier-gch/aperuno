@@ -547,6 +547,7 @@ export default {
   "Distribue 3 gorgées": "Hand out 3 sips",
   "distribue 5 gorgées": "hands out 5 sips",
   "Distribue 5 gorgées": "Hand out 5 sips",
+  "Distribue un quart de verre": "Hand out a quarter of a glass",
   "distribue un sec": "hands out a down-it",
   "Distribue un sec": "Hand out a down-it",
   "Distribuer — {drink} 🍻": "Hand out — {drink} 🍻",

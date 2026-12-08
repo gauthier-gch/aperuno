@@ -547,6 +547,7 @@ export default {
   "Distribue 3 gorgées": "Reparte 3 tragos",
   "distribue 5 gorgées": "reparte 5 tragos",
   "Distribue 5 gorgées": "Reparte 5 tragos",
+  "Distribue un quart de verre": "Reparte un cuarto de vaso",
   "distribue un sec": "reparte un fondo",
   "Distribue un sec": "Reparte un fondo",
   "Distribuer — {drink} 🍻": "Repartir: {drink} 🍻",
