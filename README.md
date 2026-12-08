@@ -31,8 +31,8 @@ partie. Trois ambiances :
 - **Premium** — l'hôte **compose lui-même le paquet** : réglettes pour le
   nombre de Jokers / +2 / +4 (de 0 à 5× la quantité classique), une
   réglette par mini-jeu (0 à 10) et le nombre de gorgées infligées au perdant
-  d'un mini-jeu. Par défaut, chaque réglette est calée sur le mode Harr. Les
-  cartes gorgée/shot et Échange restent aux valeurs Harr.
+  d'un mini-jeu. Par défaut : jokers / relances du mode Harr et tous les
+  mini-jeux. Les cartes gorgée/shot et Échange restent aux valeurs Harr.
 
 Jusqu'à **15 joueurs** par salon.
 

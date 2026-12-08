@@ -34,10 +34,10 @@ export function actionDrink(sips, unit) {
 }
 
 /* Gorgées infligées au perdant d'un mini-jeu, selon le mode.
-   En premium, la valeur est réglable par l'hôte (défaut 2, comme Harr). */
+   Chill 1 · Bar 2 · Harr 3. En premium, la valeur est réglable par l'hôte (défaut 2). */
 export function sipsFor(mode, premium) {
   if (mode === "premium") return (premium && premium.mgSips) || 2;
-  return mode === "chill" ? 1 : 2; // Bar et Harr : 2
+  return mode === "chill" ? 1 : mode === "bar" ? 2 : 3;
 }
 
 /* Punition des jeux « à bombe » (Patate chaude, La Piraterie, Arrose la fleur) :
@@ -54,7 +54,7 @@ export function bombPenalty(mode) {
    - Cartes « spéciales » (hors gorgée / hors échange de main) : réglables de 0 à
      5× leur nombre classique (le nombre classique = valeur ci-dessous, fixe
      quel que soit le mode dans le paquet standard).
-   - Mini-jeux : chacun réglable de 0 à 10 (défaut = valeur du mode Harr).
+   - Mini-jeux : chacun réglable de 0 à 10 (défaut = mode Bar + jeux Harr-only).
    - mgSips : gorgées infligées au perdant d'un mini-jeu (1 à 3, défaut 2).
    Les cartes gorgée/shot et les cartes Échange de main restent fixes.
    ------------------------------------------------------------------------- */
@@ -139,10 +139,12 @@ export function premiumRecos(cfg) {
   return recos;
 }
 
-/* Config premium par défaut : reproduit le mode Harr. */
+/* Config premium par défaut : jokers / relances du Harr, et TOUS les
+   mini-jeux : nombre du mode Bar, et du mode Harr pour les jeux Harr-only. */
+export const premiumGameDefault = (g) => (g.harrOnly ? g.harr : g.bar) || 0;
 export function defaultPremium() {
   const games = {};
-  GAMES.forEach((g) => { games[g.id] = g.harr; });
+  GAMES.forEach((g) => { games[g.id] = premiumGameDefault(g); });
   return {
     joker: MODE_COUNTS.harr.joker,
     plus2: MODE_COUNTS.harr.plus2,
@@ -167,7 +169,7 @@ export function sanitizePremium(p) {
     mgSips: p.mgSips ? Math.max(1, Math.min(Math.round(p.mgSips), PREMIUM_SIPS_MAX)) : d.mgSips,
   };
   const src = (p.games && typeof p.games === "object") ? p.games : {};
-  GAMES.forEach((g) => { out.games[g.id] = clamp(src[g.id], PREMIUM_GAME_MAX, g.harr); });
+  GAMES.forEach((g) => { out.games[g.id] = clamp(src[g.id], PREMIUM_GAME_MAX, d.games[g.id]); });
   return out;
 }
 
@@ -180,11 +182,11 @@ export function sanitizePremium(p) {
    chill / bar / harr : nombre de cartes dans le paquet de ce mode (0 = absente).
    harrOnly : jeu « hard » (culs secs, shots…) présent uniquement en mode Harr. */
 export const GAMES = [
-  { id: "21", name: N_("Le 21"), chill: 2, bar: 2, harr: 1, kind: "offapp",
+  { id: "21", name: N_("Le 21"), chill: 3, bar: 2, harr: 1, kind: "offapp",
     rule: N_("À tour de rôle, chacun dit **1, 2 ou 3 chiffres** qui se suivent.\n- Interdit de dire *le même nombre de chiffres* que le joueur précédent.\n- On compte ainsi jusqu'à 21.\n\nCelui qui tombe sur **21** perd et boit.") },
   { id: "valise", name: N_("La valise"), chill: 2, bar: 2, harr: 0, kind: "offapp",
     rule: N_("Le premier joueur dit : « Dans ma valise, il y a… » et un objet.\nChacun **répète toute la liste** puis ajoute son objet.\n\nCelui qui se trompe ou oublie un objet perd et boit.") },
-  { id: "de", name: N_("Défi de dé"), chill: 2, bar: 2, harr: 1, kind: "inapp_dice",
+  { id: "de", name: N_("Défi de dé"), chill: 3, bar: 2, harr: 1, kind: "inapp_dice",
     rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.") },
   { id: "categorie", name: N_("Catégorie"), chill: 2, bar: 2, harr: 1, kind: "inapp_categorie",
     rule: N_("Le lanceur choisit une catégorie *(une suggestion de l'app ou la sienne)*.\nChacun donne un item à tour de rôle, **sans répéter**.\n\nLe premier qui sèche perd et boit.") },
@@ -192,7 +194,7 @@ export const GAMES = [
     rule: N_("Le lanceur propose un **chanteur ou un groupe** connu.\nÀ tour de rôle, chacun cite une chanson de cet artiste, *sans répéter*.\n\nLe premier qui sèche perd et boit.") },
   { id: "connexion", name: N_("Connexion"), chill: 2, bar: 2, harr: 1, kind: "inapp_connexion",
     rule: N_("Une catégorie simple est tirée *(couleur, fruit, fast-food…)*.\nAu décompte, chacun **dit un mot** de cette catégorie en même temps.\n\nTous ceux qui ont dit **le même mot** sont connectés et boivent !") },
-  { id: "petitbac", name: N_("Petit bac"), chill: 2, bar: 2, harr: 1, kind: "inapp_letter",
+  { id: "petitbac", name: N_("Petit bac"), chill: 3, bar: 2, harr: 1, kind: "inapp_letter",
     rule: N_("Une **lettre** est tirée.\nChacun écrit un mot par catégorie commençant par cette lettre, *avant la fin du chrono*.\n\nLe lanceur du petit bac désigne le perdant, qui boit.") },
   { id: "nioui", name: N_("Ni oui ni non"), chill: 2, bar: 2, harr: 2, kind: "inapp_timer",
     rule: N_("Pendant **10 minutes**, interdit de dire « __oui__ » ou « __non__ ».\n\nChaque personne qui se fait avoir boit **une gorgée**.") },
@@ -201,7 +203,7 @@ export const GAMES = [
   { id: "comptez", name: N_("Comptez-vous"), chill: 2, bar: 2, harr: 1, kind: "facilitator",
     loserLabel: N_("Qui a dit le dernier chiffre ? (il/elle boit)"),
     rule: N_("Tous ensemble, comptez **à voix haute de 1 jusqu'au nombre de joueurs** : chacun dit **un seul** chiffre, *dans n'importe quel ordre* et sans se concerter.\n- Exemple à 5 : Léa dit « 1 », puis Hugo dit « 2 », puis Sarah dit « 3 »… jusqu'à ce que chacun ait parlé.\n- Si **deux joueurs** disent un chiffre en même temps : ils boivent **une gorgée** et on **recommence à 1**.\n\nQuand vous arrivez au bout sans collision, le joueur qui a dit **le dernier chiffre** perd et boit 🍻") },
-  { id: "regard", name: N_("Le regard"), chill: 2, bar: 2, harr: 1, kind: "regard",
+  { id: "regard", name: N_("Le regard"), chill: 3, bar: 2, harr: 1, kind: "regard",
     rule: N_("Tout le monde fixe la table.\nLe lanceur fait le décompte **à voix haute** *(3, 2, 1… top !)*. Au **top**, chacun lève les yeux vers quelqu'un.\n\nSi deux personnes **se regardent** : elles boivent une gorgée.") },
   { id: "vote", name: N_("Vote secret"), chill: 3, bar: 2, harr: 2, kind: "inapp_vote",
     rule: N_("Le lanceur choisit une question *(une suggestion de l'app ou la sienne)*.\nChacun vote **en secret**.\n\nLe (ou les) plus voté perd et boit.") },
@@ -228,10 +230,22 @@ export const GAMES = [
   { id: "roulette", name: N_("Roulette Harr"), chill: 0, bar: 0, harr: 2, kind: "inapp_roulette", harrOnly: true,
     rule: N_("*Réservée au mode Harr.*\n\nLance la roue et **applique le sort** qui tombe !") },
   { id: "patate", name: N_("Patate chaude"), chill: 1, bar: 2, harr: 2, kind: "inapp_patate", noLoser: true,
+
+    ruleByMode: {
+      chill: N_("La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop boit **5 gorgées** 🍻 !"),
+      bar: N_("La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop boit **un quart de son verre** 🍺 !"),
+      harr: N_("La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop finit son verre **cul sec** 🥃 !"),
+    },
     rule: N_("La musique monte… Lance le dé :\n- dès que tu fais **6**, passe le téléphone *(le 6 affiché !)* au voisin, qui relance ;\n- et ainsi de suite jusqu'au **drop**.\n\nCelui qui tient le téléphone au moment du drop boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !") },
   { id: "buffalo", name: N_("Le Buffalo"), chill: 0, bar: 0, harr: 2, kind: "inapp_timer", harrOnly: true,
     rule: N_("*Réservée au mode Harr.*\n\nUn chrono de **10 minutes** est lancé. Pendant toute la durée, interdit de boire de sa __bonne main__ *(la droite pour les droitiers, la gauche pour les gauchers)*.\n\nQui se fait repérer finit son verre **cul sec** 🥃 !") },
   { id: "piraterie", name: N_("La Piraterie"), chill: 1, bar: 2, harr: 2, kind: "inapp_piraterie", noLoser: true,
+
+    ruleByMode: {
+      chill: N_("**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe boit **5 gorgées** 🍻 !"),
+      bar: N_("**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe boit **un quart de son verre** 🍺 !"),
+      harr: N_("**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe finit son verre **cul sec** 🥃 !"),
+    },
     rule: N_("**20 coffres** de pirates, un seul cache une **bombe** 💣.\nSur le téléphone du lanceur, chacun son tour ouvre autant de coffres qu'il ose, puis passe l'appareil au voisin.\n\nCelui qui déterre la bombe boit :\n- **5 gorgées** en Chill ;\n- **un quart de son verre** en Bar ;\n- son verre **cul sec** 🥃 en Harr !") },
   /* ------------------------------------------------------------------
      Mini-jeux ÉPHÉMÈRES : `seasonal` = id de période (voir seasons.js).
@@ -244,6 +258,12 @@ export const GAMES = [
   { id: "cupidon", name: N_("Cupidon"), chill: 4, bar: 4, harr: 4, kind: "inapp_cupidon", seasonal: "love",
     rule: N_("Chacun choisit **en secret** un autre joueur 💘.\n\nQuand tout le monde a choisi, les **couples** *(choix réciproques)* sont révélés : chaque membre d'un couple **distribue 3 gorgées**.") },
   { id: "fleur", name: N_("Arrose la fleur"), chill: 4, bar: 4, harr: 4, kind: "inapp_fleur", seasonal: "spring",
+
+    ruleByMode: {
+      chill: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **5 gorgées** 🍻."),
+      bar: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **un quart de son verre** 🍺."),
+      harr: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser finit son verre **cul sec** 🥃."),
+    },
     rule: N_("Sur le téléphone du lanceur, une **fleur** 🌷 pousse à chaque coup d'arrosoir.\nChacun son tour arrose autant qu'il ose, puis passe l'appareil au voisin.\n\nMais à un moment, elle devient **trop grosse et explose** 💥 : celui qui l'a fait exploser boit **5 gorgées** *(un quart de son verre en mode Bar, cul sec en mode Harr)*.") },
   { id: "oeufs", name: N_("Chasse aux œufs"), chill: 4, bar: 4, harr: 4, kind: "inapp_eggs", seasonal: "easter",
     rule: N_("Un **lieu** s'affiche chez tout le monde, avec **10 œufs** cachés parmi 20 cachettes 🥚.\nTrouve-les tous en **20 secondes** *(pince pour zoomer)* — au bout de 15 s, les œufs se mettent à **trembler**.\n\n- Tu n'as pas tout trouvé : bois **la différence** *(œufs manquants)*.\n- Tu as tout trouvé : **distribue 3 gorgées**.") },

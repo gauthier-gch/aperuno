@@ -125,10 +125,10 @@ function Hand({ hand, onOpen, onReorder, footer }) {
   );
 }
 
-function CardSheet({ card, hand, canPlay, close, onActionStack, onJeu, onEchange }) {
+function CardSheet({ mode, card, hand, canPlay, close, onActionStack, onJeu, onEchange }) {
   const m = cardMeta(card);
   const g = card.type === "jeu" ? GAMES.find((x) => x.id === card.gameId) : null;
-  const rule = g ? gameRule(g) : t(CARD_INFO[card.type]);
+  const rule = g ? gameRule(g, mode) : t(CARD_INFO[card.type]);
   const sameCount = card.type === "action"
     ? hand.filter((c) => c.sips === card.sips && c.unit === card.unit).length : 1;
   const [qty, setQty] = useState(1);
@@ -353,7 +353,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
       )}
 
       {sheet && (
-        <CardSheet card={sheet} hand={me.hand} canPlay={canPlay} 
+        <CardSheet mode={room.mode} card={sheet} hand={me.hand} canPlay={canPlay} 
           close={() => setSheet(null)}
           onActionStack={playActionStack}
           onJeu={() => playJeu(sheet)} onEchange={() => openEchange(sheet)} />

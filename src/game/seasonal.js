@@ -222,7 +222,7 @@ export function santaDraw(ids, shuffle) {
 
 /* ------------------------- Calendrier de l'avent ------------------------- */
 /* 24 défis (avec leur nombre d'exemplaires : 2+2+3+3+3+1+3+3+2+1+1 = 24).
-   `chill` / `harr` : texte selon le mode (bar = Chill, premium = Harr). `drink` : ce que
+   `chill` / `bar` / `harr` : texte selon le mode (bar = Harr par défaut, premium = Harr). `drink` : ce que
    boit celui qui ouvre la case (stats de partie : { sips, secs }).
    `info` : explication affichée derrière un petit (i). */
 export const ADVENT_CELLS = 24;
@@ -234,7 +234,8 @@ export const ADVENT_CHALLENGES = [
   { id: "serve", n: 3, ic: "🍷", chill: N_("Offre / sers un verre au joueur de ton choix") },
   { id: "story", n: 1, ic: "📸", chill: N_("Fais une story et identifie @aperuno.app") },
   { id: "drink3sec", n: 3, ic: "🥃", chill: N_("Bois 3 gorgées"), harr: N_("Finis ton verre !"),
-    drink: { sips: 3 }, drinkHarr: { secs: 1 } },
+    bar: N_("Bois un quart de ton verre !"),
+    drink: { sips: 3 }, drinkHarr: { secs: 1 }, drinkBar: { sips: 4 } },
   { id: "give3sec", n: 3, ic: "😈", chill: N_("Distribue 3 gorgées"), harr: N_("Distribue un sec") },
   { id: "chifoumi", n: 2, ic: "✊", chill: N_("Défie un joueur au chi-fou-mi : le perdant boit 3 gorgées") },
   { id: "selfie", n: 1, ic: "🤳", chill: N_("Photo de groupe : selfie souvenir !") },
@@ -244,13 +245,17 @@ export const ADVENT_CHALLENGES = [
 export function adventChallenge(id) { return ADVENT_CHALLENGES.find((c) => c.id === id); }
 /* Texte d'un défi selon le mode de jeu : MESSAGE traduisible → afficher avec tr().
    (`info` reste une clé N_ : afficher avec t(c.info).) */
-/* Pas de cul sec en Chill ni en Bar : seuls Harr et Premium prennent la version `harr`. */
-const softMode = (mode) => mode === "chill" || mode === "bar";
+/* Bar : version Harr, sauf « Finis ton verre » → « Bois un quart de ton verre »
+   (`bar` / `drinkBar`, ≈ 4 gorgées dans les stats). */
 export function adventText(c, mode) {
-  return { t: softMode(mode) ? c.chill : c.harr || c.chill };
+  if (mode === "chill") return { t: c.chill };
+  if (mode === "bar") return { t: c.bar || c.harr || c.chill };
+  return { t: c.harr || c.chill };
 }
 export function adventDrink(c, mode) {
-  return (softMode(mode) ? c.drink : c.drinkHarr || c.drink) || null;
+  if (mode === "chill") return c.drink || null;
+  if (mode === "bar") return c.drinkBar || c.drinkHarr || c.drink || null;
+  return c.drinkHarr || c.drink || null;
 }
 /* Tirage d'un calendrier : tableau de 24 ids de défis (case n → cells[n-1]). */
 export function adventDraw(shuffle) {
