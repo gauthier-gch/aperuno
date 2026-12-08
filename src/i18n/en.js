@@ -130,7 +130,7 @@ export default {
   "⚠️ Un joueur absent bloque le jeu ?": "⚠️ An absent player is blocking the game?",
   "⚠️ Un joueur ne vote pas ? Dépouiller maintenant": "⚠️ Someone not voting? Count the votes now",
   "⛱️ Tu es à l'ombre. Les autres osent rester…": "⛱️ You're in the shade. The others are daring to stay…",
-  "✅ Connecté·e": "✅ Logged in",
+  "✅ Connecté·e :": "✅ Logged in:",
   "✅ Copie rendue : « {answer} »": "✅ Paper handed in: “{answer}”",
   "✅ Coupe validée. En attente des autres… ({done}/{total})": "✅ Cut confirmed. Waiting for the others… ({done}/{total})",
   "✅ Je confirme être majeur(e) sur l'honneur": "✅ I confirm on my honour that I'm 18+",

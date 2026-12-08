@@ -376,5 +376,6 @@
  "Arrêter avec les choix déjà faits ⏭️": "Parar con las elecciones ya hechas ⏭️",
  "{done}/{total} joueurs ont emballé un cadeau. Seuls ces cadeaux seront distribués.": "{done}/{total} jugadores han envuelto un regalo. Solo se repartirán esos regalos.",
  "Distribuer les cadeaux déjà emballés ⏭️": "Repartir los regalos ya envueltos ⏭️",
- "Dernière mise à jour : {date}": "Última actualización: {date}"
+ "Dernière mise à jour : {date}": "Última actualización: {date}",
+ "✅ Connecté·e :": "✅ Sesión iniciada:"
 }
