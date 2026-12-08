@@ -144,11 +144,14 @@ export function CreateForm({ back, onDone, flash, onProfile, onPrivacy }) {
       <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
       <h2 className="h-title">{t("Créer une partie")}</h2>
       <p className="muted mt mb">{t("Mode")}</p>
-      <div className="seg">
-        <button className={"chill " + (mode === "chill" ? "on" : "")} onClick={() => selectMode("chill")}>😎 Chill</button>
-        <button className={"bar " + (mode === "bar" ? "on" : "")} onClick={() => selectMode("bar")}>🍺 Bar</button>
-        <button className={"harr " + (mode === "harr" ? "on" : "")} onClick={() => selectMode("harr")}>🔥 Harr</button>
-        <button className={"premium " + (mode === "premium" ? "on" : "")} onClick={() => selectMode("premium")}>💎 Premium</button>
+      {/* Emoji au-dessus du nom, pour tous les modes (alignement identique). */}
+      <div className="seg seg-modes">
+        {["chill", "bar", "harr", "premium"].map((m) => (
+          <button key={m} className={m + (mode === m ? " on" : "")} onClick={() => selectMode(m)}>
+            <span className="seg-ic">{MODE_INFO[m].emoji}</span>
+            <span>{MODE_INFO[m].name}</span>
+          </button>
+        ))}
       </div>
       {mode === "premium" && <PremiumConfig cfg={premium} setCfg={setPremium} />}
       <p className="muted mt mb">{t("Ton profil")}</p>
