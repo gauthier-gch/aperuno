@@ -376,5 +376,6 @@
  "Arrêter avec les choix déjà faits ⏭️": "Stop with the choices already made ⏭️",
  "{done}/{total} joueurs ont emballé un cadeau. Seuls ces cadeaux seront distribués.": "{done}/{total} players have wrapped a gift. Only these gifts will be handed out.",
  "Distribuer les cadeaux déjà emballés ⏭️": "Hand out the gifts already wrapped ⏭️",
- "Dernière mise à jour : {date}": "Last updated: {date}"
+ "Dernière mise à jour : {date}": "Last updated: {date}",
+ "✅ Connecté·e :": "✅ Logged in:"
 }

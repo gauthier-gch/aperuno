@@ -130,7 +130,7 @@ export default {
   "⚠️ Un joueur absent bloque le jeu ?": "⚠️ ¿Un jugador ausente bloquea el juego?",
   "⚠️ Un joueur ne vote pas ? Dépouiller maintenant": "⚠️ ¿Alguien no vota? Hacer el recuento ya",
   "⛱️ Tu es à l'ombre. Les autres osent rester…": "⛱️ Estás a la sombra. Los demás se atreven a quedarse…",
-  "✅ Connecté·e": "✅ Sesión iniciada",
+  "✅ Connecté·e :": "✅ Sesión iniciada:",
   "✅ Copie rendue : « {answer} »": "✅ Examen entregado: «{answer}»",
   "✅ Coupe validée. En attente des autres… ({done}/{total})": "✅ Corte confirmado. Esperando a los demás… ({done}/{total})",
   "✅ Je confirme être majeur(e) sur l'honneur": "✅ Confirmo que soy mayor de edad",

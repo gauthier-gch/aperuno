@@ -161,7 +161,7 @@ export function AccountBox({ hint, flash, onProfile, onPrivacy }) {
   if (acc.user && !acc.user.guest) {
     return (
       <p className="muted acct-line">
-        {t("✅ Connecté·e")}{acc.user.email ? <> : <b className="w">{acc.user.email}</b></> : ""} · <a className="foot-link" onClick={onProfile}>{t("Mon profil")}</a>
+        {t("✅ Connecté·e :")} <a className="foot-link" onClick={onProfile}>{t("Mon profil")}</a>
       </p>
     );
   }
