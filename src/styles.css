@@ -2,6 +2,9 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { margin: 0; height: 100%; }
+/* Fond sombre jusque sous la page : sur iOS, quand une fenêtre s'ouvre (défilement
+   bloqué), la zone sous la barre de Safari laissait voir le blanc par défaut. */
+html, body { background:#0a0718; }
 
 .apr-root {
   --gold:#f4c95d;
