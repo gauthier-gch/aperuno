@@ -101,6 +101,8 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .seg { display:flex; background:rgba(0,0,0,.3); border-radius:14px; padding:5px; gap:5px; }
 .seg button { flex:1; border:none; background:transparent; color:#ccc; padding:11px; border-radius:10px; font-weight:700; font-family:'Montserrat'; font-size:14px; }
 .seg button.on { color:#fff; }
+.seg-modes button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:9px 4px; }
+.seg-modes .seg-ic { font-size:18px; line-height:1; }
 .seg button.on.chill { background:linear-gradient(135deg,#37a6ff,#27d17c); }
 .seg button.on.bar { background:linear-gradient(135deg,#f4c95d,#ff9b2f); }
 .seg button.on.harr { background:linear-gradient(135deg,#ff3b5c,#b15bff); }
