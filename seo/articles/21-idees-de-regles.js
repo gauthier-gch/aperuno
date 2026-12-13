@@ -115,7 +115,7 @@ export default {
 <li><strong>Récapitulez avant chaque manche</strong> : le créateur de chaque règle la rappelle en une phrase.</li>
 <li><strong>Évitez les conflits</strong> : deux règles sur le même nombre doivent pouvoir s'appliquer ensemble, sinon la plus récente remplace l'ancienne.</li>
 </ul>
-<p>Et si tu préfères gagner par le calcul plutôt qu'en inventant des pièges, lis notre guide <a href="/mini-jeux/le-21/strategie/">Comment ne jamais perdre au 21</a>.</p>
+<p>Et si tu préfères gagner par le calcul plutôt qu'en inventant des pièges, lis notre guide <a href="/mini-jeux/le-21/strategie/">Stratégie du 21 : comment ne pas tomber sur 21</a>.</p>
 </div>
 
 <h2>📱 Le 21 dans apéruno</h2>

@@ -3,113 +3,100 @@ export default {
   slug: "strategie",
   published: "2026-12-13",
   updated: "2026-12-13",
-  title: "Comment ne jamais perdre au 21 : la stratégie | apéruno",
-  description: "Stratégie pour gagner au jeu du 21 : raisonner à rebours, viser 4, 8, 12, 16 et 20, et ce que change la règle qui interdit de répéter son nombre de nombres.",
-  h1: "Comment ne jamais perdre au 21 : la stratégie",
-  lead: "Pour ne jamais perdre au 21, il faut <strong>raisonner à rebours</strong> : celui qui dit 20 gagne, celui qui dit 16 peut toujours dire 20, et ainsi de suite. Dans la version classique à deux joueurs (1 à 3 nombres par tour), il suffit de <strong>terminer son tour sur 4, 8, 12, 16 puis 20</strong>. Avec la règle d'apéruno, qui interdit de dire autant de nombres que le joueur précédent, les cibles changent un peu. Les règles du jeu sont détaillées sur la page <a href=\"/mini-jeux/le-21/\">Le 21 : règles du jeu</a>.",
+  title: "Stratégie du 21 : comment ne pas tomber sur 21 | apéruno",
+  description: "Stratégie du jeu du 21 quand on n'a pas le droit de dire autant de nombres que le joueur précédent : pièges de fin de partie, repères à plusieurs et en duel.",
+  h1: "Stratégie du 21 : comment ne pas tomber sur 21",
+  lead: "Au 21, tout se joue sur les derniers nombres : celui qui doit parler sur <strong>20</strong> a perdu, et avec la règle qui interdit de dire <strong>autant de nombres que le joueur précédent</strong>, celui qui doit parler sur <strong>19 juste après un nombre seul</strong> a perdu aussi. La stratégie consiste donc à laisser l'un de ces deux pièges au joueur suivant. Ce guide suit la règle d'apéruno ; les règles complètes sont sur la page <a href=\"/mini-jeux/le-21/\">Le 21 : règles du jeu</a>.",
   body: `
-<h2>🔙 Le raisonnement à rebours : partir de la fin</h2>
+<h2>⚖️ La règle qui change tout</h2>
 <div class="panel">
-<p>Au 21, celui qui dit 21 perd. La question n'est donc pas « comment éviter 21 ? » mais <strong>« comment être celui qui dit 20 ? »</strong>. Si tu termines ton tour sur 20, le joueur suivant n'a plus d'autre choix que de dire 21.</p>
-<p>On remonte ensuite d'un cran :</p>
-<ul>
-<li>Pour être sûr de dire 20, il faut que le compte t'arrive sur 17, 18 ou 19 : tu complètes alors avec 3, 2 ou 1 nombres.</li>
-<li>Pour que le compte t'arrive forcément sur 17, 18 ou 19, il faut que l'adversaire parte de <strong>16</strong> : il dit 1, 2 ou 3 nombres, et ne peut pas atteindre 20.</li>
-<li>Même raisonnement pour 16 : il faut terminer sur <strong>12</strong>. Puis sur <strong>8</strong>, puis sur <strong>4</strong>.</li>
-</ul>
-<p>Les positions gagnantes sont donc <strong>4, 8, 12, 16 et 20</strong> : les multiples de 4. L'écart de 4 vient du fait qu'on peut dire au maximum 3 nombres : quoi que dise l'adversaire (1, 2 ou 3), tu complètes pour que vous ayez dit 4 nombres à vous deux.</p>
+<p>Chacun dit 1, 2 ou 3 nombres qui se suivent, mais <strong>jamais le même nombre de nombres que le joueur juste avant</strong>. Si ton voisin vient de dire deux nombres (« 5, 6 »), tu dois en dire un (« 7 ») ou trois (« 7, 8, 9 »).</p>
+<p>Conséquence : tes choix dépendent toujours de <strong>deux informations</strong>, le dernier nombre dit et le nombre de nombres que le joueur précédent vient de dire. Les astuces qu'on trouve pour le 21 « libre », comme la fameuse règle des multiples de 4 (« s'il dit 1 nombre, j'en dis 3 ; s'il en dit 2, j'en dis 2 »), <strong>ne fonctionnent pas ici</strong> : répondre 2 à quelqu'un qui vient de dire 2 est interdit.</p>
 </div>
 
-<h2>🎯 La stratégie gagnante de la version classique</h2>
-<p>Dans la version classique à deux joueurs, où chacun dit librement 1, 2 ou 3 nombres et peut répéter le même choix, la règle d'or est simple : <strong>quand l'adversaire dit N nombres, dis-en 4 − N</strong>.</p>
+<h2>🪤 Les deux positions perdantes</h2>
+<div class="panel">
+<ul>
+<li><strong>Parler sur 20</strong> : quoi que tu dises, tu prononces 21. Perdu.</li>
+<li><strong>Parler sur 19 quand le joueur précédent a dit un seul nombre</strong> : tu n'as pas le droit de dire « 20 » seul, et dire deux ou trois nombres te fait passer par 21. Perdu aussi.</li>
+</ul>
+<p>Tout le jeu consiste à <strong>laisser l'une de ces deux positions au joueur suivant</strong>.</p>
+</div>
+
+<h2>🏁 Fin de partie : quand peux-tu piéger le joueur suivant ?</h2>
+<p>Voici, selon le nombre sur lequel tu dois parler et ce qu'a dit le joueur précédent, le coup qui piège à coup sûr le joueur suivant.</p>
 <div class="panel">
 <table>
-<thead><tr><th>L'adversaire dit…</th><th>Tu dis…</th><th>Exemple (départ de 8)</th></tr></thead>
+<thead><tr><th>Tu parles sur…</th><th>Le précédent a dit 1 nombre</th><th>Le précédent a dit 2 nombres</th><th>Le précédent a dit 3 nombres</th></tr></thead>
 <tbody>
-<tr><td>1 nombre</td><td>3 nombres</td><td>Il dit « 9 », tu dis « 10, 11, 12 »</td></tr>
-<tr><td>2 nombres</td><td>2 nombres</td><td>Il dit « 9, 10 », tu dis « 11, 12 »</td></tr>
-<tr><td>3 nombres</td><td>1 nombre</td><td>Il dit « 9, 10, 11 », tu dis « 12 »</td></tr>
+<tr><td>17</td><td>Dis « 18, 19, 20 » ✅</td><td>Dis « 18, 19, 20 » ✅</td><td>Aucun piège possible</td></tr>
+<tr><td>18</td><td>Dis « 19, 20 » ✅</td><td>Dis « 19 » seul ✅</td><td>Dis « 19 » seul ou « 19, 20 » ✅</td></tr>
+<tr><td>19</td><td>Perdu ❌</td><td>Dis « 20 » ✅</td><td>Dis « 20 » ✅</td></tr>
+<tr><td>20</td><td>Perdu ❌</td><td>Perdu ❌</td><td>Perdu ❌</td></tr>
 </tbody>
 </table>
-</div>
-<h3>Faut-il commencer ou laisser commencer ?</h3>
-<div class="panel">
-<p>Le joueur qui commence part de 0 et ne peut pas atteindre 4 (il dit au maximum « 1, 2, 3 »). C'est donc <strong>le deuxième joueur qui peut gagner à coup sûr</strong> : il complète jusqu'à 4, puis applique la règle du 4 − N. Si tu dois commencer, dis n'importe quoi et attends la première erreur adverse : dès que l'adversaire ne termine pas sur un multiple de 4, tu reprends le contrôle en y allant toi-même.</p>
-<p>Exemple complet : A dit « 1, 2 », B dit « 3, 4 ». A dit « 5 », B dit « 6, 7, 8 ». A dit « 9, 10, 11 », B dit « 12 ». A dit « 13, 14 », B dit « 15, 16 ». A dit « 17 », B dit « 18, 19, 20 ». A est obligé de dire 21.</p>
-</div>
-
-<h2>👥 Et à plus de deux joueurs ?</h2>
-<div class="panel">
-<p>À trois joueurs ou plus, <strong>aucune stratégie ne garantit la victoire</strong>. Terminer sur 16 ne protège plus : le joueur suivant peut finir sur 17, 18 ou 19, et c'est le troisième, pas toi, qui pourra dire 20. Ce que tu peux faire :</p>
+<p>À retenir :</p>
 <ul>
-<li><strong>Si le compte t'arrive sur 17, 18 ou 19</strong>, termine toujours sur 20 : c'est gagné pour toi.</li>
-<li><strong>Si le compte t'arrive sur 20</strong>, c'est perdu, quoi que tu fasses.</li>
-<li><strong>Entre 13 et 16</strong>, essaie d'imaginer les choix des joueurs qui parlent avant ton prochain tour : à trois joueurs, ce sont deux joueurs qui peuvent ajouter chacun 1 à 3 nombres.</li>
-<li><strong>Observe les habitudes</strong> : beaucoup de joueurs disent toujours le même nombre de nombres. C'est souvent plus utile qu'un calcul.</li>
+<li><strong>Arriver sur 18, c'est toujours gagné</strong> : soit tu peux dire « 19, 20 », soit tu peux t'arrêter sur « 19 » seul, et le suivant est coincé.</li>
+<li><strong>Sur 17</strong>, fonce sur 20 en disant trois nombres… sauf si ton voisin vient lui-même d'en dire trois.</li>
+<li><strong>Sur 19</strong>, dis « 20 », sauf si ton voisin vient de dire un seul nombre : là, c'est toi qui es piégé.</li>
+<li><strong>En dessous de 17</strong>, aucun coup ne piège directement le joueur suivant : il faut préparer le terrain.</li>
 </ul>
 </div>
 
-<h2>⚖️ Ce que change la règle d'apéruno</h2>
-<p>Dans apéruno, chacun dit 1, 2 ou 3 nombres qui se suivent, mais <strong>il est interdit de dire le même nombre de nombres que le joueur précédent</strong>. La règle du 4 − N casse aussitôt : si l'adversaire dit 2 nombres, tu ne peux pas répondre 2.</p>
+<h2>👥 À plusieurs : la bonne façon de penser</h2>
 <div class="panel">
-<p>Une position ne dépend donc plus seulement du dernier nombre dit, mais aussi <strong>du nombre de nombres que vient de dire le joueur précédent</strong>. En reprenant le raisonnement à rebours avec cette contrainte, position par position, pour deux joueurs, on obtient trois types de bonnes positions où terminer son tour :</p>
+<p>Dans apéruno, on joue au moins à trois. Ton sort ne dépend donc que d'une chose : <strong>la position que te laisse le joueur juste avant toi</strong>. Tu ne peux pas tout contrôler, mais trois réflexes aident :</p>
+<ol>
+<li><strong>Piège le suivant dès que tu le peux</strong> (tableau ci-dessus) : c'est la seule victoire garantie.</li>
+<li><strong>Sinon, offre le piège… au joueur suivant</strong>. Si tu laisses le compte sur 18, ton voisin pourra piéger le joueur d'après, et ce n'est pas toi : à trois joueurs ou plus, il y a quelqu'un entre vous. Par exemple, sur 15 (si ton voisin n'a pas dit trois nombres), dis « 16, 17, 18 » ; sur 16 (s'il n'a pas dit deux nombres), dis « 17, 18 » ; sur 17, dis « 18 » seul, quand la règle te le permet.</li>
+<li><strong>Méfie-toi du joueur juste avant toi</strong> : si le compte lui arrive sur 17, 18 ou 19 avec les bonnes conditions, c'est toi qu'il peut piéger. Regarde toujours combien de nombres il vient de dire : c'est lui qui limite tes choix, et toi les siens au tour suivant.</li>
+</ol>
+<p>Ces repères supposent que les autres jouent bien. En vrai, beaucoup de joueurs disent toujours le même nombre de nombres ou paniquent à l'approche de 21 : observer les habitudes de la table vaut souvent mieux que tous les calculs.</p>
+</div>
+
+<h2>🧠 En duel : il existe une stratégie parfaite</h2>
+<p>Si vous n'êtes plus que deux, le jeu peut se calculer entièrement en partant de la fin. Avec la règle d'apéruno, voici les positions où il faut <strong>terminer son tour</strong> pour être sûr de gagner :</p>
+<div class="panel">
 <table>
 <thead><tr><th>Tu termines ton tour sur…</th><th>Condition</th><th>Pourquoi c'est bon</th></tr></thead>
 <tbody>
-<tr><td>4, 8, 12, 16, 20</td><td>Aucune</td><td>Comme dans la version classique, l'adversaire ne peut pas atteindre le multiple de 4 suivant</td></tr>
+<tr><td>4, 8, 12, 16, 20</td><td>Peu importe combien de nombres tu as dits</td><td>L'adversaire ne peut pas atteindre la position gagnante suivante</td></tr>
 <tr><td>3, 7, 11, 15, 19</td><td>Tu as dit <strong>un seul</strong> nombre</td><td>L'adversaire n'a pas le droit de dire un seul nombre, donc il saute par-dessus le multiple de 4</td></tr>
 <tr><td>5, 9, 13, 17</td><td>Tu as dit <strong>trois</strong> nombres</td><td>L'adversaire n'a pas le droit de dire trois nombres, donc il ne peut pas atteindre le multiple de 4 suivant</td></tr>
 </tbody>
 </table>
-<p>Dans la pratique : <strong>vise un multiple de 4 quand c'est permis</strong> ; si la contrainte t'en empêche, termine sur le nombre juste avant en disant un seul nombre, ou sur le nombre juste après en disant trois nombres.</p>
+<p>Dans la pratique : vise un multiple de 4 quand la règle te le permet ; sinon, arrête-toi <strong>juste avant</strong> en disant un seul nombre, ou <strong>juste après</strong> en disant trois nombres. Avec deux joueurs qui ne se trompent pas, <strong>c'est le deuxième joueur qui gagne</strong> : si le premier dit « 1 », il répond « 2, 3, 4 » ; s'il dit « 1, 2 », il répond « 3 » seul ou « 3, 4, 5 » ; s'il dit « 1, 2, 3 », il répond « 4 ».</p>
+</div>
+<h3>Exemple de duel</h3>
+<div class="panel">
+<p>A dit « 1, 2 », B dit « 3 » (un seul nombre, il finit sur 3). A dit « 4, 5 », B dit « 6, 7, 8 ». A dit « 9 », B dit « 10, 11, 12 ». A dit « 13, 14 », B dit « 15, 16, 17 » (trois nombres, il finit sur 17). A dit « 18 », B dit « 19, 20 ». A doit dire 21. À aucun moment B n'a dit autant de nombres que A juste avant lui.</p>
 </div>
 
-<h3>Quelques positions concrètes</h3>
+<h2>🔁 Et dans le 21 sans cette règle ?</h2>
 <div class="panel">
-<ul>
-<li><strong>L'adversaire a dit « 5, 6 »</strong> (deux nombres). Tu voudrais dire « 7, 8 », mais c'est interdit. Solution : dis « 7 » seul (tu finis sur 7 avec un seul nombre : il ne pourra pas dire « 8 » seul) ou « 7, 8, 9 » (tu finis sur 9 avec trois nombres : il ne pourra pas dire « 10, 11, 12 »).</li>
-<li><strong>L'adversaire a dit « 7 »</strong> (un seul nombre). Tu ne peux pas dire « 8 » seul : tu dois dire « 8, 9 » ou « 8, 9, 10 ». Les deux sont des positions perdantes si l'adversaire joue parfaitement. Il ne te reste qu'à espérer une erreur.</li>
-<li><strong>L'adversaire a dit « 18, 19 »</strong> (deux nombres). Dis « 20 » seul : il doit dire 21.</li>
-<li><strong>L'adversaire a dit « 19 »</strong> (un seul nombre). Tu n'as pas le droit de dire « 20 » seul : en disant deux ou trois nombres, tu passes forcément par 21. C'est perdu.</li>
-</ul>
-<p>Exemple de partie complète : A dit « 1, 2 », B dit « 3 ». A dit « 4, 5 », B dit « 6, 7, 8 ». A dit « 9 », B dit « 10, 11, 12 ». A dit « 13, 14 », B dit « 15, 16, 17 ». A dit « 18 », B dit « 19, 20 ». A doit dire 21. À aucun moment B n'a répété le nombre de nombres de A.</p>
-</div>
-
-<h3>Qui a l'avantage au départ ?</h3>
-<div class="panel">
-<p>Comme dans la version classique, avec deux joueurs qui ne font aucune erreur, <strong>c'est le deuxième joueur qui gagne</strong>. Si le premier dit « 1 », le second répond « 2, 3, 4 ». S'il dit « 1, 2 », le second répond « 3 » seul ou « 3, 4, 5 ». S'il dit « 1, 2, 3 », le second répond « 4 ».</p>
-</div>
-
-<h2>🧩 Pourquoi ça reste un casse-tête en vrai</h2>
-<div class="panel">
-<p>Ces calculs supposent <strong>deux joueurs</strong> qui jouent parfaitement. Autour d'une table de 5 ou 8 personnes, chacune contraint par le choix du joueur d'avant, il devient pratiquement impossible de tout prévoir : ta marge de manœuvre dépend des choix de tous ceux qui parlent avant toi. Les repères utiles restent les mêmes :</p>
-<ul>
-<li>Si le compte t'arrive entre 17 et 19 et que la contrainte te laisse atteindre 20, fonce.</li>
-<li>Si le joueur avant toi a dit un seul nombre et s'est arrêté sur 19, ou a fini sur 20, c'est perdu pour toi.</li>
-<li>En milieu de partie, ne t'épuise pas à calculer : regarde surtout combien de nombres a dit le joueur juste avant toi, puisque c'est lui qui limite tes choix.</li>
-</ul>
-<p>Et si les maths te lassent, il reste la version où le perdant invente une règle : pioche dans nos <a href="/mini-jeux/le-21/idees-de-regles/">50 idées de règles pour le jeu du 21</a>.</p>
+<p>Dans la version libre, où l'on peut répéter le même nombre de nombres, à deux joueurs il suffit de terminer sur 4, 8, 12, 16 puis 20 en complétant toujours jusqu'à 4 (l'adversaire dit 1 nombre, tu en dis 3, et ainsi de suite). Cette astuce <strong>ne marche pas avec la règle d'apéruno</strong>, justement parce qu'il faudrait souvent répéter le choix de l'adversaire. Et si les calculs te lassent, il reste la version où le perdant invente une règle : pioche dans nos <a href="/mini-jeux/le-21/idees-de-regles/">50 idées de règles pour le jeu du 21</a>.</p>
 </div>
 
 <h2>📱 Tester la stratégie dans apéruno</h2>
-<p>Dans <a href="/">apéruno</a>, le 21 fait partie des <a href="/mini-jeux/">mini-jeux de soirée</a>, en modes Chill, Bar et Harr. L'appli annonce le mini-jeu et ses règles, puis on joue à l'oral : celui qui tombe sur 21 perd et boit une gorgée (une boisson sans alcool fait aussi bien l'affaire). Toutes les règles sont sur la page <a href="/mini-jeux/le-21/">Le 21</a>.</p>
+<p>Dans <a href="/">apéruno</a>, le 21 fait partie des <a href="/mini-jeux/">mini-jeux de soirée</a>, en modes Chill, Bar et Harr. L'appli annonce le mini-jeu et ses règles, puis on joue à l'oral : chacun dit 1, 2 ou 3 nombres, jamais autant que le joueur précédent, et celui qui tombe sur 21 perd et boit une gorgée (une boisson sans alcool fait aussi bien l'affaire). Toutes les règles sont sur la page <a href="/mini-jeux/le-21/">Le 21</a>.</p>
 `,
   faq: [
     {
-      q: "Quelle est la stratégie pour gagner au 21 ?",
-      a: "Dans la version classique à deux joueurs, il faut terminer chaque tour sur un multiple de 4 : 4, 8, 12, 16 puis 20. Quand l'adversaire dit N nombres, tu en dis 4 moins N, et il finit obligé de dire 21.",
+      q: "Existe-t-il une stratégie pour gagner au 21 ?",
+      a: "À plusieurs, aucune stratégie ne garantit la victoire, mais la fin de partie se calcule : celui qui doit parler sur 20, ou sur 19 juste après un nombre seul, a perdu. Le but est de laisser l'une de ces positions au joueur suivant.",
+    },
+    {
+      q: "Pourquoi l'astuce des multiples de 4 ne marche-t-elle pas au 21 d'apéruno ?",
+      a: "Elle consiste à compléter jusqu'à 4 ce qu'a dit l'adversaire, par exemple répondre 2 nombres quand il en dit 2. Or la règle d'apéruno interdit de dire autant de nombres que le joueur précédent.",
+    },
+    {
+      q: "Sur quel nombre est-on sûr de gagner au 21 ?",
+      a: "Si le compte t'arrive sur 18, tu peux toujours piéger le joueur suivant : dis 19 et 20 si ton voisin a dit un seul nombre, sinon arrête-toi sur 19 en le disant seul.",
     },
     {
       q: "Vaut-il mieux commencer ou jouer en second au 21 ?",
-      a: "À deux joueurs, il vaut mieux jouer en second : le premier ne peut pas atteindre 4, et le second peut alors enchaîner les multiples de 4 jusqu'à 20. C'est vrai aussi avec la règle d'apéruno.",
-    },
-    {
-      q: "La stratégie des multiples de 4 marche-t-elle à plusieurs ?",
-      a: "Non. À trois joueurs ou plus, les autres joueurs parlent entre tes tours et aucune stratégie ne garantit la victoire. Seul repère sûr : si le compte t'arrive sur 17, 18 ou 19, termine sur 20.",
-    },
-    {
-      q: "Que change la règle qui interdit de répéter le même nombre de nombres ?",
-      a: "On ne peut plus toujours compléter jusqu'au multiple de 4. À deux joueurs, il reste de bonnes positions : un multiple de 4, le nombre juste avant si tu as dit un seul nombre, ou le nombre juste après si tu en as dit trois.",
+      a: "En duel, avec la règle d'apéruno comme dans la version libre, le deuxième joueur peut gagner à coup sûr s'il ne fait aucune erreur. À trois joueurs ou plus, aucune place n'est avantagée à coup sûr.",
     },
   ],
 };
