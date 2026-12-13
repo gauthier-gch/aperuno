@@ -13,6 +13,11 @@
 
 import { GAMES, MODE_INFO } from "../src/game/constants.js";
 import { INTROS } from "./intros.js";
+import { undercover } from "./pillars/undercover.js";
+
+/* Pages piliers : guides complets qui remplacent la page mini-jeu générique
+   (même URL). Clé = id du mini-jeu dans src/game/constants.js. */
+const PILLARS = Object.fromEntries([undercover].map((p) => [p.id, p]));
 
 const SITE = "https://aperuno.fr";
 const OG_IMAGE = `${SITE}/og-image.jpg`;
@@ -102,6 +107,12 @@ u{text-decoration-color:#ff6f86;text-underline-offset:2px}
 .grid a:hover{border-color:#f4c95d}
 .grid b{display:block;color:#f4c95d}
 .grid span{font-size:13px;opacity:.75}
+h3{font-size:17px;margin:20px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1)}
+th{color:#f4c95d;font-weight:600}
+.panel table+p{margin-top:10px}
+.faq h3{margin-top:16px}
 footer{font-size:13px;opacity:.7;padding-top:28px;padding-bottom:40px}
 footer a{color:#c9b8ff}
 `;
@@ -165,6 +176,20 @@ ${body}
 `;
 }
 
+/* JSON-LD Article. Les dates ne sont indiquées que si elles sont réelles
+   (contenu daté à la main) : une date fausse fait ignorer le signal par Google. */
+function articleLd({ headline, path, published, updated }) {
+  return {
+    "@context": "https://schema.org", "@type": "Article", inLanguage: "fr-FR",
+    headline, image: OG_IMAGE,
+    author: { "@type": "Person", name: "Gauthier Gâche" },
+    publisher: { "@type": "Organization", name: "apéruno", logo: { "@type": "ImageObject", url: `${SITE}/logo_aperuno.png` } },
+    mainEntityOfPage: `${SITE}${path}`,
+    ...(published ? { datePublished: published } : {}),
+    ...(updated ? { dateModified: updated } : {}),
+  };
+}
+
 /* Modes dont le paquet contient ce mini-jeu (« 😎 Chill · 🍺 Bar »). */
 const MODE_KEYS = ["chill", "bar", "harr"];
 const gameModes = (g, emoji = true) => MODE_KEYS.filter((k) => g[k] > 0)
@@ -215,23 +240,19 @@ ${modes.map((m) => `<div class="panel"><p><strong>${m.emoji} ${esc(m.name)}</str
 ${gameGrid(games)}
 ${playCta()}
 `,
-    jsonLd: [{
-      "@context": "https://schema.org", "@type": "Article", inLanguage: "fr-FR",
-      headline: "Règles d'apéruno, le jeu à boire en ligne", image: OG_IMAGE,
-      author: { "@type": "Person", name: "Gauthier Gâche" }, mainEntityOfPage: `${SITE}/regles/`,
-    }],
+    jsonLd: [articleLd({ headline: "Règles d'apéruno, le jeu à boire en ligne", path: "/regles/" })],
   });
 }
 
 function gamesIndexPage() {
   return layout({
     path: "/mini-jeux/",
-    title: `Les ${games.length} mini-jeux à boire d'apéruno — règles`,
-    description: `Les règles des ${games.length} mini-jeux d'apéro d'apéruno : Undercover, petit bac, jeu du doigt, le 21, ni oui ni non, cascade, shot russe et bien d'autres.`,
+    title: `Les ${games.length} mini-jeux d'apéro et de soirée d'apéruno — règles`,
+    description: `Les règles des ${games.length} mini-jeux de soirée d'apéruno : Undercover, petit bac, C'est un 10 mais, jeu du doigt, le 21, ni oui ni non, patate chaude et bien d'autres.`,
     crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }],
     body: `
-<h1>Les ${games.length} mini-jeux à boire d'apéruno</h1>
-<p class="lead">Dans apéruno, certaines cartes déclenchent un mini-jeu : jeux d'oral, d'adresse, de bluff ou de rapidité. Une partie est pilotée par l'appli (dés, chrono, votes, cartes), d'autres se jouent à voix haute autour de la table. Le perdant boit !</p>
+<h1>Les ${games.length} mini-jeux d'apéro d'apéruno</h1>
+<p class="lead">Dans apéruno, certaines cartes déclenchent un mini-jeu : jeux d'oral, d'adresse, de bluff ou de rapidité. Une partie est pilotée par l'appli (dés, chrono, votes, cartes), d'autres se jouent à voix haute autour de la table. Le perdant boit une gorgée, avec ou sans alcool.</p>
 ${gameGrid(games)}
 ${playCta()}
 `,
@@ -243,25 +264,59 @@ ${playCta()}
 }
 
 function gamePage(g, i) {
+  const pillar = PILLARS[g.id];
   const intro = INTROS[g.id] ||
-    `${g.name} est l'un des mini-jeux à boire d'apéruno, déclenché quand un joueur pose une carte Jeu.`;
+    `${g.name} est l'un des mini-jeux de soirée d'apéruno, déclenché quand un joueur pose une carte Jeu.`;
   const others = games.filter((o) => o.id !== g.id);
   // Quelques suggestions voisines (rotation), pour le maillage interne.
   const related = Array.from({ length: 6 }, (_, k) => others[(i + k * 4) % others.length]);
   const path = `/mini-jeux/${g.slug}/`;
-  const title = `${g.name} : règles du jeu à boire | apéruno`;
-  return layout({
-    path,
-    title,
-    description: clip(`${g.name}, règles du mini-jeu à boire : ${plain(g.rule)}`),
-    crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }],
-    body: `
-<h1>${esc(g.name)} — règles du jeu à boire</h1>
-<div class="chips">
+  const chips = `<div class="chips">
   <span class="chip${g.harrOnly ? " harr" : ""}">${g.harrOnly ? "🔥 Mode Harr uniquement" : gameModes(g)}</span>
   <span class="chip">${g.horsApp ? "🗣️ Se joue à l'oral / physiquement" : "📱 Piloté par l'appli"}</span>
   ${g.duel ? `<span class="chip">⚔️ Duel</span>` : ""}
+</div>`;
+  const footerLinks = `
+<h2>D'autres mini-jeux d'apéro</h2>
+${gameGrid(related)}
+<p><a href="/mini-jeux/">Voir les ${games.length} mini-jeux</a> · <a href="/regles/">Règles complètes d'apéruno</a></p>
+`;
+
+  if (pillar) {
+    const faqLd = {
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: pillar.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    };
+    return layout({
+      path,
+      title: pillar.title,
+      description: pillar.description,
+      crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }],
+      body: `
+<h1>${esc(pillar.h1)}</h1>
+${chips}
+<p class="lead">${pillar.lead}</p>
+<p class="crumbs">Mis à jour le ${new Date(pillar.updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>
+${pillar.body}
+${playCta(`🎴 Jouer à ${esc(g.name)} sur apéruno`)}
+
+<h2>❓ Questions fréquentes</h2>
+<div class="faq">
+${pillar.faq.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p>`).join("\n")}
 </div>
+${footerLinks}`,
+      jsonLd: [articleLd({ headline: pillar.h1, path, published: pillar.published, updated: pillar.updated }), faqLd],
+    });
+  }
+
+  return layout({
+    path,
+    title: `${g.name} : règles du jeu et comment y jouer | apéruno`,
+    description: clip(plain(intro)),
+    crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }],
+    body: `
+<h1>${esc(g.name)} — règles du jeu</h1>
+${chips}
 <p class="lead">${esc(intro)}</p>
 
 <h2>📜 Règles</h2>
@@ -270,32 +325,30 @@ ${richText(g.rule)}
 </div>
 
 <h2>Comment y jouer dans apéruno ?</h2>
-<p>${esc(g.name)} est l'un des ${games.length} mini-jeux d'apéruno, le jeu de cartes à boire multijoueur en ligne. Il se déclenche quand un joueur pose une <strong>carte Jeu</strong>${g.harrOnly ? ", uniquement en mode <strong>Harr</strong> (ou en <strong>Premium</strong> si l'hôte l'ajoute au paquet)" : ""}. ${g.horsApp ? "L'appli annonce le mini-jeu et ses règles à tout le monde, puis il se joue autour de la table ; le lanceur indique ensuite le perdant." : "L'appli gère tout sur les téléphones des joueurs, et le résultat s'affiche chez tout le monde en même temps."} Gratuit, sans installation, de 3 à 15 joueurs.</p>
+<p>${esc(g.name)} est l'un des ${games.length} mini-jeux d'apéruno, le jeu de cartes multijoueur en ligne pour l'apéro. Il se déclenche quand un joueur pose une <strong>carte Jeu</strong>${g.harrOnly ? ", uniquement en mode <strong>Harr</strong> (ou en <strong>Premium</strong> si l'hôte l'ajoute au paquet)" : ""}. ${g.horsApp ? "L'appli annonce le mini-jeu et ses règles à tout le monde, puis il se joue autour de la table ; le lanceur indique ensuite le perdant." : "L'appli gère tout sur les téléphones des joueurs, et le résultat s'affiche chez tout le monde en même temps."} Gratuit, sans installation, de 3 à 15 joueurs.</p>
 ${playCta()}
-
-<h2>D'autres mini-jeux à boire</h2>
-${gameGrid(related)}
-<p><a href="/mini-jeux/">Voir les ${games.length} mini-jeux</a> · <a href="/regles/">Règles complètes d'apéruno</a></p>
-`,
-    jsonLd: [{
-      "@context": "https://schema.org", "@type": "Article", inLanguage: "fr-FR",
-      headline: `${g.name} — règles du jeu à boire`, image: OG_IMAGE,
-      author: { "@type": "Person", name: "Gauthier Gâche" }, mainEntityOfPage: `${SITE}${path}`,
-    }],
+${footerLinks}`,
+    jsonLd: [articleLd({ headline: `${g.name} — règles du jeu`, path })],
   });
 }
 
+/* lastmod uniquement quand la date est réelle (pages piliers datées à la
+   main). Mettre la date du build partout reviendrait à dire à Google que tout
+   change à chaque déploiement : il finirait par ignorer le champ. */
 function sitemap() {
-  const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: "/", priority: "1.0" },
     { loc: "/regles/", priority: "0.8" },
     { loc: "/mini-jeux/", priority: "0.8" },
-    ...games.map((g) => ({ loc: `/mini-jeux/${g.slug}/`, priority: "0.6" })),
+    ...games.map((g) => ({
+      loc: `/mini-jeux/${g.slug}/`,
+      priority: PILLARS[g.id] ? "0.8" : "0.6",
+      lastmod: PILLARS[g.id]?.updated,
+    })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u.loc}</loc><lastmod>${today}</lastmod><priority>${u.priority}</priority></url>`).join("\n")}
+${urls.map((u) => `  <url><loc>${SITE}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ""}<priority>${u.priority}</priority></url>`).join("\n")}
 </urlset>
 `;
 }
