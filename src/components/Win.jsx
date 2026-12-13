@@ -53,7 +53,7 @@ export function Win({ room, onReplay, leave, act, busy }) {
     const tm = setTimeout(() => {
       try { sessionStorage.setItem("aperuno_feedback_asked", "1"); } catch (e) {}
       setAskFeedback(true);
-    }, 2500);
+    }, 1500);
     return () => clearTimeout(tm);
   }, [!!secTarget]);
 
