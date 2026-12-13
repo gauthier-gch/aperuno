@@ -111,7 +111,7 @@ function AdventHouse({ opened, current, challengeAt, disabled, onOpen }) {
           const c = isOpen ? challengeAt(n) : null;
           return (
             <button key={n} type="button"
-              className={"adv-cell" + (isOpen ? " open" : "") + (current === n ? " now" : "") + (n % 3 === 0 ? " alt" : "")}
+              className={"adv-cell" + (isOpen ? " open" : "") + (current === n ? " now" : "")}
               disabled={disabled || isOpen} aria-label={t("Case {n}", { n })}
               onClick={() => onOpen(n)}>
               <span className="adv-back">{c ? c.ic : ""}</span>

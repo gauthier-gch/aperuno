@@ -166,5 +166,15 @@
  "Le perdant boit :": "The loser drinks:",
  "Mini-jeu éphémère": "Limited-time mini-game",
  "🎲 Carte jeu": "🎲 Game card",
- "Quitter la partie": "Leave"
+ "Quitter la partie": "Leave",
+ "Ton avis m'intéresse ! 💬": "Your opinion matters! 💬",
+ "Une idée de mini-jeu, un bug, une règle à changer ?": "An idea for a mini-game, a bug, a rule to change?",
+ "Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.\nÉgalité : on relance et la mise monte de **+1 gorgée** à chaque fois.": "Pick an opponent. You **each roll your die**.\n\nThe lowest drinks **the difference** in sips.\nTie: roll again, and the stake goes up by **+1 sip** each time.",
+ "Égalité ({a} – {b}) ! La mise monte : +{n} 🎲 On relance…": "Tie ({a} – {b})! The stake goes up: +{n} 🎲 Rolling again…",
+ "Mise : +{n} gorgée d'égalité 🔥": "Stake: +{n} tie sip 🔥",
+ "Mise : +{n} gorgées d'égalités 🔥": "Stake: +{n} tie sips 🔥",
+ "{diff} d'écart + {n} égalité = {total} 🍻": "{diff} difference + {n} tie = {total} 🍻",
+ "{diff} d'écart + {n} égalités = {total} 🍻": "{diff} difference + {n} ties = {total} 🍻",
+ "🎭 Devine le mot des civils pour gagner la partie !": "🎭 Guess the civilians' word to win the game!",
+ "🍺 Tu as effacé : bois une gorgée !": "🍺 You erased it: drink a sip!"
 }

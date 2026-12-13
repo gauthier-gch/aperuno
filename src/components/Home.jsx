@@ -7,7 +7,7 @@ import {
 } from "../game/constants.js";
 import { SEASONS, seasonDates } from "../game/seasons.js";
 import { RuleDiagram, hasRuleDiagram } from "./RuleDiagram.jsx";
-import { RichText } from "./common.jsx";
+import { Overlay, RichText } from "./common.jsx";
 import { Logo, Snow, XMAS } from "./Logo.jsx";
 import { t, tr, getLang, N_ } from "../i18n.js";
 import { gameName, gameRule } from "../i18n/labels.js";
@@ -329,12 +329,15 @@ function CopyLink() {
 
 const SUGGEST_MAX = 3000;
 
-export function Suggest({ back }) {
+/* Formulaire de suggestion (même envoi / même e-mail partout) :
+   - page « Suggérer une amélioration » du menu (Suggest) ;
+   - fenêtre « Ton avis m'intéresse ! » en fin de partie (SuggestModal). */
+function SuggestForm({ onSent }) {
   const [message, setMessage] = useState("");
   const [name, setName] = useState(() => { try { return localStorage.getItem("aperuno_name") || ""; } catch (e) { return ""; } });
   const [contact, setContact] = useState("");
   const [website, setWebsite] = useState(""); // pot de miel (invisible)
-  const [state, setState] = useState("idle"); // idle | sending | sent | error
+  const [state, setState] = useState("idle"); // idle | sending | error
   const [err, setErr] = useState("");
 
   async function submit(e) {
@@ -344,11 +347,41 @@ export function Suggest({ back }) {
     setErr(""); setState("sending");
     try {
       await sendSuggestion({ message: msg, name: name.trim(), contact: contact.trim(), website });
-      setState("sent");
+      onSent();
     } catch (e2) { setState("error"); }
   }
 
-  if (state === "sent") return (
+  return (
+    <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <textarea className="input" rows={7} maxLength={SUGGEST_MAX} required
+        placeholder={t("Ton idée…")} value={message} onChange={(e) => setMessage(e.target.value)}
+        style={{ resize: "vertical", minHeight: 140 }} />
+      <p className="muted dim" style={{ textAlign: "right", marginTop: -6 }}>{message.length}/{SUGGEST_MAX}</p>
+      <input className="input" placeholder={t("Ton prénom (facultatif)")} maxLength={40}
+        value={name} onChange={(e) => setName(e.target.value)} />
+      <input className="input" type="email" placeholder={t("Ton e-mail, pour te répondre (facultatif)")} maxLength={120}
+        value={contact} onChange={(e) => setContact(e.target.value)} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
+        value={website} onChange={(e) => setWebsite(e.target.value)}
+        style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+      {err && <p className="muted" style={{ color: "#ff8a8a" }}>{t(err)}</p>}
+      {state === "error" && (
+        <p className="muted" style={{ color: "#ff8a8a" }}>
+          {rich(t("Oups, l'envoi a échoué. Réessaie, ou {link}."), { link: <a className="foot-link" href={suggestMailto(message)}>{t("envoie-la par e-mail")}</a> })}
+        </p>
+      )}
+      <button className="btn btn-primary" type="submit" disabled={state === "sending"}>
+        {state === "sending" ? t("Envoi…") : t("Envoyer 🚀")}
+      </button>
+      <p className="muted dim center">{t("Ton message (et ton e-mail si tu le donnes) sert uniquement à te répondre et à améliorer le jeu.")}</p>
+    </form>
+  );
+}
+
+export function Suggest({ back }) {
+  const [sent, setSent] = useState(false);
+
+  if (sent) return (
     <div className="fade">
       <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
       <h2 className="h-title">{t("Merci ! 🍻")}</h2>
@@ -362,30 +395,30 @@ export function Suggest({ back }) {
       <button className="btn btn-ghost btn-sm back" onClick={back}>{t("← Retour")}</button>
       <h2 className="h-title">{t("Suggérer une amélioration 💡")}</h2>
       <p className="muted mb">{t("Une idée de mini-jeu, un bug, une règle à changer ? Dis-nous tout !")}</p>
-      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <textarea className="input" rows={7} maxLength={SUGGEST_MAX} required
-          placeholder={t("Ton idée…")} value={message} onChange={(e) => setMessage(e.target.value)}
-          style={{ resize: "vertical", minHeight: 140 }} />
-        <p className="muted dim" style={{ textAlign: "right", marginTop: -6 }}>{message.length}/{SUGGEST_MAX}</p>
-        <input className="input" placeholder={t("Ton prénom (facultatif)")} maxLength={40}
-          value={name} onChange={(e) => setName(e.target.value)} />
-        <input className="input" type="email" placeholder={t("Ton e-mail, pour te répondre (facultatif)")} maxLength={120}
-          value={contact} onChange={(e) => setContact(e.target.value)} />
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"
-          value={website} onChange={(e) => setWebsite(e.target.value)}
-          style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
-        {err && <p className="muted" style={{ color: "#ff8a8a" }}>{t(err)}</p>}
-        {state === "error" && (
-          <p className="muted" style={{ color: "#ff8a8a" }}>
-            {rich(t("Oups, l'envoi a échoué. Réessaie, ou {link}."), { link: <a className="foot-link" href={suggestMailto(message)}>{t("envoie-la par e-mail")}</a> })}
-          </p>
-        )}
-        <button className="btn btn-primary" type="submit" disabled={state === "sending"}>
-          {state === "sending" ? t("Envoi…") : t("Envoyer 🚀")}
-        </button>
-        <p className="muted dim center">{t("Ton message (et ton e-mail si tu le donnes) sert uniquement à te répondre et à améliorer le jeu.")}</p>
-      </form>
+      <SuggestForm onSent={() => setSent(true)} />
     </div>
+  );
+}
+
+/* Fin de partie : même formulaire, dans une fenêtre fermable (croix). */
+export function SuggestModal({ onClose }) {
+  const [sent, setSent] = useState(false);
+  return (
+    <Overlay onClose={onClose}>
+      {sent ? (
+        <div style={{ textAlign: "center" }}>
+          <h2 className="h-title">{t("Merci ! 🍻")}</h2>
+          <p className="muted mb">{t("Ta suggestion est bien partie. On lit tout, promis.")}</p>
+          <button className="btn btn-primary" onClick={onClose}>{t("Fermer")}</button>
+        </div>
+      ) : (
+        <>
+          <h2 className="h-title">{t("Ton avis m'intéresse ! 💬")}</h2>
+          <p className="muted mb">{t("Une idée de mini-jeu, un bug, une règle à changer ?")}</p>
+          <SuggestForm onSent={() => setSent(true)} />
+        </>
+      )}
+    </Overlay>
   );
 }
 

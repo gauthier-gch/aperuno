@@ -676,6 +676,13 @@ export function applyMove(s0, move, myId) {
       if (Object.keys(s.minigame.cuts).length >= s.players.length) pearResult(s);
       return s;
     }
+    /* Effacer son trait coûte 1 gorgée (comptée dans le récap de la manche). */
+    case "mgPearErase": {
+      if (!s.minigame || s.minigame.kind !== "inapp_pear") throw err("Pas de poire en cours.");
+      if (s.minigame.phase === "result" || s.minigame.cuts[myId]) return s;
+      addDrink(s, myId, 1);
+      return s;
+    }
     case "mgCityMark": {
       if (!s.minigame || s.minigame.kind !== "inapp_city") throw err("Pas de carte en cours.");
       if (typeof move.x !== "number" || typeof move.y !== "number") throw err("Position invalide.");

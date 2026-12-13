@@ -166,5 +166,15 @@
  "Le perdant boit :": "El perdedor bebe:",
  "Mini-jeu éphémère": "Minijuego de temporada",
  "🎲 Carte jeu": "🎲 Carta de juego",
- "Quitter la partie": "Salir"
+ "Quitter la partie": "Salir",
+ "Ton avis m'intéresse ! 💬": "¡Tu opinión me interesa! 💬",
+ "Une idée de mini-jeu, un bug, une règle à changer ?": "¿Una idea de minijuego, un bug, una regla que cambiar?",
+ "Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.\nÉgalité : on relance et la mise monte de **+1 gorgée** à chaque fois.": "Elige a un rival. **Cada uno tira su dado**.\n\nEl que saque menos bebe **la diferencia** en tragos.\nEmpate: se vuelve a tirar y la apuesta sube **+1 trago** cada vez.",
+ "Égalité ({a} – {b}) ! La mise monte : +{n} 🎲 On relance…": "¡Empate ({a} – {b})! La apuesta sube: +{n} 🎲 Se vuelve a tirar…",
+ "Mise : +{n} gorgée d'égalité 🔥": "Apuesta: +{n} trago por empate 🔥",
+ "Mise : +{n} gorgées d'égalités 🔥": "Apuesta: +{n} tragos por empates 🔥",
+ "{diff} d'écart + {n} égalité = {total} 🍻": "{diff} de diferencia + {n} empate = {total} 🍻",
+ "{diff} d'écart + {n} égalités = {total} 🍻": "{diff} de diferencia + {n} empates = {total} 🍻",
+ "🎭 Devine le mot des civils pour gagner la partie !": "🎭 ¡Adivina la palabra de los civiles para ganar la partida!",
+ "🍺 Tu as effacé : bois une gorgée !": "🍺 Has borrado: ¡bebe un trago!"
 }

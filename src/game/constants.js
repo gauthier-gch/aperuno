@@ -187,7 +187,7 @@ export const GAMES = [
   { id: "valise", name: N_("La valise"), chill: 2, bar: 2, harr: 0, kind: "offapp",
     rule: N_("Le premier joueur dit : « Dans ma valise, il y a… » et un objet.\nChacun **répète toute la liste** puis ajoute son objet.\n\nCelui qui se trompe ou oublie un objet perd et boit.") },
   { id: "de", name: N_("Défi de dé"), chill: 3, bar: 2, harr: 1, kind: "inapp_dice",
-    rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.") },
+    rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.\nÉgalité : on relance et la mise monte de **+1 gorgée** à chaque fois.") },
   { id: "categorie", name: N_("Catégorie"), chill: 2, bar: 2, harr: 1, kind: "inapp_categorie",
     rule: N_("Le lanceur choisit une catégorie *(une suggestion de l'app ou la sienne)*.\nChacun donne un item à tour de rôle, **sans répéter**.\n\nLe premier qui sèche perd et boit.") },
   { id: "chanteur", name: N_("Le chanteur"), chill: 2, bar: 1, harr: 0, kind: "offapp",
@@ -210,7 +210,7 @@ export const GAMES = [
   { id: "doigt", name: N_("Jeu du doigt"), chill: 2, bar: 2, harr: 2, kind: "facilitator",
     rule: N_("Chaque joueur pose **un doigt sur le verre**.\n- Le lanceur compte *1, 2, 3* puis annonce combien de doigts resteront.\n- Les autres retirent ou non leur doigt.\n- Si le lanceur devine juste, il retire **définitivement** son doigt.\n\nLe dernier à pouvoir retirer son doigt perd et boit.\n__Attention__ : si tu célèbres ta réussite en retirant ton doigt, tu dois le remettre en jeu !") },
   { id: "poire", name: N_("Coupe la poire"), chill: 2, bar: 2, harr: 1, kind: "inapp_pear",
-    rule: N_("Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.") },
+    rule: N_("Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.\n\nEffacer son trait pour recommencer coûte **1 gorgée**.") },
   { id: "ville", name: N_("Place la ville"), chill: 3, bar: 2, harr: 1, kind: "inapp_city",
     rule: N_("Une **ville française** est tirée.\nChacun place un marqueur sur la carte.\n\nLe plus éloigné de la vraie position perd et boit.") },
   { id: "imposteur", name: N_("Undercover"), chill: 2, bar: 2, harr: 2, kind: "inapp_imposteur",
@@ -327,7 +327,7 @@ export const DICE = [null, "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 export const PETITBAC_CATS = [N_("Prénom"), N_("Pays"), N_("Alcool"), N_("Métier"), N_("Objet"), N_("Animal"), N_("Célébrité")];
 export const PETITBAC_LETTERS = "ABCDEFGHILMNOPRSTV";
 export const TEN_MIN = 10 * 60 * 1000;
-export const PETITBAC_DURATION = 75 * 1000;
+export const PETITBAC_DURATION = 120 * 1000;
 
 export const CARD_INFO = {
   action: N_("**Carte gorgée.** À ton tour, après avoir pioché : pose-la et **choisis le joueur qui boit**.\n- Empile plusieurs cartes **identiques** pour cumuler les gorgées (ta main diminue).\n- Le joueur visé peut se défendre avec un **Joker** ou une **Relance**."),
