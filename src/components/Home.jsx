@@ -327,8 +327,6 @@ function CopyLink() {
   );
 }
 
-const SUGGEST_MAX = 3000;
-
 /* Formulaire de suggestion (même envoi / même e-mail partout) :
    - page « Suggérer une amélioration » du menu (Suggest) ;
    - fenêtre « Ton avis m'intéresse ! » en fin de partie (SuggestModal). */
@@ -353,10 +351,9 @@ function SuggestForm({ onSent }) {
 
   return (
     <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <textarea className="input" rows={7} maxLength={SUGGEST_MAX} required
+      <textarea className="input" rows={7} required
         placeholder={t("Ton idée…")} value={message} onChange={(e) => setMessage(e.target.value)}
         style={{ resize: "vertical", minHeight: 140 }} />
-      <p className="muted dim" style={{ textAlign: "right", marginTop: -6 }}>{message.length}/{SUGGEST_MAX}</p>
       <input className="input" placeholder={t("Ton prénom (facultatif)")} maxLength={40}
         value={name} onChange={(e) => setName(e.target.value)} />
       <input className="input" type="email" placeholder={t("Ton e-mail, pour te répondre (facultatif)")} maxLength={120}

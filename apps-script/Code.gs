@@ -36,7 +36,6 @@ var SUGGEST_TO = 'aperuno.app@gmail.com';
 var SUGGEST_SPREADSHEET_ID = '1V6LN798pqFsVBkhHp1UKRTrrnXVgkjodYxUzSfywOBU';
 var SUGGEST_SHEET = 'Suggestions';
 var SUGGEST_HEADERS = ['Date', 'Prénom', 'Contact', 'Message', 'Page', 'Navigateur'];
-var SUGGEST_MAX_LEN = 3000;
 var SUGGEST_MAX_PER_HOUR = 30; // garde-fou anti-spam global (quota Gmail ~100 mails/jour)
 
 function doPost(e) {
@@ -59,7 +58,7 @@ function doPost(e) {
 function handleSuggestion_(d) {
   var ok = ContentService.createTextOutput('ok');
   if (d.website) return ok;                              // pot de miel rempli → robot
-  var msg = String(d.message || '').trim().slice(0, SUGGEST_MAX_LEN);
+  var msg = String(d.message || '').trim();
   if (msg.length < 5) return ok;
   var name = String(d.name || '').trim().slice(0, 40);
   var contact = String(d.contact || '').trim().slice(0, 120);
