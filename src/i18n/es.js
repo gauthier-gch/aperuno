@@ -1281,7 +1281,7 @@ export default {
   "Une marque de bière": "Una marca de cerveza",
   "Une marque de voiture": "Una marca de coches",
   "Une partie du corps": "Una parte del cuerpo",
-  "Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.": "Aparece una pera con una **dirección de corte objetivo** *(la misma para todos)*.\nReprodúcela lo mejor que puedas.\n\nEl que más se aleje del objetivo pierde y bebe.",
+  "Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.\n\nEffacer son trait pour recommencer coûte **1 gorgée**.": "Aparece una pera con una **dirección de corte objetivo** *(la misma para todos)*.\nReprodúcela lo mejor que puedas.\n\nEl que más se aleje del objetivo pierde y bebe.\n\nBorrar tu trazo para volver a empezar cuesta **1 trago**.",
   "Une position pour dormir": "Una postura para dormir",
   "Une sauce de kebab": "Una salsa de kebab",
   "Une star de la chanson française": "Una estrella de la música española",

@@ -1281,7 +1281,7 @@ export default {
   "Une marque de bière": "A beer brand",
   "Une marque de voiture": "A car brand",
   "Une partie du corps": "A body part",
-  "Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.": "A pear appears with a **target cutting direction** *(the same for everyone)*.\nCopy it as best you can.\n\nWhoever is furthest from the target loses and drinks.",
+  "Une poire apparaît avec une **direction de coupe cible** *(la même pour tous)*.\nReproduis-la du mieux possible.\n\nLe plus éloigné de la cible perd et boit.\n\nEffacer son trait pour recommencer coûte **1 gorgée**.": "A pear appears with a **target cutting direction** *(the same for everyone)*.\nCopy it as best you can.\n\nWhoever is furthest from the target loses and drinks.\n\nErasing your line to start over costs **1 sip**.",
   "Une position pour dormir": "A sleeping position",
   "Une sauce de kebab": "A kebab sauce",
   "Une star de la chanson française": "A British pop star",
