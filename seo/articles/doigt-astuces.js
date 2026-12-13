@@ -8,8 +8,8 @@
 export default {
   game: "doigt",
   slug: "astuces",
-  published: "2027-02-16",
-  updated: "2027-02-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Jeu du doigt : astuces pour gagner et probabilités | apéruno",
   description: "Gagner au jeu du doigt : quel nombre annoncer, lire les autres, timing, bluff, et les vraies probabilités de chaque annonce selon le nombre de joueurs.",
   h1: "Jeu du doigt : astuces pour gagner (et un peu de probabilités)",

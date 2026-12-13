@@ -1,8 +1,8 @@
 export default {
   game: "russe",
   slug: "pokerface",
-  published: "2027-03-16",
-  updated: "2027-03-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Shot russe : garder sa pokerface, démasquer les autres | apéruno",
   description: "Comment garder sa pokerface au shot russe : contrôle du visage, respiration, rythme, bluff inversé. Et les signes à observer pour démasquer le verre piégé.",
   h1: "Shot russe : comment garder sa pokerface (et démasquer les autres)",

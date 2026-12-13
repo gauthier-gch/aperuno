@@ -8,8 +8,8 @@
 
 export const petitbac = {
   id: "petitbac",
-  published: "2027-01-05",
-  updated: "2027-01-05",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Petit bac : règles, catégories et calcul des points | apéruno",
   description: "Règles du petit bac (jeu du baccalauréat) : tirage de la lettre, catégories classiques, chrono ou « stop », calcul des points, contestations et variantes.",
   h1: "Petit bac : règles du jeu, catégories et calcul des points",

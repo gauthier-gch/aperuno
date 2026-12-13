@@ -6,8 +6,8 @@
 export default {
   game: "doigt",
   slug: "variantes",
-  published: "2027-02-16",
-  updated: "2027-02-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Jeu du doigt : 10 variantes pour pimenter la partie | apéruno",
   description: "10 variantes du jeu du doigt (ou jeu du verre) à tester entre amis : version pouces, gages, équipes, annonces interdites, rapidité, élimination inversée…",
   h1: "Jeu du doigt : 10 variantes pour pimenter la partie",

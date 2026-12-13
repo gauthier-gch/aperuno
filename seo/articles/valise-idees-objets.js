@@ -1,8 +1,8 @@
 export default {
   game: "valise",
   slug: "idees-objets",
-  published: "2027-01-19",
-  updated: "2027-01-19",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "100 idées d'objets pour le jeu de la valise (A à Z) | apéruno",
   description: "100 idées d'objets pour jouer à « Dans ma valise » : liste de A à Z pour la variante alphabétique, objets drôles et absurdes, et objets classés par thème.",
   h1: "100 idées d'objets pour le jeu de la valise",

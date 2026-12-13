@@ -1,8 +1,8 @@
 export default {
   game: "valise",
   slug: "astuces-memoire",
-  published: "2027-01-19",
-  updated: "2027-01-19",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Dans ma valise : techniques pour tout retenir | apéruno",
   description: "Comment retenir tous les objets du jeu « Dans ma valise » : méthode des lieux, histoire enchaînée, images exagérées, regroupement et exemple sur 10 objets.",
   h1: "Dans ma valise : les techniques pour tout retenir",

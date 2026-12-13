@@ -1,8 +1,8 @@
 export default {
   game: "buffalo",
   slug: "variantes",
-  published: "2027-03-02",
-  updated: "2027-03-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Variantes du Buffalo et règles de soirée du même genre | apéruno",
   description: "Règle du pouce, du coude, mot interdit, ni oui ni non… Les meilleures variantes du Buffalo et règles de soirée à lancer entre amis, avec ou sans alcool.",
   h1: "Variantes du Buffalo et autres règles de soirée du même genre",

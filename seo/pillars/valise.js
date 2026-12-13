@@ -7,8 +7,8 @@
 
 export const valise = {
   id: "valise",
-  published: "2027-01-19",
-  updated: "2027-01-19",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Dans ma valise : règles du jeu de mémoire et variantes | apéruno",
   description: "Règles du jeu « Dans ma valise » (la valise) : déroulé, qui perd, variantes alphabétique, thème imposé ou gestes, version enfants et adultes, astuces mémoire.",
   h1: "Dans ma valise : les règles du jeu de mémoire",

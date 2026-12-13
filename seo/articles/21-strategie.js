@@ -1,8 +1,8 @@
 export default {
   game: "21",
   slug: "strategie",
-  published: "2027-02-02",
-  updated: "2027-02-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Comment ne jamais perdre au 21 : la stratégie | apéruno",
   description: "Stratégie pour gagner au jeu du 21 : raisonner à rebours, viser 4, 8, 12, 16 et 20, et ce que change la règle qui interdit de répéter son nombre de nombres.",
   h1: "Comment ne jamais perdre au 21 : la stratégie",

@@ -7,8 +7,8 @@
 
 export const russe = {
   id: "russe",
-  published: "2027-03-16",
-  updated: "2027-03-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Shot russe : règles du jeu de bluff (version roulette) | apéruno",
   description: "Règles du shot russe, le jeu de bluff façon roulette : un seul petit verre piégé, chacun garde sa pokerface, puis on devine qui l'a eu. Version eau et citron.",
   h1: "Shot russe : les règles du jeu de bluff (version roulette)",

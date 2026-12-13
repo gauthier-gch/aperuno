@@ -8,8 +8,8 @@
 
 export const le21 = {
   id: "21",
-  published: "2027-02-02",
-  updated: "2027-02-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Le 21 : règles du jeu et version avec règles ajoutées | apéruno",
   description: "Règles du jeu du 21 : compter jusqu'à 21 en disant 1, 2 ou 3 nombres, qui perd, sens inversé, variante où l'on invente des règles et astuces pour gagner.",
   h1: "Le 21 : les règles du jeu (et la version avec règles ajoutées)",

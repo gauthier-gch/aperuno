@@ -8,8 +8,8 @@
 export default {
   game: "imposteur",
   slug: "mister-white",
-  published: "2026-12-14",
-  updated: "2026-12-14",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Mister White : comment le jouer et deviner le mot | apéruno",
   description: "Mister White dans Undercover : son rôle, la devinette finale, comment bluffer sans mot, une méthode pas à pas pour deviner le mot et comment le démasquer.",
   h1: "Mister White : comment le jouer (et deviner le mot)",

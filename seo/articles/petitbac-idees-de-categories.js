@@ -6,8 +6,8 @@
 export default {
   game: "petitbac",
   slug: "idees-de-categories",
-  published: "2027-01-05",
-  updated: "2027-01-05",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Petit bac : 100 idées de catégories, drôles ou adultes | apéruno",
   description: "100 idées de catégories pour le petit bac, classées par niveau et par thème : classiques, intermédiaires, expertes, drôles, pop culture et adultes soft.",
   h1: "100 idées de catégories pour le petit bac (classiques, drôles, adultes soft)",

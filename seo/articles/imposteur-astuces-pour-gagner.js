@@ -8,8 +8,8 @@
 export default {
   game: "imposteur",
   slug: "astuces-pour-gagner",
-  published: "2026-12-14",
-  updated: "2026-12-14",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Comment gagner à Undercover : astuces et stratégies | apéruno",
   description: "Astuces pour gagner à Undercover en civil, en undercover ou en Mister White : bons et mauvais indices, bluff, lecture des joueurs, vote et égalités.",
   h1: "Comment gagner à Undercover : astuces pour être injouable",

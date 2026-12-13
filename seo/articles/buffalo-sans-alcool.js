@@ -1,8 +1,8 @@
 export default {
   game: "buffalo",
   slug: "sans-alcool",
-  published: "2027-03-02",
-  updated: "2027-03-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Jouer au Buffalo sans alcool : 35 gages drôles | apéruno",
   description: "Jouer au Buffalo sans alcool : on garde la règle de la main non dominante et on remplace la pénalité par un gage. 35 idées drôles et inoffensives.",
   h1: "Jouer au Buffalo sans alcool : gages et idées",

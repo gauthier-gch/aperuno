@@ -1,8 +1,8 @@
 export default {
   game: "russe",
   slug: "sans-alcool",
-  published: "2027-03-16",
-  updated: "2027-03-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Shot russe sans alcool : 20 idées de verres piégés | apéruno",
   description: "20 idées de verres piégés pour un shot russe sans alcool : citron, eau pétillante, vinaigre de cidre dilué, cornichon… Avec niveau de surprise et précautions.",
   h1: "Shot russe sans alcool : 20 idées de verres piégés",

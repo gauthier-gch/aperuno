@@ -8,8 +8,8 @@
 export default {
   game: "imposteur",
   slug: "idees-de-mots",
-  published: "2026-12-14",
-  updated: "2026-12-14",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "150 idées de mots pour Undercover (faciles, difficiles) | apéruno",
   description: "Plus de 150 paires de mots pour Undercover, classées par thème : nourriture, animaux, films, sport, métiers… Paires faciles, difficiles et méthode.",
   h1: "150 idées de mots pour Undercover (faciles, difficiles, par thème)",

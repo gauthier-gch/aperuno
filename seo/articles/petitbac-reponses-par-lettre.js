@@ -7,8 +7,8 @@
 export default {
   game: "petitbac",
   slug: "reponses-par-lettre",
-  published: "2027-01-05",
-  updated: "2027-01-05",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Réponses au petit bac pour chaque lettre : l'antisèche | apéruno",
   description: "Antisèche du petit bac : réponses de A à Z pour Pays, Animal, Métier, Fruit ou légume, Objet et Ville, avec un focus sur les lettres K, Q, U, W, X, Y et Z.",
   h1: "Réponses au petit bac pour chaque lettre (pays, animaux, métiers…)",

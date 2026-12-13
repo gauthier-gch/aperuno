@@ -8,8 +8,8 @@
 
 export const doigt = {
   id: "doigt",
-  published: "2027-02-16",
-  updated: "2027-02-16",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Jeu du doigt : règles du jeu du verre et variantes | apéruno",
   description: "Règles du jeu du doigt (ou jeu du verre) : déroulé d'un tour avec exemple, quand on devine juste, fin de partie, célébration, variantes et astuces.",
   h1: "Jeu du doigt : les règles du jeu du verre",

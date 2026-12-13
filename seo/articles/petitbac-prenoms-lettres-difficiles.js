@@ -8,8 +8,8 @@
 export default {
   game: "petitbac",
   slug: "prenoms-lettres-difficiles",
-  published: "2027-01-05",
-  updated: "2027-01-05",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Petit bac : prénoms loufoques pour lettres difficiles | apéruno",
   description: "Les prénoms les plus loufoques pour le petit bac, lettre par lettre : Kléber, Quitterie, Wilhelmine, Xénophon, Zébulon… De vrais prénoms, imbattables.",
   h1: "Petit bac : les prénoms les plus loufoques pour les lettres difficiles",

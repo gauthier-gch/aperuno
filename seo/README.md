@@ -51,23 +51,27 @@ alcool. « jeu à boire » reste assumé sur l'accueil et `/regles/` (c'est le
 produit, et un mot-clé important). La balise `rating=adult` a été retirée :
 elle faisait masquer l'accueil par SafeSearch.
 
-## 2. Publication échelonnée (automatique)
+## 2. Publication datée (automatique)
 
 Chaque pilier / article a une date `published`. Le build n'émet que les
 contenus dont la date est atteinte (heure de Paris) ; avant, la page mini-jeu
 générique reste en place. Le workflow `deploy.yml` **reconstruit le site chaque
-matin vers 6 h** : il n'y a rien à faire, les contenus sortent seuls.
+matin vers 6 h** : un contenu daté dans le futur sort seul à sa date.
 
-| Date de sortie | Lot | Pages |
+Les 23 contenus actuels (7 piliers, 16 articles) sont tous datés du
+**13 déc. 2026** et publiés d'un coup. Le mécanisme sert pour les prochains
+articles : leur donner une date future permet d'échelonner les sorties et de
+mesurer l'impact de chaque lot dans GSC.
+
+| Jeu | Pilier | Articles satellites |
 |---|---|---|
-| 13 déc. 2026 | Undercover (pilier) | déjà en ligne |
-| 14 déc. 2026 | Undercover : idées de mots, astuces pour gagner, Mister White | 3 |
-| 5 janv. 2027 | Petit bac : pilier + catégories, prénoms lettres difficiles, réponses par lettre | 4 |
-| 19 janv. 2027 | La valise : pilier + idées d'objets, astuces mémoire | 3 |
-| 2 févr. 2027 | Le 21 : pilier + idées de règles, stratégie | 3 |
-| 16 févr. 2027 | Jeu du doigt : pilier + variantes, astuces | 3 |
-| 2 mars 2027 | Le Buffalo : pilier + variantes, sans alcool | 3 |
-| 16 mars 2027 | Shot russe : pilier + sans alcool, pokerface | 3 |
+| Undercover | /mini-jeux/undercover/ | idees-de-mots, astuces-pour-gagner, mister-white |
+| Petit bac | /mini-jeux/petit-bac/ | idees-de-categories, prenoms-lettres-difficiles, reponses-par-lettre |
+| La valise | /mini-jeux/la-valise/ | idees-objets, astuces-memoire |
+| Le 21 | /mini-jeux/le-21/ | idees-de-regles, strategie |
+| Jeu du doigt | /mini-jeux/jeu-du-doigt/ | variantes, astuces |
+| Le Buffalo | /mini-jeux/le-buffalo/ | variantes, sans-alcool |
+| Shot russe | /mini-jeux/shot-russe/ | sans-alcool, pokerface |
 
 Commandes utiles :
 
@@ -97,24 +101,31 @@ changer `published`, lancer le build. **Modifier** un contenu : mettre à jour
    Search Console » → soumettre le sitemap. Important pour le GEO : l'index Bing
    alimente la recherche de ChatGPT et Copilot.
 
-### À chaque date de sortie (tableau ci-dessus)
+### Demander l'indexation des nouvelles pages
 
-1. Le matin, vérifier qu'une nouvelle page répond (ex.
-   `https://aperuno.fr/mini-jeux/petit-bac/`) et que le run quotidien est vert
-   dans **Actions** ; sinon cliquer « Run workflow ».
-2. GSC → **Inspection de l'URL** → coller l'URL du pilier → « Tester l'URL
-   en ligne » → **Demander l'indexation**. Refaire pour chaque article du lot
-   (le quota, une dizaine par jour, suffit).
-3. Noter la date du lot (tableur ou annotation GSC) pour lire les courbes.
+GSC → **Inspection de l'URL** → coller l'URL → « Tester l'URL en ligne » →
+**Demander l'indexation**. Le quota est d'une dizaine d'URL par jour : étaler
+sur 2-3 jours, dans cet ordre (le sitemap couvre le reste de toute façon) :
 
-### Suivre l'impact (2 à 6 semaines par lot)
+1. `/guides/` puis les piliers : petit bac, la valise, le 21, jeu du doigt,
+   Buffalo, shot russe (Undercover est déjà demandé).
+2. Les articles à plus fort potentiel : undercover/idees-de-mots,
+   petit-bac/reponses-par-lettre, petit-bac/idees-de-categories,
+   la-valise/idees-objets, le-21/idees-de-regles.
+3. Les autres articles.
+
+Pour un futur contenu daté : le jour de sa sortie, vérifier qu'il répond (et
+que le run quotidien est vert dans **Actions**, sinon « Run workflow »), puis
+demander son indexation et noter la date pour lire les courbes.
+
+### Suivre l'impact (2 à 6 semaines)
 
 - GSC → **Performances** → Nouveau filtre → **Page** contient
   `/mini-jeux/petit-bac/` → onglet **Requêtes** : voir les recherches qui font
   apparaître le jeu. Activer **Position moyenne** en plus de clics et
   impressions : avec ces volumes, la position et les impressions bougent avant
   les clics.
-- Comparer « 28 jours avant / après » la date du lot (menu Date → Comparer).
+- Comparer « 28 jours avant / après » le 13 déc. 2026 (ou la date de sortie d'un futur lot) (menu Date → Comparer).
 - GSC → **Pages** : vérifier que les nouvelles URL passent en « Indexée ».
   « Détectée / explorée, actuellement non indexée » est normal les premiers
   jours ; si ça dure plus de 3 semaines, renforcer la page et redemander.

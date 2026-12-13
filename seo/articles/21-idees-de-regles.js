@@ -1,8 +1,8 @@
 export default {
   game: "21",
   slug: "idees-de-regles",
-  published: "2027-02-02",
-  updated: "2027-02-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "50 idées de règles pour le jeu du 21 (par difficulté) | apéruno",
   description: "50 idées de règles à ajouter au jeu du 21 : remplacer un nombre par un geste, un son ou un mot, inverser le sens, interdire un nombre. Par difficulté.",
   h1: "50 idées de règles pour le jeu du 21",

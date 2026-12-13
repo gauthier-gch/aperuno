@@ -7,8 +7,8 @@
 
 export const buffalo = {
   id: "buffalo",
-  published: "2027-03-02",
-  updated: "2027-03-02",
+  published: "2026-12-13",
+  updated: "2026-12-13",
   title: "Le Buffalo : règle de la main non dominante expliquée | apéruno",
   description: "Règle du Buffalo : on boit uniquement de sa main non dominante. Comment l'annoncer, cas litigieux, version sans alcool, gages et astuces pour tenir.",
   h1: "Le Buffalo : la règle de la main non dominante expliquée",
