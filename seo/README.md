@@ -58,7 +58,7 @@ contenus dont la date est atteinte (heure de Paris) ; avant, la page mini-jeu
 générique reste en place. Le workflow `deploy.yml` **reconstruit le site chaque
 matin vers 6 h** : un contenu daté dans le futur sort seul à sa date.
 
-Les 23 contenus actuels (7 piliers, 16 articles) sont tous datés du
+Les 26 contenus actuels (8 piliers, 18 articles) sont tous datés du
 **13 déc. 2026** et publiés d'un coup. Le mécanisme sert pour les prochains
 articles : leur donner une date future permet d'échelonner les sorties et de
 mesurer l'impact de chaque lot dans GSC.
@@ -72,6 +72,7 @@ mesurer l'impact de chaque lot dans GSC.
 | Jeu du doigt | /mini-jeux/jeu-du-doigt/ | variantes, astuces |
 | Le Buffalo | /mini-jeux/le-buffalo/ | variantes, sans-alcool |
 | Shot russe | /mini-jeux/shot-russe/ | sans-alcool, pokerface |
+| C'est un 10 mais | /mini-jeux/c-est-un-10-mais/ | idees, astuces |
 
 Commandes utiles :
 
@@ -81,7 +82,7 @@ SEO_DATE=2099-01-01 npm run build      # prévisualiser TOUT le contenu futur
 SEO_DATE=2027-01-05 npm run build      # le site tel qu'il sera à cette date
 ```
 
-Le build affiche « SEO : X/23 contenus publiés au <date> ».
+Le build affiche « SEO : X/26 contenus publiés au <date> ».
 
 **Ajouter un contenu** : copier un fichier de `seo/pillars/` ou
 `seo/articles/` (format et règles de rédaction : `seo/GUIDE-REDACTION.md`),
