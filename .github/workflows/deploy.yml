@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Reconstruction quotidienne (~6h, heure de Paris) : publie automatiquement
+  # les pages SEO dont la date de publication est atteinte (voir seo/pages.js).
+  schedule:
+    - cron: "23 5 * * *"
 
 permissions:
   contents: read
