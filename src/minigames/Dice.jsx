@@ -305,7 +305,10 @@ export function DiceGame({ room, mg, isLauncher, launcher, others, act, busy, wa
   const topName = iAmOpp ? launcher.name : opp && opp.name;
 
   const loser = mg.phase === "result" ? (mg.d1 < mg.d2 ? launcher : opp) : null;
+  // Chaque égalité fait monter la mise de 1 gorgée (ex. 2 égalités puis 5-3 → 2 + 2 = 4).
+  const ties = mg.tie || 0;
   const diff = mg.phase === "result" ? Math.abs(mg.d1 - mg.d2) : 0;
+  const sips = diff + ties;
 
   return (
     <div className="center-col">
@@ -322,14 +325,16 @@ export function DiceGame({ room, mg, isLauncher, launcher, others, act, busy, wa
             name={opp.name} canThrow={rolling && iAmOpp && !mg.d2 && !busy} onThrow={throwAs} />
         )}
       </div>
-      {tieShow && <p className="b mb">{t("Égalité ({a} – {b}) ! On relance… 🎲", { a: mg.lastTie.d, b: mg.lastTie.d })}</p>}
+      {tieShow && <p className="b mb">{t("Égalité ({a} – {b}) ! La mise monte : +{n} 🎲 On relance…", { a: mg.lastTie.d, b: mg.lastTie.d, n: ties })}</p>}
+      {rolling && ties > 0 && <p className="muted mb">{tn(ties, "Mise : +{n} gorgée d'égalité 🔥", "Mise : +{n} gorgées d'égalités 🔥")}</p>}
       {rolling && !isLauncher && !iAmOpp && <p className="muted">{t("En attente des lancers…")}</p>}
       {mg.phase === "result" && !revealed && <p className="muted">{t("Les dés roulent… 🎲")}</p>}
       {mg.phase === "result" && revealed && (
         <>
-          <p className="b mb">{tn(diff, "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgée 🍻", "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgées 🍻", { name: loser.name, lo: Math.min(mg.d1, mg.d2), hi: Math.max(mg.d1, mg.d2) })}</p>
+          <p className="b mb">{tn(sips, "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgée 🍻", "{name} a le plus bas ({lo} contre {hi}) → boit {n} gorgées 🍻", { name: loser.name, lo: Math.min(mg.d1, mg.d2), hi: Math.max(mg.d1, mg.d2) })}</p>
+          {ties > 0 && <p className="muted mb">{tn(ties, "{diff} d'écart + {n} égalité = {total} 🍻", "{diff} d'écart + {n} égalités = {total} 🍻", { diff, total: sips })}</p>}
           {isLauncher ? (
-            <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips: diff })}>{t("Terminer le tour")}</button></MgCta>
+            <MgCta><button className="btn btn-primary" disabled={busy} onClick={() => act({ type: "mgFinish", loserId: loser.id, sips })}>{t("Terminer le tour")}</button></MgCta>
           ) : waiting}
         </>
       )}

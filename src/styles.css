@@ -285,6 +285,9 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .pear-actions { position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); z-index:2; display:flex; flex-direction:column; gap:8px; width:150px; cursor:default; }
 .pear-actions .btn { box-shadow:0 6px 18px rgba(0,0,0,.45); }
 .pear-actions .btn-ghost { background:rgba(20,14,44,.82); }
+.pear-sip { position:absolute; left:50%; top:16%; transform:translate(-50%,-50%); z-index:3; width:220px; padding:10px 12px; border-radius:14px; text-align:center; font-weight:700;
+  background:rgba(20,14,44,.92); color:#f4c95d; border:2px solid #f4c95d; box-shadow:0 8px 24px rgba(0,0,0,.5); pointer-events:none; animation:pearSip 2.6s ease forwards; }
+@keyframes pearSip { 0% { opacity:0; transform:translate(-50%,-30%) scale(.9); } 10%,80% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-60%); } }
 .cut-line { position:absolute; top:0; bottom:0; width:3px; background:linear-gradient(#fff,rgba(255,255,255,.3)); box-shadow:0 0 10px #fff; }
 .cut-line.you { background:linear-gradient(#f4c95d,#ff9b2f); box-shadow:0 0 10px var(--gold); }
 
@@ -659,9 +662,7 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .adv-back { position:absolute; inset:0; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:26px; background:radial-gradient(circle at 50% 40%,#fff3c4,#f4c95d 70%); box-shadow:inset 0 0 0 2px rgba(0,0,0,.15); }
 .adv-door { position:absolute; inset:0; border-radius:8px; transform-origin:left center; transition:transform .7s cubic-bezier(.3,1.4,.5,1); display:flex; align-items:center; justify-content:center;
   background:linear-gradient(145deg,#d6303f,#9e1525); border:2px solid #f4c95d; box-shadow:0 3px 8px rgba(0,0,0,.35); }
-.adv-cell.alt .adv-door { background:linear-gradient(145deg,#fdf6e3,#e6d6b0); }
 .adv-door span { font-size:22px; color:#fff; text-shadow:0 2px 3px rgba(0,0,0,.4); }
-.adv-cell.alt .adv-door span { color:#b3122e; text-shadow:none; }
 .adv-door::after { content:""; position:absolute; right:7px; top:50%; width:5px; height:5px; border-radius:50%; background:#f4c95d; }
 .adv-cell.open .adv-door { transform:rotateY(-72deg); filter:brightness(.8); }
 .adv-cell.open .adv-door span { opacity:0; }

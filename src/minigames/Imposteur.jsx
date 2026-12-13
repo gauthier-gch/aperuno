@@ -164,8 +164,8 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
     if (mg.lastElim && mg.lastElim.id === MYID) {
       return (
         <div className="center-col">
-          <p className="b mb">{t("🎭 Tu es Mister White, éliminé ! Devine le mot des civils pour renverser la partie :")}</p>
-          <input className="input mb" placeholder={t("Le mot des civils…")} value={guess} onChange={(e) => setGuess(e.target.value)} />
+          <b className="apr-serif mb" style={{ fontSize: 22, textAlign: "center" }}>{t("🎭 Devine le mot des civils pour gagner la partie !")}</b>
+          <input className="input mb" autoFocus placeholder={t("Le mot des civils…")} value={guess} onChange={(e) => setGuess(e.target.value)} />
           <button className="btn btn-primary" disabled={busy || !guess.trim()} onClick={() => act({ type: "mgImpWhiteGuess", guess, alt: t(mg.civilWord) })}>{t("Proposer")}</button>
         </div>
       );

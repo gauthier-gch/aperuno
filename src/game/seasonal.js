@@ -231,7 +231,7 @@ export const ADVENT_CHALLENGES = [
   { id: "give2", n: 2, ic: "🫵", chill: N_("Distribue 2 gorgées") },
   { id: "drink5", n: 3, ic: "🍻", chill: N_("Bois 5 gorgées"), drink: { sips: 5 } },
   { id: "give5", n: 3, ic: "🎯", chill: N_("Distribue 5 gorgées") },
-  { id: "serve", n: 3, ic: "🍷", chill: N_("Offre / sers un verre au joueur de ton choix") },
+  { id: "serve", n: 3, ic: "🥃", chill: N_("Offre un shot au joueur de ton choix") },
   { id: "story", n: 1, ic: "📸", chill: N_("Fais une story et identifie @aperuno.app") },
   { id: "drink3sec", n: 3, ic: "🥃", chill: N_("Bois 3 gorgées"), harr: N_("Finis ton verre !"),
     bar: N_("Bois un quart de ton verre !"),

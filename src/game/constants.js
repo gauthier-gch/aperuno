@@ -187,7 +187,7 @@ export const GAMES = [
   { id: "valise", name: N_("La valise"), chill: 2, bar: 2, harr: 0, kind: "offapp",
     rule: N_("Le premier joueur dit : « Dans ma valise, il y a… » et un objet.\nChacun **répète toute la liste** puis ajoute son objet.\n\nCelui qui se trompe ou oublie un objet perd et boit.") },
   { id: "de", name: N_("Défi de dé"), chill: 3, bar: 2, harr: 1, kind: "inapp_dice",
-    rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.") },
+    rule: N_("Choisis un adversaire. Vous lancez **chacun votre dé**.\n\nLe plus bas boit **l'écart** en gorgées.\nÉgalité : on relance et la mise monte de **+1 gorgée** à chaque fois.") },
   { id: "categorie", name: N_("Catégorie"), chill: 2, bar: 2, harr: 1, kind: "inapp_categorie",
     rule: N_("Le lanceur choisit une catégorie *(une suggestion de l'app ou la sienne)*.\nChacun donne un item à tour de rôle, **sans répéter**.\n\nLe premier qui sèche perd et boit.") },
   { id: "chanteur", name: N_("Le chanteur"), chill: 2, bar: 1, harr: 0, kind: "offapp",
@@ -327,7 +327,7 @@ export const DICE = [null, "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 export const PETITBAC_CATS = [N_("Prénom"), N_("Pays"), N_("Alcool"), N_("Métier"), N_("Objet"), N_("Animal"), N_("Célébrité")];
 export const PETITBAC_LETTERS = "ABCDEFGHILMNOPRSTV";
 export const TEN_MIN = 10 * 60 * 1000;
-export const PETITBAC_DURATION = 75 * 1000;
+export const PETITBAC_DURATION = 210 * 1000;
 
 export const CARD_INFO = {
   action: N_("**Carte gorgée.** À ton tour, après avoir pioché : pose-la et **choisis le joueur qui boit**.\n- Empile plusieurs cartes **identiques** pour cumuler les gorgées (ta main diminue).\n- Le joueur visé peut se défendre avec un **Joker** ou une **Relance**."),

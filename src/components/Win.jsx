@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { MYID } from "../me.js";
 import { Ava, DesignateLoser } from "./common.jsx";
+import { SuggestModal } from "./Home.jsx";
 import { t, tn } from "../i18n.js";
 
 /* Récap de la manche : gorgées, shots et culs secs bus par joueur (non loggé),
@@ -43,6 +44,19 @@ export function Win({ room, onReplay, leave, act, busy }) {
   const winnerIdx = room.players.findIndex((p) => p.id === room.winnerId);
   const secTarget = room.secTarget ? room.players.find((p) => p.id === room.secTarget) : null;
 
+  /* Une fois le cul sec distribué : fenêtre « Ton avis m'intéresse ! »
+     (fermable), une seule fois par session pour ne pas lasser. */
+  const [askFeedback, setAskFeedback] = useState(false);
+  useEffect(() => {
+    if (!secTarget) return;
+    try { if (sessionStorage.getItem("aperuno_feedback_asked")) return; } catch (e) {}
+    const tm = setTimeout(() => {
+      try { sessionStorage.setItem("aperuno_feedback_asked", "1"); } catch (e) {}
+      setAskFeedback(true);
+    }, 2500);
+    return () => clearTimeout(tm);
+  }, [!!secTarget]);
+
   return (
     <div className="fade center-col" style={{ minHeight: "80dvh" }}>
       <div style={{ fontSize: 60 }}>🏆</div>
@@ -74,6 +88,7 @@ export function Win({ room, onReplay, leave, act, busy }) {
         ? <button className="btn btn-primary" style={{ maxWidth: 260 }} disabled={busy} onClick={() => onReplay(Math.max(0, winnerIdx))}>{t("Nouvelle manche")}</button>
         : <p className="muted">{t("En attente de l'hôte pour rejouer…")}</p>}
       <button className="btn btn-ghost mt" style={{ maxWidth: 260 }} onClick={leave}>{t("Quitter")}</button>
+      {askFeedback && <SuggestModal onClose={() => setAskFeedback(false)} />}
     </div>
   );
 }
