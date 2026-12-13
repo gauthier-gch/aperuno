@@ -73,7 +73,7 @@ export const le21 = {
 <li>Il est <strong>interdit de dire le même nombre de nombres que le joueur précédent</strong>. Si le joueur d'avant a dit deux nombres (« 5, 6 »), tu dois en dire un (« 7 ») ou trois (« 7, 8, 9 »).</li>
 <li>Celui qui tombe sur <strong>21</strong> perd.</li>
 </ul>
-<p>Cette règle empêche de jouer en pilote automatique : tu ne choisis plus librement, et parfois le nombre que tu aurais voulu atteindre devient inaccessible. Les calculs sont expliqués dans notre guide <a href="/mini-jeux/le-21/strategie/">Comment ne jamais perdre au 21</a>.</p>
+<p>Cette règle empêche de jouer en pilote automatique : tu ne choisis plus librement, et parfois le nombre que tu aurais voulu atteindre devient inaccessible. Les pièges de fin de partie sont expliqués dans notre guide <a href="/mini-jeux/le-21/strategie/">Stratégie du 21 : comment ne pas tomber sur 21</a>.</p>
 </div>
 
 <h2>❌ Qui perd au jeu du 21 ?</h2>
@@ -85,7 +85,8 @@ export const le21 = {
 <div class="panel">
 <ul>
 <li><strong>Vise 20</strong> : si tu dis 20, le suivant est obligé de dire 21. Tout le jeu consiste à te donner la possibilité de dire 20.</li>
-<li><strong>Pense aux multiples de 4</strong> : dans la version sans contrainte à deux joueurs, celui qui arrive sur 4, 8, 12, 16 puis 20 gagne à coup sûr. Le détail est dans notre <a href="/mini-jeux/le-21/strategie/">guide de stratégie</a>.</li>
+<li><strong>Connais les deux pièges</strong> : avec la règle d'apéruno, celui qui doit parler sur 20, ou sur 19 juste après un nombre seul, a perdu. Et si le compte t'arrive sur 18, tu peux toujours y envoyer le joueur suivant. Le détail est dans notre <a href="/mini-jeux/le-21/strategie/">guide de stratégie</a>.</li>
+<li><strong>Oublie l'astuce des multiples de 4</strong> qu'on lit partout : elle demande souvent de dire autant de nombres que le joueur précédent, ce que la règle d'apéruno interdit.</li>
 <li><strong>À plusieurs, compte les joueurs</strong> : regarde combien de joueurs parleront avant toi, et anticipe sur quels nombres le compte peut arriver à ton tour.</li>
 <li><strong>Avec des règles ajoutées</strong>, relis mentalement la liste des nombres remplacés avant chaque manche, et prépare ton geste avant ton tour.</li>
 <li><strong>Quand tu inventes une règle</strong>, place-la sur un nombre qui tombera souvent sur les autres… ou choisis une règle que toi seul maîtrises.</li>
@@ -105,7 +106,7 @@ export const le21 = {
 
 <h2>📱 Jouer au 21 dans apéruno</h2>
 <p>Dans <a href="/">apéruno</a>, le 21 fait partie des <a href="/mini-jeux/">mini-jeux de soirée</a> déclenchés par une carte Jeu. L'appli annonce le mini-jeu et rappelle ses règles, puis tout se joue à l'oral : chacun dit 1, 2 ou 3 nombres qui se suivent, sans jamais dire le même nombre de nombres que le joueur précédent. Celui qui tombe sur 21 perd et boit une gorgée (une boisson sans alcool convient parfaitement). Le joueur qui a lancé le mini-jeu indique ensuite le perdant dans l'appli. Le 21 est présent dans les modes Chill, Bar et Harr.</p>
-<p>Pour aller plus loin : <a href="/mini-jeux/le-21/strategie/">la stratégie pour ne jamais perdre au 21</a> et <a href="/mini-jeux/le-21/idees-de-regles/">50 idées de règles à ajouter</a>. Les règles générales d'apéruno sont sur la page <a href="/regles/">règles du jeu</a>.</p>
+<p>Pour aller plus loin : <a href="/mini-jeux/le-21/strategie/">la stratégie pour ne pas tomber sur 21</a> et <a href="/mini-jeux/le-21/idees-de-regles/">50 idées de règles à ajouter</a>. Les règles générales d'apéruno sont sur la page <a href="/regles/">règles du jeu</a>.</p>
 `,
   faq: [
     {
@@ -126,7 +127,7 @@ export const le21 = {
     },
     {
       q: "Existe-t-il une stratégie pour gagner au 21 ?",
-      a: "Oui : à deux joueurs et sans contrainte, celui qui arrive sur 4, 8, 12, 16 puis 20 gagne à coup sûr, car l'adversaire finit forcé de dire 21. À plusieurs joueurs ou avec des règles ajoutées, aucune stratégie n'est garantie.",
+      a: "À plusieurs, aucune stratégie ne garantit la victoire, mais la fin de partie se calcule : avec la règle d'apéruno, celui qui doit parler sur 20, ou sur 19 juste après un nombre seul, a perdu. Si le compte t'arrive sur 18, tu peux toujours piéger le joueur suivant.",
     },
     {
       q: "Combien de joueurs faut-il pour jouer au 21 ?",
