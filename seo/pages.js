@@ -3,8 +3,18 @@
    du jeu (src/game/constants.js) :
      /regles/                 règles complètes + modes
      /mini-jeux/              liste des mini-jeux
-     /mini-jeux/<slug>/       une page par mini-jeu
+     /mini-jeux/<slug>/       une page par mini-jeu (ou page pilier, voir seo/pillars/)
+     /mini-jeux/<slug>/<art>/ articles satellites d'un mini-jeu (seo/articles/)
+     /guides/                 index de tous les guides (piliers + articles)
+     /llms.txt                plan du site lisible par les IA
      /sitemap.xml             toutes les URL ci-dessus + l'accueil
+
+   PUBLICATION ÉCHELONNÉE : chaque pilier / article a une date `published`.
+   Le build n'émet que les contenus dont la date est atteinte (heure de Paris) ;
+   un pilier pas encore publié laisse la page mini-jeu générique en place. Le
+   workflow de déploiement reconstruit le site chaque matin, donc les contenus
+   sortent tout seuls à leur date. Pour prévisualiser tout le contenu futur :
+     SEO_DATE=2099-01-01 npm run build
 
    Ce sont de simples pages HTML (sans React ni Firebase) : rapides et lisibles
    par Google / Bing / les IA. Elles renvoient vers l'accueil pour jouer. Elles
@@ -13,11 +23,20 @@
 
 import { GAMES, MODE_INFO } from "../src/game/constants.js";
 import { INTROS } from "./intros.js";
-import { undercover } from "./pillars/undercover.js";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-/* Pages piliers : guides complets qui remplacent la page mini-jeu générique
-   (même URL). Clé = id du mini-jeu dans src/game/constants.js. */
-const PILLARS = Object.fromEntries([undercover].map((p) => [p.id, p]));
+const SEO_DIR = path.dirname(fileURLToPath(import.meta.url));
+
+/* Date du jour à Paris (AAAA-MM-JJ), ou SEO_DATE pour prévisualiser. */
+const TODAY = process.env.SEO_DATE ||
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+const isDate = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+
+/* Contenus chargés au build (voir loadContent) — uniquement ceux publiés. */
+let PILLARS = {};   // id du mini-jeu -> pilier
+let ARTICLES = [];  // articles satellites publiés
 
 const SITE = "https://aperuno.fr";
 const OG_IMAGE = `${SITE}/og-image.jpg`;
@@ -75,6 +94,78 @@ const games = GAMES.filter((g) => !g.seasonal)
   .sort((a, b) => a.name.localeCompare(b.name, "fr"))
   .map((g) => ({ ...g, slug: slugify(g.name), horsApp: HORS_APP_KINDS.includes(g.kind) }));
 
+const gameById = Object.fromEntries(games.map((g) => [g.id, g]));
+
+async function loadDir(dir) {
+  const abs = path.join(SEO_DIR, dir);
+  const files = readdirSync(abs).filter((f) => f.endsWith(".js")).sort();
+  const out = [];
+  for (const f of files) {
+    const mod = await import(pathToFileURL(path.join(abs, f)).href + `?t=${Date.now()}`);
+    out.push({ file: `seo/${dir}/${f}`, ...(mod.default || Object.values(mod)[0]) });
+  }
+  return out;
+}
+
+/* Charge et valide piliers + articles ; ne garde que ceux publiés à TODAY. */
+async function loadContent(fail) {
+  const need = (o, keys) => keys.forEach((k) => { if (!o[k]) fail(`${o.file} : champ « ${k} » manquant.`); });
+  const pillars = await loadDir("pillars");
+  const articles = await loadDir("articles");
+  const seen = new Set();
+  pillars.forEach((p) => {
+    need(p, ["id", "published", "title", "description", "h1", "lead", "body", "faq"]);
+    if (!gameById[p.id]) fail(`${p.file} : mini-jeu « ${p.id} » inconnu.`);
+    if (seen.has(p.id)) fail(`${p.file} : deux piliers pour « ${p.id} ».`);
+    seen.add(p.id);
+  });
+  const slugs = new Set();
+  articles.forEach((a) => {
+    need(a, ["game", "slug", "published", "title", "description", "h1", "lead", "body"]);
+    if (!gameById[a.game]) fail(`${a.file} : mini-jeu « ${a.game} » inconnu.`);
+    if (!/^[a-z0-9-]+$/.test(a.slug)) fail(`${a.file} : slug invalide.`);
+    const key = `${a.game}/${a.slug}`;
+    if (slugs.has(key)) fail(`${a.file} : slug déjà utilisé.`);
+    slugs.add(key);
+  });
+  [...pillars, ...articles].forEach((o) => {
+    if (!isDate(o.published) || (o.updated && !isDate(o.updated))) fail(`${o.file} : date invalide (AAAA-MM-JJ).`);
+  });
+  const live = (o) => o.published <= TODAY;
+  PILLARS = Object.fromEntries(pillars.filter(live).map((p) => [p.id, p]));
+  ARTICLES = articles.filter(live).map((a) => ({
+    ...a, g: gameById[a.game], path: `/mini-jeux/${gameById[a.game].slug}/${a.slug}/`,
+  })).sort((x, y) => x.published.localeCompare(y.published) || x.slug.localeCompare(y.slug));
+  return { total: pillars.length + articles.length, live: Object.keys(PILLARS).length + ARTICLES.length };
+}
+
+const modified = (o) => (o.updated && o.updated > o.published ? o.updated : o.published);
+const frDate = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const articlesOf = (gameId) => ARTICLES.filter((a) => a.game === gameId);
+const pillarGames = () => games.filter((g) => PILLARS[g.id])
+  .sort((x, y) => PILLARS[x.id].published.localeCompare(PILLARS[y.id].published));
+
+function faqHtml(faq) {
+  if (!faq || !faq.length) return "";
+  return `<h2>❓ Questions fréquentes</h2>
+<div class="faq">
+${faq.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p>`).join("\n")}
+</div>`;
+}
+function faqLd(faq) {
+  if (!faq || !faq.length) return [];
+  return [{
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  }];
+}
+/* Cartes de guides (articles et/ou piliers). */
+function guideGrid(items) {
+  return `<ul class="grid">${items.map((it) => `<li><a href="${it.path}"><b>${esc(it.label)}</b><span>${esc(clip(it.sub, 90))}</span></a></li>`).join("")}</ul>`;
+}
+const articleCard = (a) => ({ path: a.path, label: a.h1, sub: a.description });
+const pillarCard = (g) => ({ path: `/mini-jeux/${g.slug}/`, label: PILLARS[g.id].h1, sub: PILLARS[g.id].description });
+
 const CSS = `
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -109,6 +200,7 @@ u{text-decoration-color:#ff6f86;text-underline-offset:2px}
 .grid span{font-size:13px;opacity:.75}
 h3{font-size:17px;margin:20px 0 6px}
 table{width:100%;border-collapse:collapse;font-size:15px}
+.panel{overflow-x:auto}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1)}
 th{color:#f4c95d;font-weight:600}
 .panel table+p{margin-top:10px}
@@ -161,7 +253,7 @@ ${ld}
 <body>
 <header>
   <a class="brand" href="/"><img src="/logo_aperuno.png" alt="" width="36" height="36">apéruno</a>
-  <nav><a href="/regles/">Règles</a><a href="/mini-jeux/">Mini-jeux</a></nav>
+  <nav><a href="/regles/">Règles</a><a href="/mini-jeux/">Mini-jeux</a><a href="/guides/">Guides</a></nav>
 </header>
 <main>
 <p class="crumbs">${crumbHtml}</p>
@@ -169,7 +261,7 @@ ${body}
 </main>
 <footer>
   <p>🔞 apéruno est réservé aux 18 ans et plus. L'abus d'alcool est dangereux pour la santé, à consommer avec modération. Toutes les gorgées peuvent être remplacées par une boisson sans alcool.</p>
-  <p><a href="/">Jouer à apéruno</a> · <a href="/regles/">Règles du jeu</a> · <a href="/mini-jeux/">Tous les mini-jeux</a></p>
+  <p><a href="/">Jouer à apéruno</a> · <a href="/regles/">Règles du jeu</a> · <a href="/mini-jeux/">Tous les mini-jeux</a> · <a href="/guides/">Guides et idées</a></p>
 </footer>
 </body>
 </html>
@@ -271,6 +363,7 @@ function gamePage(g, i) {
   // Quelques suggestions voisines (rotation), pour le maillage interne.
   const related = Array.from({ length: 6 }, (_, k) => others[(i + k * 4) % others.length]);
   const path = `/mini-jeux/${g.slug}/`;
+  const crumbs = [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }];
   const chips = `<div class="chips">
   <span class="chip${g.harrOnly ? " harr" : ""}">${g.harrOnly ? "🔥 Mode Harr uniquement" : gameModes(g)}</span>
   <span class="chip">${g.horsApp ? "🗣️ Se joue à l'oral / physiquement" : "📱 Piloté par l'appli"}</span>
@@ -283,37 +376,29 @@ ${gameGrid(related)}
 `;
 
   if (pillar) {
-    const faqLd = {
-      "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: pillar.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    };
+    const guides = articlesOf(g.id);
     return layout({
-      path,
+      path, crumbs,
       title: pillar.title,
       description: pillar.description,
-      crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }],
       body: `
 <h1>${esc(pillar.h1)}</h1>
 ${chips}
 <p class="lead">${pillar.lead}</p>
-<p class="crumbs">Mis à jour le ${new Date(pillar.updated).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>
+<p class="crumbs">Mis à jour le ${frDate(modified(pillar))}</p>
 ${pillar.body}
+${guides.length ? `<h2>📚 Nos guides ${esc(g.name)}</h2>\n${guideGrid(guides.map(articleCard))}` : ""}
 ${playCta(`🎴 Jouer à ${esc(g.name)} sur apéruno`)}
-
-<h2>❓ Questions fréquentes</h2>
-<div class="faq">
-${pillar.faq.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p>`).join("\n")}
-</div>
+${faqHtml(pillar.faq)}
 ${footerLinks}`,
-      jsonLd: [articleLd({ headline: pillar.h1, path, published: pillar.published, updated: pillar.updated }), faqLd],
+      jsonLd: [articleLd({ headline: pillar.h1, path, published: pillar.published, updated: modified(pillar) }), ...faqLd(pillar.faq)],
     });
   }
 
   return layout({
-    path,
+    path, crumbs,
     title: `${g.name} : règles du jeu et comment y jouer | apéruno`,
     description: clip(plain(intro)),
-    crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path }],
     body: `
 <h1>${esc(g.name)} — règles du jeu</h1>
 ${chips}
@@ -332,6 +417,80 @@ ${footerLinks}`,
   });
 }
 
+function articlePage(a) {
+  const g = a.g;
+  const pillar = PILLARS[g.id];
+  const gamePath = `/mini-jeux/${g.slug}/`;
+  const siblings = articlesOf(g.id).filter((o) => o !== a);
+  const otherPillars = pillarGames().filter((o) => o.id !== g.id);
+  const dates = `Publié le ${frDate(a.published)}${modified(a) !== a.published ? ` · mis à jour le ${frDate(modified(a))}` : ""}`;
+  return layout({
+    path: a.path,
+    title: a.title,
+    description: a.description,
+    crumbs: [{ name: "Mini-jeux", path: "/mini-jeux/" }, { name: g.name, path: gamePath }, { name: a.h1, path: a.path }],
+    body: `
+<h1>${esc(a.h1)}</h1>
+<p class="lead">${a.lead}</p>
+<p class="crumbs">${dates}</p>
+<div class="panel"><p>📜 Les règles complètes : <a href="${gamePath}">${esc(pillar ? pillar.h1 : `${g.name} — règles du jeu`)}</a></p></div>
+${a.body}
+${playCta(`🎴 Jouer à ${esc(g.name)} sur apéruno`)}
+${faqHtml(a.faq)}
+<h2>📚 Dans la même série</h2>
+${guideGrid([...(pillar ? [pillarCard(g)] : []), ...siblings.map(articleCard)])}
+${otherPillars.length ? `<h2>🎲 D'autres jeux de soirée</h2>\n${guideGrid(otherPillars.map(pillarCard))}` : ""}
+<p><a href="/guides/">Tous les guides</a> · <a href="/mini-jeux/">Tous les mini-jeux</a></p>
+`,
+    jsonLd: [articleLd({ headline: a.h1, path: a.path, published: a.published, updated: modified(a) }), ...faqLd(a.faq)],
+  });
+}
+
+function guidesPage() {
+  const sections = pillarGames().map((g) => `<h2>${esc(g.name)}</h2>\n${guideGrid([pillarCard(g), ...articlesOf(g.id).map(articleCard)])}`);
+  return layout({
+    path: "/guides/",
+    title: "Guides des jeux de soirée : règles, idées et astuces | apéruno",
+    description: "Tous les guides apéruno : règles détaillées des grands jeux de soirée (Undercover, petit bac…), listes d'idées, astuces pour gagner et variantes à tester entre amis.",
+    crumbs: [{ name: "Guides", path: "/guides/" }],
+    body: `
+<h1>Guides des jeux de soirée</h1>
+<p class="lead">Les règles détaillées des jeux de soirée et d'apéro les plus joués, avec des listes d'idées prêtes à l'emploi, des astuces pour gagner et des variantes à tester entre amis. Tous ces jeux se retrouvent dans <a href="/">apéruno</a>.</p>
+${sections.join("\n")}
+<p><a href="/mini-jeux/">Voir tous les mini-jeux</a> · <a href="/regles/">Règles d'apéruno</a></p>
+${playCta()}
+`,
+    jsonLd: [{
+      "@context": "https://schema.org", "@type": "CollectionPage", name: "Guides des jeux de soirée", url: `${SITE}/guides/`,
+      hasPart: [...pillarGames().map((g) => `${SITE}/mini-jeux/${g.slug}/`), ...ARTICLES.map((a) => `${SITE}${a.path}`)],
+    }],
+  });
+}
+
+/* llms.txt : plan du site en Markdown pour les assistants IA (llmstxt.org). */
+function llmsTxt() {
+  const line = (p, name, desc) => `- [${name}](${SITE}${p}): ${desc}`;
+  return `# apéruno
+
+> apéruno est un jeu de cartes multijoueur en ligne et gratuit pour les soirées entre amis (18+). Chaque joueur joue sur son téléphone, sans installation ni compte, de 3 à 15 joueurs. Des cartes Jeu déclenchent une vingtaine de mini-jeux de soirée (Undercover, petit bac, jeu du doigt, le 21…). Toutes les gorgées peuvent être remplacées par une boisson sans alcool.
+
+## Le jeu
+
+${line("/", "Jouer à apéruno", "créer un salon et inviter ses amis")}
+${line("/regles/", "Règles d'apéruno", "déroulé d'un tour, cartes spéciales, modes Chill, Bar, Harr et Premium")}
+${line("/mini-jeux/", "Les mini-jeux", `liste des ${games.length} mini-jeux avec leurs règles`)}
+${line("/guides/", "Guides", "index des guides détaillés")}
+
+## Guides détaillés
+
+${pillarGames().flatMap((g) => [line(`/mini-jeux/${g.slug}/`, PILLARS[g.id].h1, PILLARS[g.id].description), ...articlesOf(g.id).map((a) => line(a.path, a.h1, a.description))]).join("\n")}
+
+## Autres mini-jeux
+
+${games.filter((g) => !PILLARS[g.id]).map((g) => line(`/mini-jeux/${g.slug}/`, g.name, plain(INTROS[g.id] || g.rule))).join("\n")}
+`;
+}
+
 /* lastmod uniquement quand la date est réelle (pages piliers datées à la
    main). Mettre la date du build partout reviendrait à dire à Google que tout
    change à chaque déploiement : il finirait par ignorer le champ. */
@@ -343,8 +502,11 @@ function sitemap() {
     ...games.map((g) => ({
       loc: `/mini-jeux/${g.slug}/`,
       priority: PILLARS[g.id] ? "0.8" : "0.6",
-      lastmod: PILLARS[g.id]?.updated,
+      lastmod: PILLARS[g.id] && modified(PILLARS[g.id]),
     })),
+    { loc: "/guides/", priority: "0.7",
+      lastmod: [...Object.values(PILLARS), ...ARTICLES].map(modified).sort().pop() },
+    ...ARTICLES.map((a) => ({ loc: a.path, priority: "0.6", lastmod: modified(a) })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -353,19 +515,41 @@ ${urls.map((u) => `  <url><loc>${SITE}${u.loc}</loc>${u.lastmod ? `<lastmod>${u.
 `;
 }
 
+/* Liens internes cassés : tout href="/…/" d'une page doit pointer vers une
+   page émise (évite de lier un article pas encore publié). */
+function checkLinks(pages, fail) {
+  const known = new Set(["/", ...Object.keys(pages).map((f) => "/" + f.replace(/index\.html$/, ""))]);
+  Object.entries(pages).forEach(([file, html]) => {
+    for (const [, href] of html.matchAll(/href="(\/[^"#?]*)"/g)) {
+      if (href.endsWith("/") && !known.has(href)) fail(`Lien cassé dans ${file} : ${href}`);
+    }
+  });
+}
+
 /* Plugin Vite : émet les pages dans dist/ au build uniquement. */
 export function seoPages() {
   return {
     name: "aperuno-seo-pages",
     apply: "build",
+    async buildStart() {
+      const { total, live } = await loadContent((m) => this.error(m));
+      this.info?.(`SEO : ${live}/${total} contenus publiés au ${TODAY}.`);
+    },
     generateBundle() {
       const slugs = new Set(games.map((g) => g.slug));
       if (slugs.size !== games.length) this.error("Deux mini-jeux ont le même slug d'URL.");
+      const pages = {
+        "regles/index.html": rulesPage(),
+        "mini-jeux/index.html": gamesIndexPage(),
+        "guides/index.html": guidesPage(),
+      };
+      games.forEach((g, i) => { pages[`mini-jeux/${g.slug}/index.html`] = gamePage(g, i); });
+      ARTICLES.forEach((a) => { pages[`${a.path.slice(1)}index.html`] = articlePage(a); });
+      checkLinks(pages, (m) => this.error(m));
       const emit = (fileName, source) => this.emitFile({ type: "asset", fileName, source });
-      emit("regles/index.html", rulesPage());
-      emit("mini-jeux/index.html", gamesIndexPage());
-      games.forEach((g, i) => emit(`mini-jeux/${g.slug}/index.html`, gamePage(g, i)));
+      Object.entries(pages).forEach(([f, html]) => emit(f, html));
       emit("sitemap.xml", sitemap());
+      emit("llms.txt", llmsTxt());
     },
   };
 }
