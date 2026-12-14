@@ -1,5 +1,5 @@
 import React from "react";
-import { MYID } from "../me.js";
+import { MYID, othersFromMe } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
 import { B, withBold } from "./hooks.js";
@@ -26,7 +26,7 @@ export function CupidonGame({ room, mg, isLauncher, act, busy, waiting }) {
         <div style={{ fontSize: 50 }}>🏹💘</div>
         <p className="muted mb">{withBold(t("Choisis {secret} la personne de ton choix :", { secret: B("secret") }), { secret: t("en secret") })}</p>
         <div className="wrap" style={{ justifyContent: "center" }}>
-          {room.players.filter((p) => p.id !== MYID).map((p) => (
+          {othersFromMe(room.players).map((p) => (
             <button key={p.id} className="btn btn-ghost btn-sm auto cupid-btn" disabled={busy}
               onClick={() => act({ type: "mgCupidVote", targetId: p.id })}>
               <Ava p={p} size={22} /> {p.name}

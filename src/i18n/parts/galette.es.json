@@ -1,0 +1,21 @@
+{
+ "couronne": "corona",
+ "Galette des rois": "Roscón de Reyes",
+ "Une **galette des rois** 👑 est coupée en autant de **parts** que de joueurs.\nChacun son tour, à partir du lanceur, choisis ta part sur ton téléphone : une seule cache la **fève** !\n\nCelui qui trouve la fève **distribue 5 gorgées** et porte la **couronne** 👑 sur sa photo… jusqu'à ce qu'il soit détrôné.": "Un **roscón de Reyes** 👑 se corta en tantas **porciones** como jugadores.\nPor turnos, empezando por quien lanzó el juego, elige tu porción en tu móvil: ¡solo una esconde la **sorpresa**!\n\nQuien encuentra la sorpresa **reparte 5 tragos** y lleva la **corona** 👑 en su foto… hasta que lo destronen.",
+ "Ce n'est pas à toi de choisir.": "No te toca elegir.",
+ "Part invalide.": "Porción no válida.",
+ "Cette part est déjà prise.": "Esta porción ya está cogida.",
+ "👑 {name} a trouvé la fève !": "👑 ¡{name} ha encontrado la sorpresa!",
+ "Épiphanie": "Reyes",
+ "🔪 À toi de choisir ta part !": "🔪 ¡Te toca elegir tu porción!",
+ "{name} choisit sa part…": "{name} elige su porción…",
+ "Pas encore de fève… 🫘": "Todavía no hay sorpresa… 🫘",
+ "{name} a trouvé la fève ! 👑": "¡{name} ha encontrado la sorpresa! 👑",
+ "Il/elle distribue {sips} et garde la couronne jusqu'à être détrôné(e).": "Reparte {sips} y conserva la corona hasta que lo destronen.",
+ "La fève reste introuvable… 🤔": "La sorpresa no aparece… 🤔",
+ "Galette des rois 👑 : {name} a trouvé la fève et distribue {give} gorgées !": "Roscón de Reyes 👑: ¡{name} ha encontrado la sorpresa y reparte {give} tragos!",
+ "Galette des rois terminée 👑": "Roscón de Reyes terminado 👑",
+ "Galette des rois : tour de {name} passé ⏭️": "Roscón de Reyes: se salta el turno de {name} ⏭️",
+ "Passer le tour de {name} ⏭️": "Saltar el turno de {name} ⏭️",
+ "Ce n'est plus son tour.": "Ya no es su turno."
+}

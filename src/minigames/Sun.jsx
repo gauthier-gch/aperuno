@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { SUN_BURN_SIPS, SUN_BRONZE_GIVE } from "../game/seasonal.js";
 import { useClock, useRetrySend } from "./hooks.js";
@@ -111,7 +111,7 @@ export function SunGame({ room, mg, isLauncher, launcher, act, busy, waiting }) 
           : burntNow ? <p className="b sun-burn">{t("🔥 COUP DE SOLEIL ! 🔥")}</p>
           : <p className="muted">{t("La chaleur monte… 🌡️")}</p>}
         <div className="wrap" style={{ justifyContent: "center", margin: "6px 0 10px" }}>
-          {room.players.map((p) => (
+          {fromMe(room.players).map((p) => (
             <span key={p.id} className={"sun-chip" + (typeof shade[p.id] === "number" ? " shade" : "")}>
               <Ava p={p} size={20} /> {p.name} {typeof shade[p.id] === "number" ? "⛱️" : "☀️"}
             </span>

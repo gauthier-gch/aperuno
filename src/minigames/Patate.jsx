@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Overlay, MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
 import { bombPenalty } from "../game/constants.js";
+import { useHideRule } from "./hooks.js";
 
 const PIPS = {
   1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
@@ -132,6 +133,7 @@ function makeAudio() {
 
 export function PatateGame({ room, mg, isLauncher, launcher, act, busy }) {
   const [phase, setPhase] = useState("intro"); // intro (avertissement son) | playing | dropped
+  useHideRule(phase === "dropped"); // résultats : plus de règle
   const [checklist, setChecklist] = useState(false); // modale « mode son + volume »
   const [soundOn, setSoundOn] = useState(false);
   const [volumeUp, setVolumeUp] = useState(false);

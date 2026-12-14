@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { t, tr, N_ } from "../i18n.js";
+import { fromMe } from "../me.js";
 
 export function Shell({ children, timers }) {
   const active = (timers || []).filter((tm) => tm.endsAt > Date.now());
@@ -39,11 +40,13 @@ export function Ava({ p, size = 40, online }) {
       </div>
     );
   // Bronzé du « Coup de soleil » : lunettes de soleil jusqu'au prochain coup de soleil.
-  if (!p || !p.bronze) return face;
+  // Roi / reine de la « Galette des rois » : couronne jusqu'à être détrôné.
+  if (!p || (!p.bronze && !p.king)) return face;
   return (
     <span className="ava-bronze" style={{ width: size, height: size }}>
       {face}
-      <span className="ava-shades" style={{ fontSize: Math.max(12, size * 0.62) }} aria-label={t("lunettes de soleil")}>🕶️</span>
+      {p.bronze && <span className="ava-shades" style={{ fontSize: Math.max(12, size * 0.62) }} aria-label={t("lunettes de soleil")}>🕶️</span>}
+      {p.king && <span className="ava-crown" style={{ fontSize: Math.max(11, size * 0.5) }} aria-label={t("couronne")}>👑</span>}
     </span>
   );
 }
@@ -150,7 +153,7 @@ export function DesignateLoser({ players, onPick, label, exclude }) {
     <div>
       <p className="muted mb">{label}</p>
       <div className="wrap">
-        {players.filter((p) => p.id !== exclude).map((p) => (
+        {fromMe(players).filter((p) => p.id !== exclude).map((p) => (
           <button key={p.id} className="btn btn-gold btn-sm auto" onClick={() => onPick(p.id)}>
             <Ava p={p} size={20} /> {p.name}
           </button>

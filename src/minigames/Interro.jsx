@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { t, tr } from "../i18n.js";
 
@@ -18,7 +18,7 @@ function Question({ text }) {
 export function InterroGame({ room, mg, isLauncher, launcher, act, busy }) {
   const [text, setText] = useState("");
   const [winner, setWinner] = useState(null);
-  const others = room.players.filter((p) => p.id !== launcher.id);
+  const others = fromMe(room.players).filter((p) => p.id !== launcher.id);
   const answers = mg.answers || {};
   const nAns = Object.keys(answers).length;
   /* Question choisie : message traduisible (questionMsg). Salon plus ancien :

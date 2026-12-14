@@ -27,6 +27,42 @@ export function newYearRanking(players, clicks) {
   return [...rows, ...missed.map((p) => ({ id: p.id, delta: null, sips: NY_PENALTY_MISS }))];
 }
 
+/* --------------------------- Galette des rois ---------------------------- */
+export const GALETTE_GIVE = 5;   // le roi / la reine distribue 5 gorgées
+
+/* Joueurs encore présents, dans l'ordre de passage (lanceur d'abord). */
+export function galetteOrder(mg, players) {
+  return (mg.order || []).filter((id) => players.some((p) => p.id === id));
+}
+/* Joueur qui doit choisir sa part (null si résultats). Chacun passe une
+   fois dans l'ordre (les joueurs dont le tour a été passé ne rejouent pas) ;
+   s'il reste des parts (tour passé, joueur retiré du salon), on reboucle
+   sur les joueurs actifs jusqu'à trouver la fève. */
+export function galetteChooser(mg, players) {
+  if (mg.phase !== "pick") return null;
+  const order = galetteOrder(mg, players);
+  if (!order.length) return null;
+  const skipped = new Set(mg.skipped || []);
+  const done = new Set([...Object.values(mg.picks || {}), ...skipped]);
+  const next = order.find((id) => !done.has(id));
+  if (next) return next;
+  const active = order.filter((id) => !skipped.has(id));
+  const pool = active.length ? active : [order[0]];
+  return pool[Object.keys(mg.picks || {}).length % pool.length];
+}
+/* Qui peut « passer le tour » du joueur qui doit choisir : le lanceur, ou,
+   quand c'est au tour du lanceur, le joueur suivant dans l'ordre. */
+export function galetteSkipper(mg, players) {
+  const chooser = galetteChooser(mg, players);
+  if (!chooser) return null;
+  const order = galetteOrder(mg, players);
+  const launcherId = (mg.order || [])[0];
+  if (chooser !== launcherId && order.includes(launcherId)) return launcherId;
+  const i = order.indexOf(chooser);
+  const next = order[(i + 1) % order.length];
+  return next !== chooser ? next : null;
+}
+
 /* ------------------------------- Cupidon --------------------------------- */
 /* Couples = choix réciproques. Renvoie [{ a, b }, …] (objets : Firestore
    refuse les tableaux imbriqués). */

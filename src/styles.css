@@ -178,7 +178,8 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .card.lifted { cursor:grabbing; box-shadow:0 18px 40px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.85) !important; }
 .card.sel { transform:translateY(-10px); box-shadow:0 0 0 3px #fff, 0 14px 30px rgba(0,0,0,.5); }
 .card .tag { font-size:10px; letter-spacing:1.5px; font-weight:800; opacity:.9; }
-.card .big { font-family:'Marcellus'; font-size:20px; line-height:1.05; }
+.card .big { font-family:'Marcellus'; font-size:20px; line-height:1.05; flex:1 1 auto; min-height:0; margin:4px 0 2px; display:flex; align-items:center; overflow:hidden; }
+.card .big .fit, .pile-card .fit { display:block; width:100%; overflow-wrap:normal; hyphens:none; }
 .card .ic { font-size:30px; align-self:flex-end; }
 .card .badge { position:absolute; top:6px; right:6px; background:#fff; color:#1a1430; border-radius:999px; min-width:20px; height:20px; padding:0 5px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
 
@@ -681,3 +682,26 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 @keyframes advpop { 0%{ transform:scale(.85); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
 .adv-recap-row { text-align:left; }
 .adv-recap-row.me { border:1px solid rgba(244,201,93,.55); background:rgba(244,201,93,.1); }
+
+/* Couronne du roi / de la reine (Galette des rois) sur la photo de profil. */
+.ava-crown { position:absolute; left:50%; top:0; transform:translate(-50%,-48%) rotate(-14deg); line-height:1; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); animation:crownpop .55s cubic-bezier(.2,1.6,.5,1); }
+@keyframes crownpop { from{ transform:translate(-50%,-160%) rotate(-14deg) scale(.4); opacity:0; } to{ transform:translate(-50%,-48%) rotate(-14deg) scale(1); opacity:1; } }
+
+/* ---- Galette des rois ---- */
+.galette-wrap { position:relative; width:min(78vw, 300px); aspect-ratio:1; margin:4px auto 10px; }
+.galette-svg { width:100%; height:100%; display:block; overflow:visible; }
+.gal-slice { transition:transform .35s cubic-bezier(.2,1.3,.5,1); }
+.gal-slice.pickable { cursor:pointer; }
+.gal-slice.pickable path:first-child { animation:galpulse 1.4s ease-in-out infinite; }
+.gal-slice.pickable:hover path:first-child, .gal-slice.pickable:active path:first-child { filter:brightness(1.18); }
+.gal-slice.taken { opacity:.55; }
+@keyframes galpulse { 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.12); } }
+.gal-tag { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:1px; pointer-events:none; }
+.gal-tag .gal-empty { font-size:12px; font-weight:800; color:#5a3510; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+.gal-tag.feve .gal-feve { font-size:26px; filter:drop-shadow(0 0 8px rgba(255,236,160,.95)); animation:shadespop .6s cubic-bezier(.2,1.6,.5,1); }
+.gal-myturn { color:var(--gold); }
+.gal-order { justify-content:center; gap:6px; }
+.gal-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 9px 3px 4px; border-radius:999px; font-size:13px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); }
+.gal-chip.now { border-color:var(--gold); background:rgba(244,201,93,.16); }
+.gal-chip.done { opacity:.5; }
+.gal-winner { margin:14px 0 6px; }

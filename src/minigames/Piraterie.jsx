@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
 import { bombPenalty } from "../game/constants.js";
+import { useHideRule } from "./hooks.js";
 
 const CHEST_COUNT = 20;
 
@@ -77,6 +78,7 @@ function makeAudio() {
 
 export function PiraterieGame({ room, isLauncher, launcher, act, busy }) {
   const [phase, setPhase] = useState("intro");   // intro | playing | boom
+  useHideRule(phase === "boom"); // résultats : plus de règle
   const [opened, setOpened] = useState([]);        // index des coffres ouverts (vides)
   const [turnOpened, setTurnOpened] = useState(0); // coffres ouverts par le joueur en cours
   const [handoff, setHandoff] = useState(false);   // message « passe le téléphone »

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { MgCta } from "../components/common.jsx";
-import { MYID } from "../me.js";
+import { MYID, fromMe, othersFromMe } from "../me.js";
 import { t, tr, msg } from "../i18n.js";
 import { ADVENT_LAYOUT, adventChallenge, adventText } from "../game/seasonal.js";
 
@@ -19,7 +19,7 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
 
   const mine = myPick ? challengeAt(myPick) : null;
   const nDone = Object.keys(picks).length;
-  const others = room.players.filter((p) => p.id !== MYID && picks[p.id]);
+  const others = othersFromMe(room.players).filter((p) => picks[p.id]);
 
   /* ---- récap de fin de tour : qui fait quoi ---- */
   if (mg.phase === "recap") {
@@ -28,7 +28,7 @@ export function AdventGame({ room, mg, isLauncher, act, busy, waiting }) {
         <div style={{ fontSize: 44 }}>🎄</div>
         <p className="muted mb">{t("Récap du calendrier : à chacun son défi !")}</p>
         <div className="pb-table" style={{ width: "100%" }}>
-          {room.players.map((p) => {
+          {fromMe(room.players).map((p) => {
             const n = picks[p.id];
             const c = n ? challengeAt(n) : null;
             return (

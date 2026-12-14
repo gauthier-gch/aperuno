@@ -121,11 +121,11 @@ In-app (jouables directement dans l'appli) :
 
 Selon la période de l'année, un mini-jeu saisonnier rejoint le paquet
 (**4 cartes** en général, en **bleu clair** avec l'icône de la période en haut à droite).
-Dans « Règles & mini-jeux », seul le mini-jeu de la période en cours apparaît.
+Dans « Règles & mini-jeux », seuls les mini-jeux des périodes en cours apparaissent
+(les périodes peuvent se chevaucher : New Year et Épiphanie du 2 au 10 janvier).
 
 | Période | Dates | Mini-jeu |
 | --- | --- | --- |
-| 🎆 New Year | 1er → 15 janvier | **Le compte à rebours** — appuyer pile au zéro (chiffres cachés sous 5) |
 | 💘 Love Season | 5 → 20 février | **Cupidon** — choix secrets, les couples réciproques distribuent 3 |
 | 🌸 Enfin le printemps | 8 → 25 mars | **Arrose la fleur** — un téléphone, la fleur finit par exploser |
 | 🐣 Pâques | 26 mars → 26 avril | **Chasse aux œufs** — 10 œufs parmi 20 cachettes, 20 s, zoom au pincer |
@@ -133,8 +133,10 @@ Dans « Règles & mini-jeux », seul le mini-jeu de la période en cours appara�
 | 🎒 Back to school | 1er → 20 septembre | **Interro surprise** — questions sur le lanceur, qui note les copies |
 | 🎃 Spooky | 10 octobre → 14 novembre | **Évite les monstres** — train fantôme, 3 bifurcations |
 | 🛍️ Black Friday | 15 → 30 novembre | **Black Friday** (3 cartes) — « 1 acheté = 1 offert » : pendant 10 min (chrono `BF : lanceur → joueur`), le joueur choisi boit à chaque fois que le lanceur boit |
-| 🎄 Avent | 30 novembre → 24 décembre | **Calendrier de l'avent** (2 cartes) — maison de Noël à 24 cases, chacun ouvre une case et relève le défi ; calendrier tiré une fois par partie, identique pour tous, cases ouvertes conservées ; récap « qui fait quoi » en fin de tour |
-| 🎅 Noël | 30 novembre → 31 décembre | **Secret Santa** (2 cartes) — chacun offre une carte de sa main |
+| 🎄 Avent | 30 novembre → 25 décembre | **Calendrier de l'avent** (2 cartes) — maison de Noël à 24 cases, chacun ouvre une case et relève le défi ; calendrier tiré une fois par partie, identique pour tous, cases ouvertes conservées ; récap « qui fait quoi » en fin de tour |
+| 🎅 Noël | 30 novembre → 25 décembre | **Secret Santa** (2 cartes) — chacun offre une carte de sa main (habillage de Noël de l'appli sur la même période) |
+| 🎆 New Year | 26 décembre → 10 janvier | **Le compte à rebours** — appuyer pile au zéro (chiffres cachés sous 5) |
+| 👑 Épiphanie | 2 → 15 janvier | **Galette des rois** — galette coupée en autant de parts que de joueurs ; chacun son tour (lanceur d'abord) choisit sa part sur son téléphone, jusqu'à trouver la fève : le roi / la reine distribue 5 gorgées et porte une couronne 👑 sur sa photo jusqu'à être détrôné |
 
 Hors période, aucun mini-jeu éphémère n'apparaît (ni dans la pioche, ni
 dans les règles, ni dans la composition Premium).

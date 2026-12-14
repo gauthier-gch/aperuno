@@ -252,9 +252,12 @@ export const GAMES = [
      Présents dans le paquet uniquement pendant leur période (4 cartes,
      sauf l'été : 2 « Coup de soleil » + 2 « Place la plage », Black Friday :
      3 cartes, décembre : 2 « Calendrier de l'avent » + 2 « Secret Santa »).
+     Épiphanie (2 → 15 janvier) : 4 « Galette des rois ».
      ------------------------------------------------------------------ */
   { id: "rebours", name: N_("Le compte à rebours"), chill: 4, bar: 4, harr: 4, kind: "inapp_newyear", seasonal: "newyear",
     rule: N_("Un **décompte** démarre sur tous les écrans *(10, 9, 8…)*. À partir de 5, les chiffres **disparaissent** !\nAppuie sur **« Bonne année ! 🎉 »** pile au moment où le **zéro** tombe.\n\nClassement du plus précis au moins précis :\n- ceux qui n'ont pas appuyé boivent **5 gorgées** ;\n- puis les 3 derniers boivent **3, 2 et 1 gorgée**.") },
+  { id: "galette", name: N_("Galette des rois"), chill: 4, bar: 4, harr: 4, kind: "inapp_galette", seasonal: "epiphany",
+    rule: N_("Une **galette des rois** 👑 est coupée en autant de **parts** que de joueurs.\nChacun son tour, à partir du lanceur, choisis ta part sur ton téléphone : une seule cache la **fève** !\n\nCelui qui trouve la fève **distribue 5 gorgées** et porte la **couronne** 👑 sur sa photo… jusqu'à ce qu'il soit détrôné.") },
   { id: "cupidon", name: N_("Cupidon"), chill: 4, bar: 4, harr: 4, kind: "inapp_cupidon", seasonal: "love",
     rule: N_("Chacun choisit **en secret** un autre joueur 💘.\n\nQuand tout le monde a choisi, les **couples** *(choix réciproques)* sont révélés : chaque membre d'un couple **distribue 3 gorgées**.") },
   { id: "fleur", name: N_("Arrose la fleur"), chill: 4, bar: 4, harr: 4, kind: "inapp_fleur", seasonal: "spring",
