@@ -333,6 +333,13 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
         </div>
       </div>
 
+      {/* Ma photo de profil (avec la couronne de la Galette / les lunettes du bronzé). */}
+      {me.id && (
+        <div className={"me-ava" + (isMyTurn ? " turn" : "")}>
+          <Ava p={me} size={52} online={online[me.id] !== false} />
+          <div className="nm">{me.name}</div>
+        </div>
+      )}
       <div className="space" style={{ alignItems: "baseline" }}>
         <b className="apr-serif" style={{ fontSize: 18 }}>{t("Ta main")}</b>
         <span className="muted dim">{tn(me.hand.length, "{n} carte · maintiens pour déplacer", "{n} cartes · maintiens pour déplacer")}</span>

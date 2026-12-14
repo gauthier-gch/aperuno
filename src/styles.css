@@ -145,6 +145,9 @@ p.home-pitch { text-align:center; font-size:14px; max-width:320px; margin:14px a
 .opp .stack .mini { position:absolute; width:34px; height:48px; border-radius:6px; background:linear-gradient(135deg,#241a4d,#3a2a6e); border:1px solid rgba(255,255,255,.18); }
 .opp .nm { font-size:11px; font-weight:700; max-width:62px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .opp.turn .av-wrap { box-shadow:0 0 0 3px var(--gold), 0 0 18px rgba(244,201,93,.7); border-radius:50%; }
+.me-ava { display:flex; flex-direction:column; align-items:center; gap:4px; margin:14px 0 8px; }
+.me-ava .nm { font-size:12px; font-weight:700; max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.me-ava.turn > :first-child { box-shadow:0 0 0 3px var(--gold), 0 0 18px rgba(244,201,93,.7); border-radius:50%; }
 .cnt { font-size:10px; color:#c9bdf2; }
 
 .center-zone { display:flex; gap:18px; justify-content:center; align-items:flex-end; margin:10px 0 16px; }
