@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState } from "react";
+import { createContext, createElement, useContext, useEffect, useRef, useState } from "react";
 
 /* Mise en gras de valeurs dans une phrase traduite (l'ordre des mots dépend
    de la langue) : on traduit avec des marqueurs, puis on remplace chaque
@@ -152,4 +152,12 @@ export function makeSfx() {
   };
   const close = () => { try { setTimeout(() => ctx.close(), 1500); } catch (e) {} };
   return { blip, boom, close };
+}
+
+/* Écran de résultats géré localement (Patate, Piraterie, Arrose la fleur) :
+   le mini-jeu signale à la fenêtre qu'il faut masquer la règle. */
+export const MgHideRuleCtx = createContext(() => {});
+export function useHideRule(hidden) {
+  const set = useContext(MgHideRuleCtx);
+  useEffect(() => { set(!!hidden); return () => set(false); }, [hidden, set]);
 }

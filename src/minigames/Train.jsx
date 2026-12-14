@@ -1,5 +1,5 @@
 import React from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { t, msg, msgn } from "../i18n.js";
 import {
@@ -25,7 +25,7 @@ import { useClock, useRetrySend } from "./hooks.js";
 function Passengers({ room, deaths }) {
   return (
     <div className="train-list">
-      {room.players.map((p) => {
+      {fromMe(room.players).map((p) => {
         const d = deaths[p.id];
         return (
           <div key={p.id} className={"train-pass" + (d ? " dead" : "")}>

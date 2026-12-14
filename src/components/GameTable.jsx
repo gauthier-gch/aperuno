@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
-import { MYID } from "../me.js";
+import { MYID, othersFromMe } from "../me.js";
 import { ProfileChip } from "./Account.jsx";
 import { LangChip } from "./LangChip.jsx";
 import { CARD_INFO, GAMES, cardMeta } from "../game/constants.js";
 import { seasonDates } from "../game/seasons.js";
 import { CardFace } from "./CardFace.jsx";
+import { useFitText } from "./fit.js";
 import { Overlay, Ava, RichText } from "./common.jsx";
 import { sortedHand, recoverError, REACT_FORCE_DELAY } from "../game/engine.js";
 import { Minigame } from "../minigames/index.jsx";
@@ -206,6 +207,8 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
   const mustDraw = isMyTurn && !drawn;
   const canPlay = isMyTurn && drawn;
   const top = room.discard[0];
+  const topRef = useRef(null);
+  useFitText(topRef, top ? top.id + cardLabel(top) : ""); // nom trop long : police réduite
   const [sheet, setSheet] = useState(null);
   const [target, setTarget] = useState(null);     // { cardIds } -> à qui la gorgée
   const [swap, setSwap] = useState(null);          // { cardId } -> échange de main
@@ -293,8 +296,8 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
       )}
 
       <div className="opps">
-        {room.players.map((p, i) => p.id !== MYID && (
-          <div className={"opp" + (i === room.current ? " turn" : "")} key={p.id}
+        {othersFromMe(room.players).map((p) => (
+          <div className={"opp" + (p.id === (room.players[room.current] || {}).id ? " turn" : "")} key={p.id}
             onClick={() => !room.minigame && !room.reaction && setPlayerMenu(p)}
             style={!room.minigame && !room.reaction ? { cursor: "pointer" } : undefined}>
             <div className="av-wrap"><Ava p={p} size={40} online={online[p.id] !== false} /></div>
@@ -322,7 +325,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
             ? <div className={"pile-card pile-discard" + (topErr ? " locked" : mustDraw && !busy ? " can-take" : "")}
                 title={topErr ? tr(topErr) : t("Carte récupérable")}
                 onClick={takeDiscard}
-                style={{ background: `linear-gradient(160deg,${cardMeta(top).color},${cardMeta(top).color}cc)`, fontSize: 12, padding: 6, textAlign: "center" }}>{cardLabel(top)}</div>
+                style={{ background: `linear-gradient(160deg,${cardMeta(top).color},${cardMeta(top).color}cc)`, fontSize: 12, padding: 6, textAlign: "center", overflow: "hidden" }}><span className="fit" ref={topRef}>{cardLabel(top)}</span></div>
             : <div className="pile-card pile-empty">{t("vide")}</div>}
           {mustDraw && !busy && top && !topErr
             ? <div className="pile-lbl draw-lbl">{t("ou récupère-la ♻️")}</div>
@@ -412,7 +415,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
           <h3 className="h-title">{t("Qui boit ? 🍻")}</h3>
           <p className="muted mb">{t("La gorgée part chez…")}</p>
           <div className="wrap">
-            {room.players.map((p, i) => i !== meIdx && (
+            {othersFromMe(room.players).map((p) => (
               <button key={p.id} className="btn btn-ghost btn-sm auto" onClick={() => sendAction(p.id)}>
                 <Ava p={p} size={24} /> {p.name}
               </button>
@@ -426,7 +429,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
           <h3 className="h-title">{t("Échanger ta main avec… 🔄")}</h3>
           <p className="muted mb">{t("Vous échangez intégralement vos mains.")}</p>
           <div className="wrap">
-            {room.players.map((p, i) => i !== meIdx && (
+            {othersFromMe(room.players).map((p) => (
               <button key={p.id} className="btn btn-ghost btn-sm auto" onClick={() => sendEchange(p.id)}>
                 <Ava p={p} size={24} /> {p.name} <span className="dim">({p.hand.length})</span>
               </button>
@@ -464,7 +467,7 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
           <h3 className="h-title">{t("+{v} vers qui ? ⏫", { v: reactPlus })}</h3>
           <p className="muted mb">{t("La peine repart avec +{v} gorgées en plus.", { v: reactPlus })}</p>
           <div className="wrap">
-            {room.players.map((p) => p.id !== MYID && (
+            {othersFromMe(room.players).map((p) => (
               <button key={p.id} className="btn btn-ghost btn-sm auto" onClick={() => { const v = reactPlus; setReactPlus(null); act({ type: "reactDrink", choice: "plus", value: v, nextId: p.id }); }}>
                 <Ava p={p} size={24} /> {p.name}
               </button>

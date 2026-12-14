@@ -13,7 +13,8 @@ import { N_, msg } from "../i18n/msg.js";
 export const SEASONAL_TEST_ALL = false;
 
 export const SEASONS = {
-  newyear: { id: "newyear", name: N_("New Year"), emoji: "🎆", from: [1, 1], to: [1, 15] },
+  newyear: { id: "newyear", name: N_("New Year"), emoji: "🎆", from: [12, 26], to: [1, 10] },
+  epiphany: { id: "epiphany", name: N_("Épiphanie"), emoji: "👑", from: [1, 2], to: [1, 15] },
   love: { id: "love", name: N_("Love Season"), emoji: "💘", from: [2, 5], to: [2, 20] },
   spring: { id: "spring", name: N_("Enfin le printemps"), emoji: "🌸", from: [3, 8], to: [3, 25] },
   easter: { id: "easter", name: N_("Pâques"), emoji: "🐣", from: [3, 26], to: [4, 26] },
@@ -21,8 +22,8 @@ export const SEASONS = {
   school: { id: "school", name: N_("Back to school"), emoji: "🎒", from: [9, 1], to: [9, 20] },
   spooky: { id: "spooky", name: N_("Spooky"), emoji: "🎃", from: [10, 10], to: [11, 14] },
   blackfriday: { id: "blackfriday", name: N_("Black Friday"), emoji: "🛍️", from: [11, 15], to: [11, 30] },
-  advent: { id: "advent", name: N_("Calendrier de l'avent"), emoji: "🎄", from: [11, 30], to: [12, 24] },
-  xmas: { id: "xmas", name: N_("Noël"), emoji: "🎅", from: [11, 30], to: [12, 31] },
+  advent: { id: "advent", name: N_("Calendrier de l'avent"), emoji: "🎄", from: [11, 30], to: [12, 25] },
+  xmas: { id: "xmas", name: N_("Noël"), emoji: "🎅", from: [11, 30], to: [12, 25] },
 };
 
 const MONTHS = [N_("janvier"), N_("février"), N_("mars"), N_("avril"), N_("mai"), N_("juin"),
@@ -52,7 +53,7 @@ export function isSeasonActive(id, date = new Date()) {
 }
 
 /* Habillage de Noël (logo avec bonnet, jauge flocon, déco de l'accueil) :
-   du 30 novembre au 31 décembre. Aperçu possible hors saison avec ?theme=xmas
+   du 30 novembre au 25 décembre (fin du temps fort Noël). Aperçu possible hors saison avec ?theme=xmas
    (et ?theme=none pour le couper). */
 export function isXmasTheme(date = new Date()) {
   try {
@@ -60,5 +61,5 @@ export function isXmasTheme(date = new Date()) {
     if (q === "xmas") return true;
     if (q === "none") return false;
   } catch (e) { /* pas de window (build) */ }
-  return date.getMonth() === 11 || (date.getMonth() === 10 && date.getDate() === 30);
+  return isSeasonOn("xmas", date);
 }

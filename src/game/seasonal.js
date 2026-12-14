@@ -27,6 +27,25 @@ export function newYearRanking(players, clicks) {
   return [...rows, ...missed.map((p) => ({ id: p.id, delta: null, sips: NY_PENALTY_MISS }))];
 }
 
+/* --------------------------- Galette des rois ---------------------------- */
+export const GALETTE_GIVE = 5;   // le roi / la reine distribue 5 gorgées
+
+/* Joueurs encore présents, dans l'ordre de passage (lanceur d'abord). */
+export function galetteOrder(mg, players) {
+  return (mg.order || []).filter((id) => players.some((p) => p.id === id));
+}
+/* Joueur qui doit choisir sa part (null si résultats) : on boucle sur
+   l'ordre de passage si un joueur a été retiré du salon entre-temps. */
+export function galetteChooser(mg, players) {
+  if (mg.phase !== "pick") return null;
+  const order = galetteOrder(mg, players);
+  if (!order.length) return null;
+  const done = new Set(Object.values(mg.picks || {}));
+  const next = order.find((id) => !done.has(id));
+  if (next) return next;
+  return order[Object.keys(mg.picks || {}).length % order.length];
+}
+
 /* ------------------------------- Cupidon --------------------------------- */
 /* Couples = choix réciproques. Renvoie [{ a, b }, …] (objets : Firestore
    refuse les tableaux imbriqués). */

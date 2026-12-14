@@ -1,5 +1,5 @@
 import React from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { PromptChooser } from "./PromptChooser.jsx";
 import { t } from "../i18n.js";
@@ -35,7 +35,7 @@ export function VoteGame({ room, mg, isLauncher, launcher, act, busy, waiting })
         <Question text={mg.word} />
         <p className="muted mb">{t("Vote en secret (tu peux voter pour toi) — le plus voté boit :")}</p>
         <div className="wrap">
-          {room.players.map((p) => (
+          {fromMe(room.players).map((p) => (
             <button key={p.id} className="btn btn-ghost btn-sm auto" disabled={busy} onClick={() => act({ type: "mgVote", targetId: p.id })}>
               <Ava p={p} size={20} /> {p.name}{p.id === MYID ? " " + t("(moi)") : ""}
             </button>

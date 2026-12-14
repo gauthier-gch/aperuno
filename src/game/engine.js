@@ -19,7 +19,7 @@ import {
   EGG_COUNT, EGG_SPOTS, EGG_SCENES, EGG_COLORS, EGG_DURATION, EGG_PREP,
   SUN_PREP, SUN_DURATION, SUN_BURN_MIN, SUN_BURN_MAX, SUN_BURN_SIPS,
   TRAIN_PREP, TRAIN_FORKS, TRAIN_SIPS, trainFork, trainEnd, trainDeaths, trainRevealed, santaDraw,
-  ADVENT_CELLS, adventDraw, adventChallenge, adventDrink,
+  ADVENT_CELLS, adventDraw, adventChallenge, adventDrink, galetteChooser,
 } from "./seasonal.js";
 
 /* ----------------------------- création d'état --------------------------- */
@@ -322,6 +322,13 @@ function initMinigame(s, gameId) {
     case "inapp_santa":
       return { ...base, phase: "give", santa: santaDraw(s.players.map((p) => p.id), shuffle), gifts: {}, received: {}, opened: {} };
     case "inapp_bf": return { ...base, phase: "pick" };
+    case "inapp_galette": {
+      // Une part par joueur, la fève dans l'une d'elles ; on choisit à tour
+      // de rôle en partant du lanceur, dans l'ordre de la table.
+      const n = Math.max(2, s.players.length);
+      const order = s.players.map((_, k) => s.players[(s.current + k) % s.players.length].id);
+      return { ...base, phase: "pick", slices: n, feve: Math.floor(Math.random() * n), order, picks: {}, kingId: null };
+    }
     case "inapp_advent":
       // Calendrier tiré une seule fois par partie (mêmes défis pour tous) ;
       // les cases déjà ouvertes par chaque joueur restent ouvertes.
@@ -1083,6 +1090,27 @@ export function applyMove(s0, move, myId) {
     case "mgSantaOpen": {
       mgKind(s, "inapp_santa", "open");
       s.minigame.opened[myId] = true;
+      return s;
+    }
+
+    /* ---------- Galette des rois : chacun son tour choisit une part ---------- */
+    case "mgGalettePick": {
+      mgKind(s, "inapp_galette", "pick");
+      const mg = s.minigame;
+      if (galetteChooser(mg, s.players) !== myId) throw err("Ce n'est pas à toi de choisir.");
+      const k = Number(move.slice);
+      if (!Number.isInteger(k) || k < 0 || k >= mg.slices) throw err("Part invalide.");
+      if (mg.picks[k]) throw err("Cette part est déjà prise.");
+      mg.picks[k] = myId;
+      if (k === mg.feve) {
+        // Nouveau roi / nouvelle reine : l'ancien est détrôné.
+        mg.kingId = myId;
+        mg.phase = "result";
+        s.players.forEach((p) => { if (p.id === myId) p.king = true; else delete p.king; });
+        s.announce = note(msg("👑 {name} a trouvé la fève !", { name: mine.name }));
+      } else if (Object.keys(mg.picks).length >= mg.slices) {
+        mg.phase = "result"; // (ne devrait pas arriver : la fève est forcément dans une part)
+      }
       return s;
     }
 

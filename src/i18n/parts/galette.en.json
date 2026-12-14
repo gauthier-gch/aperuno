@@ -1,0 +1,18 @@
+{
+ "couronne": "crown",
+ "Galette des rois": "King cake",
+ "Une **galette des rois** 👑 est coupée en autant de **parts** que de joueurs.\nChacun son tour, à partir du lanceur, choisis ta part sur ton téléphone : une seule cache la **fève** !\n\nCelui qui trouve la fève **distribue 5 gorgées** et porte la **couronne** 👑 sur sa photo… jusqu'à ce qu'il soit détrôné.": "A **king cake** 👑 is cut into as many **slices** as there are players.\nTaking turns, starting with the launcher, pick your slice on your phone: only one hides the **charm**!\n\nWhoever finds the charm **hands out 5 sips** and wears the **crown** 👑 on their photo… until they're dethroned.",
+ "Ce n'est pas à toi de choisir.": "It's not your turn to choose.",
+ "Part invalide.": "Invalid slice.",
+ "Cette part est déjà prise.": "This slice is already taken.",
+ "👑 {name} a trouvé la fève !": "👑 {name} found the charm!",
+ "Épiphanie": "Epiphany",
+ "🔪 À toi de choisir ta part !": "🔪 Your turn to pick a slice!",
+ "{name} choisit sa part…": "{name} is picking a slice…",
+ "Pas encore de fève… 🫘": "No charm yet… 🫘",
+ "{name} a trouvé la fève ! 👑": "{name} found the charm! 👑",
+ "Il/elle distribue {sips} et garde la couronne jusqu'à être détrôné(e).": "They hand out {sips} and keep the crown until they're dethroned.",
+ "La fève reste introuvable… 🤔": "The charm is nowhere to be found… 🤔",
+ "Galette des rois 👑 : {name} a trouvé la fève et distribue {give} gorgées !": "King cake 👑: {name} found the charm and hands out {give} sips!",
+ "Galette des rois terminée 👑": "King cake finished 👑"
+}

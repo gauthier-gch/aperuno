@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { game } from "../game/constants.js";
 import { Overlay, DesignateLoser, ManualEscape, PartialEscape, PARTIAL_KINDS, RichText, MgCta, MgFooterCtx } from "../components/common.jsx";
 import { SEASONS } from "../game/seasons.js";
@@ -30,11 +30,24 @@ import { TrainGame } from "./Train.jsx";
 import { SantaGame } from "./Santa.jsx";
 import { BlackFridayGame } from "./BlackFriday.jsx";
 import { AdventGame } from "./Advent.jsx";
+import { GaletteGame } from "./Galette.jsx";
+import { MgHideRuleCtx } from "./hooks.js";
 
 /* Phases pendant lesquelles on peut arrêter un mini-jeu avec les joueurs qui
    ont déjà joué (PARTIAL_KINDS : poire, ville, vote, Cupidon, Secret Santa). */
 const PARTIAL_PHASES = { inapp_santa: ["give"], inapp_cupidon: ["vote"] };
 const LIVE_KINDS = ["inapp_newyear", "inapp_eggs", "inapp_sun", "inapp_train"];
+/* Écrans de résultats : on n'affiche plus la règle, seulement l'image du
+   mini-jeu (dés, roue, carte, poire, galette…) et les résultats. Les jeux
+   « à bombe » (phase locale) le signalent via useHideRule. */
+const RESULT_PHASES = {
+  inapp_dice: "result", inapp_vote: "result", inapp_letter: "reveal", inapp_city: "result",
+  inapp_pear: "result", inapp_roulette: "result", inapp_dix: "reveal", inapp_imposteur: "over",
+  inapp_cupidon: "result", inapp_galette: "result",
+};
+function isResultScreen(mg) {
+  return RESULT_PHASES[mg.kind] === mg.phase;
+}
 function canPartial(mg) {
   if (!PARTIAL_KINDS.includes(mg.kind)) return false;
   const ph = PARTIAL_PHASES[mg.kind];
@@ -47,9 +60,11 @@ export function Minigame({ room, act, busy, leave }) {
   const season = g.seasonal ? SEASONS[g.seasonal] : null;
   const launcher = room.players[mg.launcherIdx];
   const isLauncher = launcher && launcher.id === MYID;
-  const others = room.players.map((p, i) => ({ p, i })).filter((x) => x.p.id !== launcher.id);
+  // Ordre de table vu depuis ce téléphone (joueur suivant en premier).
+  const others = fromMe(room.players).map((p) => ({ p, i: room.players.indexOf(p) })).filter((x) => x.p.id !== launcher.id);
   const waiting = <div className="center-col"><p className="muted">{t("En attente de {name}…", { name: launcher.name })}</p></div>;
   const [footer, setFooter] = useState(null); // pied de page collant (boutons de fin)
+  const [localResult, setLocalResult] = useState(false); // résultats d'un jeu à phase locale
   const shared = { room, mg, g, isLauncher, launcher, others, act, busy, waiting };
 
   let body = null;
@@ -78,6 +93,7 @@ export function Minigame({ room, act, busy, leave }) {
     case "inapp_santa": body = <SantaGame {...shared} />; break;
     case "inapp_bf": body = <BlackFridayGame {...shared} />; break;
     case "inapp_advent": body = <AdventGame {...shared} />; break;
+    case "inapp_galette": body = <GaletteGame {...shared} />; break;
     default:
       if (g.duel) {
         // duels : choisir l'adversaire PUIS désigner le perdant.
@@ -97,6 +113,7 @@ export function Minigame({ room, act, busy, leave }) {
 
   return (
     <MgFooterCtx.Provider value={footer}>
+    <MgHideRuleCtx.Provider value={setLocalResult}>
     <Overlay className="mg-sheet">
       <div className="space mb">
         {season
@@ -106,7 +123,8 @@ export function Minigame({ room, act, busy, leave }) {
       </div>
       <h3 className="h-title">{gameName(g)}</h3>
       {/* Jeux en temps réel : la règle laisse la place à l'action une fois lancés. */}
-      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && !(mg.kind === "inapp_pear" && mg.phase === "result") && <RichText className="muted mb" text={gameRule(g, room.mode)} />}
+      {/* Résultats : seulement l'image et les résultats, plus la règle. */}
+      {!(LIVE_KINDS.includes(mg.kind) && mg.phase !== "intro") && !isResultScreen(mg) && !localResult && <RichText className="muted mb" text={gameRule(g, room.mode)} />}
       {body}
       {/* Débloquer un mini-jeu quand quelqu'un (y compris le lanceur) est absent :
           accessible à TOUS, car seul le lanceur a les boutons de fin.
@@ -121,6 +139,7 @@ export function Minigame({ room, act, busy, leave }) {
       )}
       <div className="mg-footer" ref={setFooter} />
     </Overlay>
+    </MgHideRuleCtx.Provider>
     </MgFooterCtx.Provider>
   );
 }

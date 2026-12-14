@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { t } from "../i18n.js";
 import { PETITBAC_CATS } from "../game/constants.js";
 import { DesignateLoser, MgCta } from "../components/common.jsx";
@@ -67,7 +67,7 @@ export function PetitBacGame({ room, mg, isLauncher, launcher, act, busy, waitin
               </tr>
             </thead>
             <tbody>
-              {room.players.map((p) => (
+              {fromMe(room.players).map((p) => (
                 <tr key={p.id}>
                   <th>{p.name}{!mg.answers[p.id] ? " *" : ""}</th>
                   {PETITBAC_CATS.map((c) => (

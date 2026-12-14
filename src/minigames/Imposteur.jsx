@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MYID } from "../me.js";
+import { MYID, fromMe } from "../me.js";
 import { roleLabel, IMPOSTER_MIN } from "../game/engine.js";
 import { DesignateLoser, Ava, MgCta } from "../components/common.jsx";
 import { t, tn, msg } from "../i18n.js";
@@ -38,7 +38,7 @@ export function ImposteurGame({ room, mg, isLauncher, launcher, act, busy, waiti
       <div className="center-col">
         <p className="b mb">{t("Qui joue ? Décoche les absents :")}</p>
         <div className="col-gap mb" style={{ width: "100%" }}>
-          {room.players.map((p) => {
+          {fromMe(room.players).map((p) => {
             const on = picked.includes(p.id);
             return (
               <button key={p.id} className={"btn btn-sm " + (on ? "btn-gold" : "btn-ghost")} style={{ justifyContent: "flex-start", ...(on ? {} : { opacity: 0.55 }) }} onClick={() => toggle(p.id)}>

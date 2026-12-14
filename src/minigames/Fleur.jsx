@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { MgCta } from "../components/common.jsx";
-import { makeSfx } from "./hooks.js";
+import { makeSfx, useHideRule } from "./hooks.js";
 import { t, msg } from "../i18n.js";
 import { bombPenalty } from "../game/constants.js";
 
@@ -14,6 +14,7 @@ const PETALS = ["🌸", "🌷", "🌼", "💮", "🌸", "🌺", "🌷", "🌼"];
 export function FleurGame({ room, isLauncher, launcher, act, busy }) {
   const penalty = bombPenalty(room.mode); // message (traduit à l'affichage)
   const [phase, setPhase] = useState("intro"); // intro | playing | boom
+  useHideRule(phase === "boom"); // résultats : plus de règle
   const [water, setWater] = useState(0);
   const [drops, setDrops] = useState([]);
   const limitRef = useRef(0);
