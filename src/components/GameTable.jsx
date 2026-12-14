@@ -333,11 +333,10 @@ export function GameTable({ room, act, flash, leave, busy, online = {}, onProfil
         </div>
       </div>
 
-      {/* Ma photo de profil (avec la couronne de la Galette / les lunettes du bronzé). */}
+      {/* Ma photo de profil au-dessus de « Ta main » (avec la couronne de la Galette / les lunettes du bronzé). */}
       {me.id && (
         <div className={"me-ava" + (isMyTurn ? " turn" : "")}>
-          <Ava p={me} size={52} online={online[me.id] !== false} />
-          <div className="nm">{me.name}</div>
+          <Ava p={me} size={44} online={online[me.id] !== false} />
         </div>
       )}
       <div className="space" style={{ alignItems: "baseline" }}>
