@@ -3,7 +3,7 @@ import { MYID } from "../me.js";
 import { Ava, MgCta } from "../components/common.jsx";
 import { t, msg } from "../i18n.js";
 import { B, withBold } from "./hooks.js";
-import { GALETTE_GIVE, galetteChooser, galetteOrder } from "../game/seasonal.js";
+import { GALETTE_GIVE, galetteChooser, galetteOrder, galetteSkipper } from "../game/seasonal.js";
 
 /* Galette des rois (Épiphanie) : la galette est coupée en autant de parts que
    de joueurs. Chacun son tour (lanceur d'abord, puis ordre de la table)
@@ -99,6 +99,7 @@ export function GaletteGame({ room, mg, isLauncher, act, busy, waiting }) {
   const order = galetteOrder(mg, room.players);
   const chooser = galetteChooser(mg, room.players);
   const pickedBy = new Set(Object.values(mg.picks || {}));
+  const skipped = new Set(mg.skipped || []);
 
   if (mg.phase !== "result") {
     const mine = chooser === MYID;
@@ -114,15 +115,22 @@ export function GaletteGame({ room, mg, isLauncher, act, busy, waiting }) {
         <div className="wrap gal-order">
           {order.map((id) => {
             const p = byId[id];
-            const state = pickedBy.has(id) ? "done" : id === chooser ? "now" : "wait";
+            const state = id === chooser ? "now" : pickedBy.has(id) || skipped.has(id) ? "done" : "wait";
             return (
               <span key={id} className={"gal-chip " + state}>
-                <Ava p={p} size={20} /> {p.name} {state === "done" ? "✗" : state === "now" ? "👉" : ""}
+                <Ava p={p} size={20} /> {p.name} {state === "now" ? "👉" : skipped.has(id) ? "⏭️" : state === "done" ? "✗" : ""}
               </span>
             );
           })}
         </div>
         {pickedBy.size > 0 && <p className="dim mt">{t("Pas encore de fève… 🫘")}</p>}
+        {/* Joueur absent : le lanceur (ou le suivant, si c'est au lanceur) passe son tour. */}
+        {who && galetteSkipper(mg, room.players) === MYID && (
+          <button className="btn btn-ghost btn-sm mt" disabled={busy}
+            onClick={() => act({ type: "mgGaletteSkip", targetId: chooser })}>
+            {t("Passer le tour de {name} ⏭️", { name: who.name })}
+          </button>
+        )}
       </div>
     );
   }

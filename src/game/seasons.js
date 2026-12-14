@@ -10,7 +10,7 @@ import { N_, msg } from "../i18n/msg.js";
 /* Mode test : `true` = TOUS les mini-jeux éphémères actifs en même temps
    (quelle que soit la date). `false` (production) = seulement celui de la
    période en cours — et rien hors période. */
-export const SEASONAL_TEST_ALL = false;
+export const SEASONAL_TEST_ALL = true;
 
 export const SEASONS = {
   newyear: { id: "newyear", name: N_("New Year"), emoji: "🎆", from: [12, 26], to: [1, 10] },

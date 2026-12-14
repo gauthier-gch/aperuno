@@ -14,5 +14,8 @@
  "Il/elle distribue {sips} et garde la couronne jusqu'à être détrôné(e).": "They hand out {sips} and keep the crown until they're dethroned.",
  "La fève reste introuvable… 🤔": "The charm is nowhere to be found… 🤔",
  "Galette des rois 👑 : {name} a trouvé la fève et distribue {give} gorgées !": "King cake 👑: {name} found the charm and hands out {give} sips!",
- "Galette des rois terminée 👑": "King cake finished 👑"
+ "Galette des rois terminée 👑": "King cake finished 👑",
+ "Galette des rois : tour de {name} passé ⏭️": "King cake: {name}'s turn skipped ⏭️",
+ "Passer le tour de {name} ⏭️": "Skip {name}'s turn ⏭️",
+ "Ce n'est plus son tour.": "It's no longer their turn."
 }

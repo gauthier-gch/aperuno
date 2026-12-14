@@ -128,10 +128,11 @@ export function Minigame({ room, act, busy, leave }) {
       {body}
       {/* Débloquer un mini-jeu quand quelqu'un (y compris le lanceur) est absent :
           accessible à TOUS, car seul le lanceur a les boutons de fin.
-          Inutile pour la patate chaude (un seul téléphone, piloté par le lanceur). */}
+          Inutile pour la patate chaude (un seul téléphone, piloté par le lanceur)
+          et la galette pendant le choix des parts (bouton « Passer le tour de … »). */}
       {canPartial(mg) ? (
         <PartialEscape mg={mg} room={room} onStop={() => act({ type: "mgPartialResult" })} />
-      ) : mg.kind !== "inapp_patate" && (
+      ) : mg.kind !== "inapp_patate" && !(mg.kind === "inapp_galette" && mg.phase === "pick") && (
         <ManualEscape
           players={room.players}
           onPick={(id) => act({ type: "mgAbort", loserId: id })}

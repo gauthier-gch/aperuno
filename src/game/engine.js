@@ -19,7 +19,7 @@ import {
   EGG_COUNT, EGG_SPOTS, EGG_SCENES, EGG_COLORS, EGG_DURATION, EGG_PREP,
   SUN_PREP, SUN_DURATION, SUN_BURN_MIN, SUN_BURN_MAX, SUN_BURN_SIPS,
   TRAIN_PREP, TRAIN_FORKS, TRAIN_SIPS, trainFork, trainEnd, trainDeaths, trainRevealed, santaDraw,
-  ADVENT_CELLS, adventDraw, adventChallenge, adventDrink, galetteChooser,
+  ADVENT_CELLS, adventDraw, adventChallenge, adventDrink, galetteChooser, galetteSkipper,
 } from "./seasonal.js";
 
 /* ----------------------------- création d'état --------------------------- */
@@ -47,8 +47,9 @@ export function dealNewGame(s0, starterIdx) {
   // ses cartes du paquet quand la partie démarre avec 3 joueurs ou moins.
   const deck = shuffle(buildDeck(s.mode, s.premium)
     .filter((c) => !(c.gameId === "imposteur" && s.players.length < IMPOSTER_DECK_MIN)));
-  // (bronze : lunettes du « Coup de soleil », retirées à chaque nouvelle partie)
-  s.players = s.players.map(({ bronze, ...p }) => ({ ...p, hand: deck.splice(0, 7) }));
+  // (bronze : lunettes du « Coup de soleil », king : couronne de la « Galette
+  // des rois » — retirées à chaque nouvelle partie)
+  s.players = s.players.map(({ bronze, king, ...p }) => ({ ...p, hand: deck.splice(0, 7) }));
   s.deck = deck;
   s.discard = [];
   s.current = Math.max(0, Math.min(starterIdx, s.players.length - 1));
@@ -1111,6 +1112,20 @@ export function applyMove(s0, move, myId) {
       } else if (Object.keys(mg.picks).length >= mg.slices) {
         mg.phase = "result"; // (ne devrait pas arriver : la fève est forcément dans une part)
       }
+      return s;
+    }
+
+    /* Joueur absent : le lanceur passe son tour (s'il est absent lui-même,
+       c'est le joueur suivant dans l'ordre de passage qui peut le faire). */
+    case "mgGaletteSkip": {
+      mgKind(s, "inapp_galette", "pick");
+      const mg = s.minigame;
+      const chooser = galetteChooser(mg, s.players);
+      if (!chooser || chooser !== move.targetId) throw err("Ce n'est plus son tour.");
+      if (galetteSkipper(mg, s.players) !== myId) throw err("Seul le lanceur peut faire ça.");
+      mg.skipped = [...(mg.skipped || []), chooser];
+      const who = s.players[idx(s, chooser)];
+      s.announce = note(msg("Galette des rois : tour de {name} passé ⏭️", { name: who ? who.name : "?" }));
       return s;
     }
 
